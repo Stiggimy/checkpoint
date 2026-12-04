@@ -81,8 +81,10 @@ checkpoint config
 checkpoint backend
 checkpoint profile
 
-# Preview a multi-target profile without modifying any snapshots (short: -pr, -n)
+# Preview what Checkpoint will do without touching any snapshots (short: -n)
+checkpoint --dry-run
 checkpoint --profile root-and-home --dry-run
+checkpoint --cleanup-only --dry-run
 
 # Create a snapshot across all targets in a profile (short: -pr, -m)
 checkpoint --profile root-and-home --comment "Before system upgrade"
@@ -140,7 +142,7 @@ checkpoint uninstall --yes          # Skip confirmation prompts (short: -y)
 | `-d, --delete [query]` | Interactive deletion menu (`fzf`) or delete by matching text | `checkpoint -d` |
 | `-rs, --restore [query]` | Restore a snapshot (explicit target selection & confirmation) | `checkpoint -rs grp-123 -tg root` |
 | `-rc, --reconcile` | Audit profile manifests against live target snapshots | `checkpoint -pr root-and-home -rc` |
-| `-n, --dry-run` | Preview profile operations without modifying snapshots | `checkpoint -pr root-and-home -n` |
+| `-n, --dry-run` | Preview `create`, `--cleanup-only`, `-d`, `-rs`, or `-rc` without modifying snapshots (single-backend or profile) | `checkpoint --dry-run` / `checkpoint -pr root-and-home -n` |
 | **Modifiers** | | |
 | `-m, --comment <msg>` | Add a custom description to the snapshot | `checkpoint -m "Pre-upgrade"` |
 | `-ks, --keep-snapshot` | Protect snapshot from auto-cleanup by tagging it `[KEEP]` | `checkpoint -ks` |

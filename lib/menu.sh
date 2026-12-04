@@ -1724,7 +1724,11 @@ manage_profiles_menu() {
             *"Set as Active"*)
                 SNAPSHOT_PROFILE="$sel_id"
                 save_config
-                ui_ok "Active snapshot profile set to '$sel_id'." ;;
+                ui_ok "Active snapshot profile set to '$sel_id'."
+                echo ""
+                profile_validate_targets "$sel_id" false || true
+                echo ""
+                read -rp "Press Enter to continue..." _dummy ;;
             *"Validate Targets"*)
                 echo ""
                 profile_validate_targets "$sel_id" false || true

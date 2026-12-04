@@ -300,6 +300,116 @@ _profile_effective_on_failure() {
 
 # --- Scoped Target Environment & Hooks ---
 
+_profile_subst_var() {
+    local text="$1"
+    local var_name="$2"
+    local var_val="$3"
+    local prefix=""
+
+    # 1. Replace ${VAR:-default}
+    while [[ "$text" =~ \$\{${var_name}:-([^}]*)\} ]]; do
+        local full_match="${BASH_REMATCH[0]}"
+        local def_val="${BASH_REMATCH[1]}"
+        local rep="$var_val"
+        [[ -z "$rep" ]] && rep="$def_val"
+        prefix+="${text%%"$full_match"*}${rep}"
+        text="${text#*"$full_match"}"
+    done
+    text="${prefix}${text}"
+
+    # 2. Replace ${VAR}
+    text="${text//\$\{${var_name}\}/${var_val}}"
+
+    # 3. Replace bare $VAR (bounded by non-identifier char or end-of-string)
+    prefix=""
+    while [[ "$text" =~ \$${var_name}([^A-Za-z0-9_]|$) ]]; do
+        local full_match="${BASH_REMATCH[0]}"
+        local suffix_char="${BASH_REMATCH[1]}"
+        prefix+="${text%%"$full_match"*}${var_val}${suffix_char}"
+        text="${text#*"$full_match"}"
+    done
+    printf '%s' "${prefix}${text}"
+}
+
+_profile_render_template() {
+    local template="${1:-}"
+    local vars_str="${2:-}"
+    local mount_point="${3:-}"
+    [[ -z "$template" ]] && { printf '%s' ""; return 0; }
+
+    local rendered="$template"
+    local -A handled=()
+    local -a vnames=()
+    local raw_item k
+
+    # Collect variable names from BACKEND_INSTANCE_VARS and vars_str
+    if [[ -n "${BACKEND_INSTANCE_VARS:-}" ]]; then
+        local iv_norm="${BACKEND_INSTANCE_VARS//,/ }"
+        for raw_item in $iv_norm; do
+            raw_item=$(trim "$raw_item")
+            [[ "$raw_item" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && -z "${handled[$raw_item]:-}" ]] || continue
+            handled["$raw_item"]=1
+            vnames+=("$raw_item")
+        done
+    fi
+    if [[ -n "$vars_str" ]]; then
+        local -a pairs=()
+        IFS=';' read -r -a pairs <<< "$vars_str"
+        for raw_item in "${pairs[@]}"; do
+            raw_item=$(trim "$raw_item")
+            [[ "$raw_item" != *=* ]] && continue
+            k=$(trim "${raw_item%%=*}")
+            [[ "$k" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && -z "${handled[$k]:-}" ]] || continue
+            handled["$k"]=1
+            vnames+=("$k")
+        done
+    fi
+
+    for k in "${vnames[@]}"; do
+        rendered=$(_profile_subst_var "$rendered" "$k" "${!k:-}")
+    done
+    rendered=$(_profile_subst_var "$rendered" "TARGET_MOUNT" "$mount_point")
+    printf '%s' "$rendered"
+}
+
+PROF_PROBE_ERR=""
+PROF_PROBE_HINT=""
+
+_profile_probe_current_backend() {
+    local vars_str="${1:-}"
+    local mount_point="${2:-}"
+    PROF_PROBE_ERR=""
+    PROF_PROBE_HINT=""
+
+    if [[ -n "${BACKEND_REQUIRES_CMD:-}" ]] && ! command -v "$BACKEND_REQUIRES_CMD" >/dev/null 2>&1; then
+        PROF_PROBE_ERR="required command '$BACKEND_REQUIRES_CMD' missing"
+        PROF_PROBE_HINT=$(_profile_render_template "${BACKEND_PROBE_FAIL_HINT:-}" "$vars_str" "$mount_point")
+        return 1
+    fi
+    if [[ -n "${BACKEND_PROBE_ACTIVE_CMD:-}" ]] && ! eval "$BACKEND_PROBE_ACTIVE_CMD" >/dev/null 2>&1; then
+        PROF_PROBE_ERR="backend probe failed"
+        PROF_PROBE_HINT=$(_profile_render_template "${BACKEND_PROBE_FAIL_HINT:-}" "$vars_str" "$mount_point")
+        return 1
+    fi
+    return 0
+}
+
+_profile_can_run_sudo_cmd() {
+    local cmd_str="${1:-}"
+    local allow_prompt="${2:-true}"
+    if [[ "$cmd_str" != sudo\ * && "$cmd_str" != *" sudo "* ]]; then
+        return 0
+    fi
+    if sudo -n true 2>/dev/null; then
+        return 0
+    fi
+    if [[ "$allow_prompt" == true && -t 0 ]]; then
+        ensure_sudo
+        return $?
+    fi
+    return 1
+}
+
 declare -a _PROF_SAVED_KEYS=()
 declare -a _PROF_SAVED_WAS_SET=()
 declare -a _PROF_SAVED_VALS=()
@@ -653,6 +763,7 @@ profile_validate_targets() {
     fi
 
     local ready_count=0
+    local failed_count=0
     local stop_failed=false
     local summary_parts=""
     local primary_status="ok"
@@ -670,7 +781,7 @@ profile_validate_targets() {
         local bid="${PROF_T_BACKEND[$t]:-}"
         local policy
         policy=$(_profile_effective_on_failure "$t")
-        local bconf="" t_status="ok" t_msg="ready"
+        local bconf="" t_status="ok" t_msg="ready" t_hint=""
 
         if [[ -z "$bid" ]]; then
             t_status="error"; t_msg="missing BACKEND"
@@ -679,10 +790,10 @@ profile_validate_targets() {
         else
             load_backend_conf "$bconf" || true
             _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
-            if [[ -n "$BACKEND_REQUIRES_CMD" ]] && ! command -v "$BACKEND_REQUIRES_CMD" >/dev/null 2>&1; then
-                t_status="error"; t_msg="required command '$BACKEND_REQUIRES_CMD' missing"
-            elif [[ -n "$BACKEND_PROBE_ACTIVE_CMD" ]] && ! eval "$BACKEND_PROBE_ACTIVE_CMD" >/dev/null 2>&1; then
-                t_status="error"; t_msg="backend probe failed"
+            if ! _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
+                t_status="error"
+                t_msg="$PROF_PROBE_ERR"
+                t_hint="$PROF_PROBE_HINT"
             fi
             _profile_pop_target_vars
         fi
@@ -693,6 +804,7 @@ profile_validate_targets() {
                 ui_ok "  [$t] backend=$bid role=${PROF_T_ROLE[$t]} policy=$policy — ready"
             fi
         else
+            ((failed_count++))
             [[ "$policy" == "stop" ]] && stop_failed=true
             [[ "$t" == "$PROF_PRIMARY_TARGET" ]] && { primary_status="error"; primary_err="$t: $t_msg"; }
             if [[ "$is_porcelain" != true ]]; then
@@ -701,6 +813,7 @@ profile_validate_targets() {
                 else
                     ui_warn "  [$t] backend=${bid:-unset} role=${PROF_T_ROLE[$t]} policy=$policy — $t_msg"
                 fi
+                [[ -n "$t_hint" ]] && echo "     Hint: $t_hint"
             fi
         fi
 
@@ -717,11 +830,14 @@ profile_validate_targets() {
         overall_rc=1
         overall_status="error"
         [[ -z "$primary_err" ]] && primary_err="One or more required targets in profile '$PROF_ID' are not ready."
+    elif [[ $failed_count -gt 0 ]]; then
+        overall_status="partial"
     fi
 
     if [[ "$is_porcelain" == true ]]; then
         load_backend_by_id "${PROF_T_BACKEND[$PROF_PRIMARY_TARGET]:-}" || _reset_backend_state
         local out_status="$overall_status"
+        [[ "$out_status" == "partial" ]] && out_status="ok"
         [[ "$primary_status" == "error" ]] && out_status="error"
         backend_porcelain_output "$out_status" "" "$primary_err" "$PROF_ID" "" "$overall_status" "$summary_parts"
     fi
@@ -759,7 +875,7 @@ profile_print_dry_run() {
         fi
     fi
 
-    local step=0 t
+    local step=0 unready_count=0 stop_unready=false t
     for t in "${PROF_TARGETS[@]}"; do
         [[ "${PROF_T_ENABLED[$t]}" != true ]] && continue
         _profile_target_selected "$t" "$filter_csv" || continue
@@ -782,12 +898,33 @@ profile_print_dry_run() {
                 cleanup|list) preview_cmd="$BACKEND_LIST_CMD" ;;
                 restore) preview_cmd="$BACKEND_RESTORE_CMD" ;;
             esac
-            [[ -n "$preview_cmd" ]] && echo "     Command: $preview_cmd"
+            if [[ -n "$preview_cmd" ]]; then
+                preview_cmd=$(_profile_render_template "$preview_cmd" "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}")
+                echo "     Command: $preview_cmd"
+            fi
+            if _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
+                echo "     Status: ready"
+            else
+                ((unready_count++))
+                [[ "$policy" == "stop" ]] && stop_unready=true
+                echo "     Status: NOT READY — $PROF_PROBE_ERR"
+                [[ -n "$PROF_PROBE_HINT" ]] && echo "     Hint: $PROF_PROBE_HINT"
+            fi
             _profile_pop_target_vars
         else
-            echo "     Warning: Backend '$bid' not found."
+            ((unready_count++))
+            [[ "$policy" == "stop" ]] && stop_unready=true
+            echo "     Status: NOT READY — backend '$bid' not found"
         fi
     done
+    if [[ $unready_count -gt 0 ]]; then
+        echo ""
+        if [[ "$stop_unready" == true ]]; then
+            ui_warn "Dry-run note: $unready_count target(s) not ready (with on_failure=stop); real run would abort."
+        else
+            ui_warn "Dry-run note: $unready_count target(s) not ready (with on_failure=continue); real run would skip them and create a partial group."
+        fi
+    fi
     echo ""
     return 0
 }
@@ -884,9 +1021,43 @@ profile_create_snapshots() {
             continue
         fi
 
+        if ! load_backend_by_id "$bid"; then
+            res_status["$t"]="failed"
+            res_pre_id["$t"]="${pre_ids[$t]:-}"
+            ((failed++))
+            [[ -z "$first_err" ]] && first_err="Target '$t': backend '$bid' not found."
+            if [[ "$is_porcelain" != true ]]; then
+                echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Target: $t ($bid) — ${PROF_T_MOUNT[$t]:-no mount}]${C_RESET}"
+                ui_error "Target '$t': backend '$bid' not found."
+            fi
+            [[ "$policy" == "stop" ]] && stop_triggered=true
+            continue
+        fi
+
+        _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
+
+        if [[ "$is_porcelain" != true ]]; then
+            echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Target: $t ($bid) — ${PROF_T_MOUNT[$t]:-no mount}]${C_RESET}"
+        fi
+
+        local t_ok=true
+        if ! _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
+            t_ok=false
+            [[ -z "$first_err" ]] && first_err="Target '$t': $PROF_PROBE_ERR."
+            if [[ "$is_porcelain" != true ]]; then
+                if [[ "$policy" == "stop" ]]; then
+                    ui_error "Target '$t' ($bid): $PROF_PROBE_ERR."
+                else
+                    ui_warn "Target '$t' ($bid): $PROF_PROBE_ERR."
+                fi
+                [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint: $PROF_PROBE_HINT"
+                [[ "$policy" != "stop" ]] && ui_info "Target '$t' skipped (on_failure=continue); continuing remaining targets."
+            fi
+        fi
+
         local t_snap_type="$snap_type"
         local t_pre_id="${pre_ids[$t]:-}"
-        if [[ "$snap_type" == "post" && -z "$t_pre_id" ]]; then
+        if [[ "$t_ok" == true && "$snap_type" == "post" && -z "$t_pre_id" ]]; then
             if [[ "$t" == "$PROF_PRIMARY_TARGET" && -n "$pre_ref" && -z "$pre_group_id" ]]; then
                 t_pre_id="$pre_ref"
             else
@@ -897,32 +1068,6 @@ profile_create_snapshots() {
             fi
         fi
         res_pre_id["$t"]="$t_pre_id"
-
-        if [[ "$is_porcelain" != true ]]; then
-            echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Target: $t ($bid) — ${PROF_T_MOUNT[$t]:-no mount}]${C_RESET}"
-        fi
-
-        if ! load_backend_by_id "$bid"; then
-            res_status["$t"]="failed"
-            ((failed++))
-            [[ -z "$first_err" ]] && first_err="Target '$t': backend '$bid' not found."
-            ui_error "Target '$t': backend '$bid' not found."
-            [[ "$policy" == "stop" ]] && stop_triggered=true
-            continue
-        fi
-
-        _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
-
-        local t_ok=true
-        if [[ -n "$BACKEND_REQUIRES_CMD" ]] && ! command -v "$BACKEND_REQUIRES_CMD" >/dev/null 2>&1; then
-            t_ok=false
-            [[ -z "$first_err" ]] && first_err="Target '$t': required command '$BACKEND_REQUIRES_CMD' missing."
-            ui_error "Target '$t': required command '$BACKEND_REQUIRES_CMD' is missing."
-        elif [[ -n "$BACKEND_PROBE_ACTIVE_CMD" ]] && ! eval "$BACKEND_PROBE_ACTIVE_CMD" >/dev/null 2>&1; then
-            t_ok=false
-            [[ -z "$first_err" ]] && first_err="Target '$t': backend probe failed."
-            ui_error "Target '$t': backend '$bid' probe failed."
-        fi
 
         if [[ "$t_ok" == true && -n "${PROF_T_PRE_HOOK[$t]:-}" ]]; then
             if ! _profile_run_hook "${PROF_T_PRE_HOOK[$t]}" "target-pre" "$t" "" "$group_id" "$t_snap_type" "$comment" "$t_pre_id"; then
@@ -1077,12 +1222,23 @@ profile_create_snapshots() {
 _profile_target_live_ids_map() {
     local tid="$1"
     local -n _out_map_ref="$2"
+    local allow_sudo_prompt="${3:-true}"
     _out_map_ref=()
 
     local bid="${PROF_T_BACKEND[$tid]:-}"
     [[ -z "$bid" ]] && return 1
     load_backend_by_id "$bid" || return 1
     _profile_push_target_vars "${PROF_T_VARS[$tid]:-}"
+    if ! _profile_probe_current_backend "${PROF_T_VARS[$tid]:-}" "${PROF_T_MOUNT[$tid]:-}"; then
+        _profile_pop_target_vars
+        return 2
+    fi
+    if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$allow_sudo_prompt"; then
+        PROF_PROBE_ERR="sudo authentication required in non-interactive mode"
+        PROF_PROBE_HINT=""
+        _profile_pop_target_vars
+        return 3
+    fi
     local raw=""
     raw=$(backend_list_snapshots)
     _profile_pop_target_vars
@@ -1101,6 +1257,7 @@ profile_list_snapshots() {
     local profile_id="${1:-$SNAPSHOT_PROFILE}"
     local is_porcelain="${2:-false}"
     local filter_csv="${3:-}"
+    local dry_run="${4:-false}"
 
     load_profile "$profile_id" || return 1
     _profile_validate_filter_targets "$filter_csv" || return 1
@@ -1110,6 +1267,11 @@ profile_list_snapshots() {
         local pt="$PROF_PRIMARY_TARGET"
         load_backend_by_id "${PROF_T_BACKEND[$pt]:-}" || return 1
         _profile_push_target_vars "${PROF_T_VARS[$pt]:-}"
+        if ! _profile_probe_current_backend "${PROF_T_VARS[$pt]:-}" "${PROF_T_MOUNT[$pt]:-}" || \
+           ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" false; then
+            _profile_pop_target_vars
+            return 1
+        fi
         local snaps=""
         snaps=$(backend_list_snapshots)
         _profile_pop_target_vars
@@ -1160,6 +1322,19 @@ profile_list_snapshots() {
             continue
         fi
         _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
+        if ! _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
+            ui_warn "    Skipped: $PROF_PROBE_ERR"
+            [[ -n "$PROF_PROBE_HINT" ]] && echo "    Hint: $PROF_PROBE_HINT"
+            _profile_pop_target_vars
+            continue
+        fi
+        local list_prompt=true
+        [[ "$dry_run" == true && ! -t 0 ]] && list_prompt=false
+        if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$list_prompt"; then
+            ui_warn "    Skipped: sudo authentication required to list snapshots in non-interactive mode."
+            _profile_pop_target_vars
+            continue
+        fi
         local snaps=""
         snaps=$(backend_list_snapshots)
         _profile_pop_target_vars
@@ -1279,6 +1454,23 @@ profile_cleanup_snapshots() {
         local bid="${PROF_T_BACKEND[$t]:-}"
         load_backend_by_id "$bid" || continue
         _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
+        if ! _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
+            if [[ "$is_porcelain" != true ]]; then
+                ui_warn "Skipping historical cleanup for target '$t' ($bid): $PROF_PROBE_ERR."
+                [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint: $PROF_PROBE_HINT"
+            fi
+            _profile_pop_target_vars
+            continue
+        fi
+        local allow_prompt=true
+        [[ "$dry_run" == true && ! -t 0 ]] && allow_prompt=false
+        if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$allow_prompt"; then
+            if [[ "$is_porcelain" != true ]]; then
+                ui_warn "Skipping live snapshot cleanup inspection for target '$t' (sudo required in non-interactive mode)."
+            fi
+            _profile_pop_target_vars
+            continue
+        fi
 
         local t_limit="${PROF_T_KEEP_LIMIT[$t]:-$temp_limit}"
         [[ ! "$t_limit" =~ ^[0-9]+$ ]] && t_limit="$temp_limit"
@@ -1449,14 +1641,23 @@ profile_reconcile() {
     declare -A live_ids=()
     declare -A managed_ids=()
     local t
+    local allow_prompt=true
+    [[ "$dry_run" == true && ! -t 0 ]] && allow_prompt=false
     for t in "${PROF_TARGETS[@]}"; do
         [[ "${PROF_T_ENABLED[$t]}" != true ]] && continue
         declare -A t_map=()
-        if _profile_target_live_ids_map "$t" t_map; then
+        local live_rc=0
+        _profile_target_live_ids_map "$t" t_map "$allow_prompt" || live_rc=$?
+        if [[ $live_rc -eq 0 ]]; then
             local sid
             for sid in "${!t_map[@]}"; do
                 live_ids["$t:$sid"]=1
             done
+        elif [[ $live_rc -eq 2 ]]; then
+            ui_warn "Target '$t' skipped during live check: $PROF_PROBE_ERR."
+            [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint: $PROF_PROBE_HINT"
+        elif [[ $live_rc -eq 3 ]]; then
+            ui_warn "Target '$t' live listing skipped: $PROF_PROBE_ERR."
         fi
     done
 
@@ -1848,6 +2049,7 @@ profile_cli() {
             SNAPSHOT_PROFILE="$pid"
             save_config
             ui_ok "Active snapshot profile set to '$pid'."
+            profile_validate_targets "$pid" false || true
             return 0 ;;
         copy)
             profile_copy "${1:-}" "${2:-}" "${3:-}"

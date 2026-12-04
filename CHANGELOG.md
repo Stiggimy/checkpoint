@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Full CLI Localization (i18n)**: Multi-language translation catalogs (`gettext`) for snapshot prompts, banners, and interactive menus.
 - **Desktop Companion GUI**: Standalone graphical dashboard for visual snapshot management and one-click system rollbacks.
 
+## [0.14.1] — 2026-12-04
+
+### Fixed
+- **Safe Single-Backend & Profile `--dry-run`, Target Readiness Hints, and Non-Interactive Sudo Guards**: Fixed single-backend `checkpoint --dry-run` so it previews without creating, deleting, or cleaning up real snapshots; expanded target `INSTANCE_VARS` and `TARGET_MOUNT` in profile dry-run commands; added declarative `PROBE_FAIL_HINT` setup tips (`snapper`, `timeshift-btrfs`, `timeshift-rsync`); reported `CHECKPOINT_GROUP_STATUS="partial"` when optional targets are unready; skipped unready targets cleanly before paired pre-ID warnings or snapshot listings; validated profiles immediately on `checkpoint profile use`; guarded non-interactive `sudo` listing calls during `--dry-run`; and documented `--dry-run` (`-n`) for single-backend and profile workflows across `README.md` and `checkpoint.1`.
+
 ## [0.14.0] — 2026-12-04
 
 ### Added

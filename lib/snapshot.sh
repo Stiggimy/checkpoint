@@ -673,8 +673,8 @@ EOF
             exit $?
         fi
         if [[ "$LIST_ONLY" == true ]]; then
-            ensure_sudo
-            profile_list_snapshots "$SNAPSHOT_PROFILE" "$PORCELAIN" "$TARGET_FILTER_CSV"
+            [[ "$DRY_RUN" != true ]] && ensure_sudo
+            profile_list_snapshots "$SNAPSHOT_PROFILE" "$PORCELAIN" "$TARGET_FILTER_CSV" "$DRY_RUN"
             exit $?
         fi
         if [[ "$SPEC_DELETE" == true ]]; then
@@ -755,7 +755,16 @@ EOF
     fi
 
     if [[ "$LIST_ONLY" == true ]]; then
-        ensure_sudo
+        if [[ "$DRY_RUN" == true ]]; then
+            local lp=false
+            [[ -t 0 ]] && lp=true
+            if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$lp"; then
+                ui_warn "Skipping snapshot list in non-interactive dry-run mode (sudo required)."
+                exit 0
+            fi
+        else
+            ensure_sudo
+        fi
 
         local SNAPS
         SNAPS=$(backend_list_snapshots)
@@ -786,7 +795,16 @@ EOF
     if [[ "$SPEC_DELETE" == true ]]; then
         echo -e "\n$(e 🗑️)${C_CYAN}${C_BOLD}[Phase: Targeted Deletion ($BACKEND_NAME)]${C_RESET}"
         local SNAPS=""
-        ensure_sudo
+        if [[ "$DRY_RUN" == true ]]; then
+            local sp=false
+            [[ -t 0 ]] && sp=true
+            if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$sp"; then
+                ui_warn "Skipping live snapshot lookup in non-interactive dry-run mode (sudo required)."
+                exit 0
+            fi
+        else
+            ensure_sudo
+        fi
         ui_debug "Listing snapshots..."
         SNAPS=$(backend_list_snapshots)
         [[ -z "$SNAPS" ]] && { ui_info "No snapshots found."; exit 0; }
@@ -867,6 +885,10 @@ EOF
             echo -e "  Protection:  ${C_PURP}Protected [KEEP] (Force Override Active)${C_RESET}"
         fi
         echo -e "──────────────────────────────────────────────────"
+        if [[ "$DRY_RUN" == true ]]; then
+            ui_info "[dry-run] Would delete snapshot '${T_NAME}' on $BACKEND_NAME."
+            exit 0
+        fi
         local q_i="$(e ❓)"
         [[ "$USE_EMOJI" == false ]] && q_i="${C_BOLD}${C_YELLOW}[CONFIRM]${C_RESET} "
         echo -n -e "${q_i}${C_BOLD}${C_RED}Permanently delete snapshot '${T_NAME}'? [y/N] ${C_RESET}"
@@ -880,25 +902,79 @@ EOF
     fi
  
     if [[ "$DO_CREATE" == true ]]; then
-        if [[ "$PORCELAIN" != true ]]; then
-            echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Phase: Create Snapshot ($BACKEND_NAME)]${C_RESET}"
-            ui_info "Creating snapshot..."
-        fi
-        if backend_create_snapshot "$SNAP_TYPE" "$COMMENT" "$PRE_ID"; then
+        if [[ "$DRY_RUN" == true ]]; then
+            local rendered_cmd
+            rendered_cmd=$(_profile_render_template "${BACKEND_CREATE_CMD:-}" "" "")
             if [[ "$PORCELAIN" == true ]]; then
-                backend_porcelain_output "ok" "$CREATED_SNAP_ID" ""
+                backend_porcelain_output "ok" "" "dry-run"
             else
-                ui_ok "Snapshot created: ${CREATED_SNAP_ID:-done}"
+                echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[Dry Run: create — $BACKEND_NAME ($BACKEND_ID)]${C_RESET}"
+                echo "  Command: $rendered_cmd"
+                if _profile_probe_current_backend "" ""; then
+                    echo "  Status:  ready"
+                else
+                    echo "  Status:  NOT READY — $PROF_PROBE_ERR"
+                    [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint:    $PROF_PROBE_HINT"
+                fi
             fi
         else
-            if [[ "$PORCELAIN" == true ]]; then
-                backend_porcelain_output "error" "" "Failed to create snapshot with backend $BACKEND_ID"
+            if [[ "$PORCELAIN" != true ]]; then
+                echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Phase: Create Snapshot ($BACKEND_NAME)]${C_RESET}"
+                ui_info "Creating snapshot..."
             fi
-            exit 1
+            if backend_create_snapshot "$SNAP_TYPE" "$COMMENT" "$PRE_ID"; then
+                if [[ "$PORCELAIN" == true ]]; then
+                    backend_porcelain_output "ok" "$CREATED_SNAP_ID" ""
+                else
+                    ui_ok "Snapshot created: ${CREATED_SNAP_ID:-done}"
+                fi
+            else
+                if [[ "$PORCELAIN" == true ]]; then
+                    backend_porcelain_output "error" "" "Failed to create snapshot with backend $BACKEND_ID"
+                fi
+                exit 1
+            fi
         fi
     fi
  
     if [[ "$DO_CLEANUP" == true ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            if [[ "$PORCELAIN" != true ]]; then
+                echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}[Phase: Cleanup ($BACKEND_NAME)]${C_RESET}"
+            fi
+            if [[ "$DO_CREATE" == true ]]; then
+                [[ "$PORCELAIN" != true ]] && ui_info "[dry-run] Would run cleanup (Limit: $TEMP_LIMIT normal snapshot(s))."
+            else
+                local cp=false
+                [[ -t 0 ]] && cp=true
+                if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$cp"; then
+                    [[ "$PORCELAIN" != true ]] && ui_warn "Skipping live cleanup preview in non-interactive dry-run mode (sudo required)."
+                    return 0
+                fi
+                local RAW
+                RAW=$(backend_list_snapshots)
+                local ALL=()
+                mapfile -t ALL <<< "$RAW"
+                local COUNT=0
+                local S_NAME S_COMM
+                for LINE in "${ALL[@]}"; do
+                    [[ -z "$LINE" ]] && continue
+                    S_NAME="${LINE%%|*}"
+                    S_COMM="${LINE#*|}"
+                    S_NAME=$(trim "$S_NAME")
+                    S_COMM=$(trim "$S_COMM")
+                    if [[ "$S_COMM" == *"[KEEP]"* && "$FORCE_DELETE" != "true" ]]; then
+                        continue
+                    fi
+                    ((COUNT++))
+                    if [[ $COUNT -gt $TEMP_LIMIT ]]; then
+                        [[ "$PORCELAIN" != true ]] && echo "  [dry-run] Would delete: $S_NAME"
+                    fi
+                done
+                [[ "$PORCELAIN" != true ]] && ui_info "[dry-run] No snapshots deleted."
+            fi
+            return 0
+        fi
         if [[ "$PORCELAIN" != true ]]; then
             echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}[Phase: Cleanup ($BACKEND_NAME)]${C_RESET}"
             ui_info "Cleaning up (Limit: $TEMP_LIMIT normal)..."

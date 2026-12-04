@@ -58,6 +58,7 @@ BACKEND_EXTRACT_ID_REGEX=""
 BACKEND_SUBVOL_PATH_TEMPLATE=""
 BACKEND_RESTORE_CMD=""
 BACKEND_INSTANCE_VARS=""
+BACKEND_PROBE_FAIL_HINT=""
 
 probe_backend_conf() {
     local conf="$1"
@@ -176,6 +177,7 @@ _reset_backend_state() {
     BACKEND_SUBVOL_PATH_TEMPLATE=""
     BACKEND_RESTORE_CMD=""
     BACKEND_INSTANCE_VARS=""
+    BACKEND_PROBE_FAIL_HINT=""
 }
 
 resolve_backend_conf_by_id() {
@@ -235,6 +237,7 @@ load_backend_conf() {
             SUBVOL_PATH_TEMPLATE) BACKEND_SUBVOL_PATH_TEMPLATE="$val" ;;
             RESTORE_CMD) BACKEND_RESTORE_CMD="$val" ;;
             INSTANCE_VARS) BACKEND_INSTANCE_VARS="$val" ;;
+            PROBE_FAIL_HINT) BACKEND_PROBE_FAIL_HINT="$val" ;;
         esac
     done < "$bconf"
     return 0
