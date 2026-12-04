@@ -81,7 +81,7 @@ _infer_required_binary() {
 }
 
 setup_colors() {
-    if [[ "$USE_COLOR" == true ]]; then
+    if [[ "$USE_COLOR" == true && -z "${NO_COLOR:-}" ]]; then
         C_RED='\033[0;31m'; C_GREEN='\033[0;32m'; C_YELLOW='\033[0;33m'
         C_BLUE='\033[0;34m'; C_PURP='\033[0;35m'; C_CYAN='\033[0;36m'
         C_BOLD='\033[1m'; C_DIM='\033[2m'; C_RESET='\033[0m'
@@ -176,10 +176,14 @@ print_help_entry() {
 get_changelog_path() {
     if [[ -n "${SOURCE_DIR:-}" && -f "$SOURCE_DIR/CHANGELOG.md" ]]; then
         echo "$SOURCE_DIR/CHANGELOG.md"
+    elif [[ -n "${CHECKPOINT_DATA_DIR:-}" && -f "$CHECKPOINT_DATA_DIR/CHANGELOG.md" ]]; then
+        echo "$CHECKPOINT_DATA_DIR/CHANGELOG.md"
     elif [[ -f "$HOME/.local/share/checkpoint/CHANGELOG.md" ]]; then
         echo "$HOME/.local/share/checkpoint/CHANGELOG.md"
     elif [[ -f "/usr/share/checkpoint/CHANGELOG.md" ]]; then
         echo "/usr/share/checkpoint/CHANGELOG.md"
+    elif [[ -f "/usr/share/doc/checkpoint/CHANGELOG.md" ]]; then
+        echo "/usr/share/doc/checkpoint/CHANGELOG.md"
     else
         local d
         d="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd)"
@@ -232,6 +236,7 @@ extract_changelog_section() {
 
 format_changelog_markdown() {
     local use_col="${USE_COLOR:-true}"
+    [[ -n "${NO_COLOR:-}" ]] && use_col=false
     if [[ ! -t 1 && "${FORCE_COLOR:-false}" != true && -z "${FZF_PREVIEW_LINES:-}" && -z "${FZF_PREVIEW_COLUMNS:-}" ]]; then
         use_col=false
     fi

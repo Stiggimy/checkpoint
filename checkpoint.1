@@ -29,6 +29,15 @@ Check snapshot backend readiness and exit.
 .BR \-d ", " \-\-delete " [\fIPATTERN\fR]"
 Interactive deletion menu via \fBfzf\fR, or targeted deletion matching pattern.
 .TP
+.BR \-rs ", " \-\-restore " [\fIQUERY\fR]"
+Restore a snapshot or profile target. Interactive mode confirms each target individually; non\-interactive runs require explicit \fB\-tg\fR/\fB\-\-target\fR selection so personal data targets are never rolled back silently.
+.TP
+.BR \-rc ", " \-\-reconcile
+Audit active profile group manifests against live backend snapshots and report partial, stale, or unmanaged snapshots.
+.TP
+.BR \-n ", " \-\-dry\-run
+Preview multi\-target profile actions without creating, deleting, or restoring snapshots.
+.TP
 .BR \-m ", " \-\-comment " \fIMSG\fR"
 Add a custom comment to the snapshot.
 .TP
@@ -43,6 +52,15 @@ Limit cleanup to keep the last \fIN\fR normal snapshots. Protected snapshots are
 .TP
 .BR \-bk ", " \-\-backend " \fINAME\fR"
 Override snapshot backend driver for this run (e.g. \fBsnapper\fR, \fBtimeshift\-btrfs\fR, \fBtimeshift\-rsync\fR).
+.TP
+.BR \-pr ", " \-\-profile " \fINAME\fR"
+Use a declarative multi\-target snapshot profile from \fBprofiles.d/\fR or \fBcatalog/profiles/\fR (or \fBnone\fR for single\-backend default).
+.TP
+.BR \-tg ", " \-\-target " \fIID\fR"
+Filter a profile operation (check, create, list, delete, cleanup, restore) to specific target ID(s). Repeatable.
+.TP
+.BR \-pm ", " \-\-prune\-manifests
+Remove stale manifests whose native snapshots no longer exist when running \fB\-rc\fR/\fB\-\-reconcile\fR.
 .TP
 .BR \-p ", " \-\-porcelain
 Output strict machine-readable \fBKEY="VALUE"\fR metadata to stdout for IPC with Advance or automated scripts.
@@ -90,6 +108,12 @@ Launch interactive configuration wizard via \fBfzf\fR to configure snapshot limi
 .BR backend ", " backends
 Launch the interactive backend management dashboard and guided custom backend wizard to create, edit, or switch snapshot drivers.
 .TP
+.BR profile ", " profiles " [\fBlist\fR|\fBshow\fR|\fBcheck\fR|\fBuse\fR|\fBcopy\fR|\fBdelete\fR|\fBreconcile\fR|\fB\-h\fR|\fB\-\-help\fR]"
+List, inspect, validate, activate, copy, delete, or reconcile declarative multi\-target snapshot profiles. Invoked without arguments in a terminal, opens the interactive profile manager and guided creator.
+.TP
+.BR restore " [\fIQUERY\fR]"
+Restore snapshots from a group manifest or backend with explicit per\-target confirmation.
+.TP
 .BR self\-update ", " selfupdate " [\fB\-r\fR|\fB\-\-repair\fR]"
 Update Checkpoint and reinstall. Use \fB\-r\fR or \fB\-\-repair\fR to reinstall symlinks and manual pages even when already up to date.
 .TP
@@ -108,11 +132,13 @@ The counter only increments for "normal" snapshots.
 Once the counter exceeds the limit (Default: 6), older normal snapshots are deleted.
 .SH CONFIGURATION FILES
 .TP
-.B ~/.config/checkpoint/config
-Main configuration file in \fBKEY=VALUE\fR format. Managed via \fBcheckpoint config\fR. Key settings include:
+.B $XDG_CONFIG_HOME/checkpoint/config
+Main configuration file in \fBKEY=VALUE\fR format. Managed via \fBcheckpoint config\fR. The default is \fB~/.config/checkpoint/config\fR. Key settings include:
 .RS
 .IP \(bu 2
 \fBSNAPSHOT_BACKEND\fR: Active snapshot backend recipe (\fBauto\fR, \fBsnapper\fR, \fBtimeshift\-btrfs\fR, \fBtimeshift\-rsync\fR).
+.IP \(bu 2
+\fBSNAPSHOT_PROFILE\fR: Active multi\-target snapshot profile ID (empty = single\-backend default).
 .IP \(bu 2
 \fBDEFAULT_KEEP_LIMIT\fR: Number of unprotected normal snapshots to retain during cleanup (Default: \fB6\fR).
 .IP \(bu 2
@@ -135,8 +161,54 @@ Main configuration file in \fBKEY=VALUE\fR format. Managed via \fBcheckpoint con
 \fBUSE_COLOR\fR / \fBUSE_EMOJI\fR: UI display preferences (\fBtrue\fR or \fBfalse\fR).
 .RE
 .TP
-.B ~/.config/checkpoint/backends.d/*.conf
-Custom user-defined snapshot backend recipes created and managed via \fBcheckpoint backend\fR or \fBcheckpoint config\fR.
+.B $XDG_CONFIG_HOME/checkpoint/backends.d/*.conf
+Custom user\-defined snapshot backend recipes (default \fB~/.config/checkpoint/backends.d/*.conf\fR) created and managed via \fBcheckpoint backend\fR or \fBcheckpoint config\fR.
+.TP
+.B $XDG_CONFIG_HOME/checkpoint/profiles.d/*.conf
+User\-defined multi\-target snapshot profile definitions (default \fB~/.config/checkpoint/profiles.d/*.conf\fR).
+.TP
+.B $XDG_STATE_HOME/checkpoint/manifests/*.manifest
+Group manifests mapping each coordinated snapshot group ID to per\-target native snapshot IDs and \fBpre\fR/\fBpost\fR pairs.
+.TP
+.B $XDG_STATE_HOME/checkpoint/drafts/*.draft
+Saved partial drafts for the interactive custom backend and profile wizards (offering \fBExpress\fR auto\-inferred setup, \fBComprehensive\fR walkthrough, and safe Continue/Save/Discard prompts on premature exit).
+.SH MULTI-TARGET PROFILES & SAFE RESTORATION
+When \fBSNAPSHOT_PROFILE\fR is empty, Checkpoint runs a single backend driver (the default). When a profile is active, targets execute sequentially in \fBTARGETS\fR order with scoped \fBVARS\fR and optional hooks. Partial success (for example, when an \fBON_FAILURE=continue\fR target fails after earlier targets succeed) exits 0 with a warning and saves a manifest of created snapshots without claiming cross\-target atomicity; failures on \fBON_FAILURE=stop\fR targets halt remaining targets and exit 1.
+.PP
+Use \fB\-rc\fR/\fB\-\-reconcile\fR (with \fB\-pm\fR/\fB\-\-prune\-manifests\fR) to audit manifests against live snapshots on disk. Restoration (\fBrestore\fR / \fB\-rs\fR) requires per\-target confirmation interactively (flagging \fBROLE=data\fR personal targets) and refuses non\-interactive runs without explicit \fB\-tg\fR/\fB\-\-target\fR selection.
+.SH PORCELAIN OUTPUT
+Passing \fB\-p\fR/\fB\-\-porcelain\fR emits \fBKEY="VALUE"\fR pairs: \fBCHECKPOINT_STATUS\fR (\fBok\fR|\fBerror\fR), \fBCHECKPOINT_DRIVER\fR, \fBCHECKPOINT_FORMAT\fR, \fBCHECKPOINT_BOOTABLE\fR, \fBCHECKPOINT_ID\fR, \fBCHECKPOINT_SUBVOL_REL\fR, \fBCHECKPOINT_FS_UUID\fR, and optional \fBCHECKPOINT_ERROR\fR. In profile mode, \fBCHECKPOINT_PROFILE\fR, \fBCHECKPOINT_GROUP_ID\fR, \fBCHECKPOINT_GROUP_STATUS\fR, and \fBCHECKPOINT_TARGETS\fR are appended.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Configuration base directory. Checkpoint uses \fB$XDG_CONFIG_HOME/checkpoint\fR.
+.TP
+.B XDG_DATA_HOME
+Data base directory. Checkpoint uses \fB$XDG_DATA_HOME/checkpoint\fR for its libraries, catalog, and changelog.
+.TP
+.B XDG_STATE_HOME
+State base directory. Checkpoint uses \fB$XDG_STATE_HOME/checkpoint\fR for profile group manifests.
+.TP
+.B XDG_CACHE_HOME
+Cache base directory. Checkpoint uses \fB$XDG_CACHE_HOME/checkpoint\fR for update state and cache files.
+.TP
+.B CHECKPOINT_CONFIG_DIR
+Overrides the Checkpoint configuration directory.
+.TP
+.B CHECKPOINT_DATA_DIR
+Overrides the Checkpoint data directory.
+.TP
+.B CHECKPOINT_STATE_DIR
+Overrides the Checkpoint state directory.
+.TP
+.B CHECKPOINT_CACHE_DIR
+Overrides the Checkpoint cache directory.
+.TP
+.B CHECKPOINT_CATALOG_DIR
+Overrides the backend catalog directory.
+.TP
+.B NO_COLOR
+Disables ANSI colors for the current session when set to a non\-empty value.
 .SH SEE ALSO
 .BR advance (1),
 .BR snapper (8),

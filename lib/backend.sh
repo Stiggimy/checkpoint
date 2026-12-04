@@ -9,14 +9,22 @@ export XDG_CONFIG_HOME XDG_DATA_HOME
 
 CHECKPOINT_CONFIG_DIR="${CHECKPOINT_CONFIG_DIR:-$XDG_CONFIG_HOME/checkpoint}"
 CHECKPOINT_DATA_DIR="${CHECKPOINT_DATA_DIR:-$XDG_DATA_HOME/checkpoint}"
-BACKENDS_USER_DIR="$CHECKPOINT_CONFIG_DIR/backends.d"
+BACKENDS_USER_DIR="${BACKENDS_USER_DIR:-$CHECKPOINT_CONFIG_DIR/backends.d}"
 
 # Resolves official catalog directory for backends
 get_backends_catalog_dir() {
-    if [[ -n "$CATALOG_DIR" && -d "$CATALOG_DIR" ]]; then
+    if [[ -n "${CATALOG_DIR:-}" && -d "$CATALOG_DIR/backends" ]]; then
+        echo "$CATALOG_DIR/backends"
+    elif [[ -n "${CATALOG_DIR:-}" && -d "$CATALOG_DIR" ]]; then
         echo "$CATALOG_DIR"
-    elif [[ -n "$SOURCE_DIR" && -d "$SOURCE_DIR/catalog/backends" ]]; then
+    elif [[ "${_EXPLICIT_CHECKPOINT_CATALOG_DIR:-false}" == true && -n "${CHECKPOINT_CATALOG_DIR:-}" && -d "$CHECKPOINT_CATALOG_DIR/backends" ]]; then
+        echo "$CHECKPOINT_CATALOG_DIR/backends"
+    elif [[ "${_EXPLICIT_CHECKPOINT_CATALOG_DIR:-false}" == true && -n "${CHECKPOINT_CATALOG_DIR:-}" && -d "$CHECKPOINT_CATALOG_DIR" ]]; then
+        echo "$CHECKPOINT_CATALOG_DIR"
+    elif [[ -n "${SOURCE_DIR:-}" && -d "$SOURCE_DIR/catalog/backends" ]]; then
         echo "$SOURCE_DIR/catalog/backends"
+    elif [[ -n "${CHECKPOINT_CATALOG_DIR:-}" && -d "$CHECKPOINT_CATALOG_DIR/backends" ]]; then
+        echo "$CHECKPOINT_CATALOG_DIR/backends"
     elif [[ -d "$CHECKPOINT_DATA_DIR/catalog/backends" ]]; then
         echo "$CHECKPOINT_DATA_DIR/catalog/backends"
     elif [[ -d "$HOME/.local/share/checkpoint/catalog/backends" ]]; then
@@ -48,6 +56,8 @@ BACKEND_LIST_PARSER=""
 BACKEND_PRE_CREATE_CMD=""
 BACKEND_EXTRACT_ID_REGEX=""
 BACKEND_SUBVOL_PATH_TEMPLATE=""
+BACKEND_RESTORE_CMD=""
+BACKEND_INSTANCE_VARS=""
 
 probe_backend_conf() {
     local conf="$1"
@@ -57,6 +67,7 @@ probe_backend_conf() {
     while IFS='=' read -r key val || [[ -n "$key" ]]; do
         key="${key#"${key%%[![:space:]]*}"}"; key="${key%"${key##*[![:space:]]}"}"
         val="${val#"${val%%[![:space:]]*}"}"; val="${val%"${val##*[![:space:]]}"}"
+        key="${key%$'\r'}"; val="${val%$'\r'}"
         # Strip outer quotes if present
         if [[ "$val" == \"*\" && "$val" =~ ^\".*\"$ ]]; then
             val="${val#\"}"; val="${val%\"}"
@@ -113,7 +124,7 @@ resolve_active_backend() {
             seen_ids["$bid"]=1
             if probe_backend_conf "$bconf"; then
                 local pri
-                pri=$(grep '^PRIORITY=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2)
+                pri=$(grep '^PRIORITY=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2 | tr -d '\r')
                 pri="${pri:-0}"
                 if [[ $pri -gt $best_pri ]]; then
                     best_pri=$pri
@@ -131,7 +142,7 @@ resolve_active_backend() {
             [[ -n "${seen_ids[$bid]}" ]] && continue
             if probe_backend_conf "$bconf"; then
                 local pri
-                pri=$(grep '^PRIORITY=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2)
+                pri=$(grep '^PRIORITY=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2 | tr -d '\r')
                 pri="${pri:-0}"
                 if [[ $pri -gt $best_pri ]]; then
                     best_pri=$pri
@@ -145,35 +156,59 @@ resolve_active_backend() {
     echo ""
 }
 
-load_backend() {
-    local bconf
-    bconf=$(resolve_active_backend)
+_reset_backend_state() {
+    BACKEND_FILE=""
+    BACKEND_ID=""
+    BACKEND_NAME=""
+    BACKEND_EMOJI="📸"
+    BACKEND_STORAGE_FORMAT=""
+    BACKEND_CAP_BOOTABLE_SUBVOL=false
+    BACKEND_CAP_PAIRED_PRE_POST=false
+    BACKEND_REQUIRES_CMD=""
+    BACKEND_PROBE_ACTIVE_CMD=""
+    BACKEND_PRIORITY=10
+    BACKEND_CREATE_CMD=""
+    BACKEND_LIST_CMD=""
+    BACKEND_DELETE_CMD=""
+    BACKEND_LIST_PARSER=""
+    BACKEND_PRE_CREATE_CMD=""
+    BACKEND_EXTRACT_ID_REGEX=""
+    BACKEND_SUBVOL_PATH_TEMPLATE=""
+    BACKEND_RESTORE_CMD=""
+    BACKEND_INSTANCE_VARS=""
+}
+
+resolve_backend_conf_by_id() {
+    local bid="$1"
+    [[ -z "$bid" ]] && return 1
+    local user_conf="$BACKENDS_USER_DIR/${bid}.conf"
+    if [[ -f "$user_conf" ]]; then
+        echo "$user_conf"
+        return 0
+    fi
+    local cat_dir
+    cat_dir=$(get_backends_catalog_dir)
+    if [[ -n "$cat_dir" && -f "$cat_dir/${bid}.conf" ]]; then
+        echo "$cat_dir/${bid}.conf"
+        return 0
+    fi
+    return 1
+}
+
+load_backend_conf() {
+    local bconf="$1"
+    _reset_backend_state
     BACKEND_FILE="$bconf"
 
     if [[ -z "$bconf" || ! -f "$bconf" ]]; then
-        BACKEND_ID=""
-        BACKEND_NAME=""
-        BACKEND_EMOJI="📸"
-        BACKEND_STORAGE_FORMAT=""
-        BACKEND_CAP_BOOTABLE_SUBVOL=false
-        BACKEND_CAP_PAIRED_PRE_POST=false
-        BACKEND_REQUIRES_CMD=""
-        BACKEND_PROBE_ACTIVE_CMD=""
-        BACKEND_PRIORITY=10
-        BACKEND_CREATE_CMD=""
-        BACKEND_LIST_CMD=""
-        BACKEND_DELETE_CMD=""
-        BACKEND_LIST_PARSER=""
-        BACKEND_PRE_CREATE_CMD=""
-        BACKEND_EXTRACT_ID_REGEX=""
-        BACKEND_SUBVOL_PATH_TEMPLATE=""
-        return 0
+        return 1
     fi
 
     while IFS='=' read -r key val || [[ -n "$key" ]]; do
         [[ -z "$key" || "$key" == \#* ]] && continue
         key="${key#"${key%%[![:space:]]*}"}"; key="${key%"${key##*[![:space:]]}"}"
         val="${val#"${val%%[![:space:]]*}"}"; val="${val%"${val##*[![:space:]]}"}"
+        key="${key%$'\r'}"; val="${val%$'\r'}"
         # Strip outer quotes if present
         if [[ "$val" == \"*\" && "$val" =~ ^\".*\"$ ]]; then
             val="${val#\"}"; val="${val%\"}"
@@ -198,8 +233,31 @@ load_backend() {
             PRE_CREATE_CMD) BACKEND_PRE_CREATE_CMD="$val" ;;
             EXTRACT_ID_REGEX) BACKEND_EXTRACT_ID_REGEX="$val" ;;
             SUBVOL_PATH_TEMPLATE) BACKEND_SUBVOL_PATH_TEMPLATE="$val" ;;
+            RESTORE_CMD) BACKEND_RESTORE_CMD="$val" ;;
+            INSTANCE_VARS) BACKEND_INSTANCE_VARS="$val" ;;
         esac
     done < "$bconf"
+    return 0
+}
+
+load_backend_by_id() {
+    local bid="$1"
+    local bconf
+    bconf=$(resolve_backend_conf_by_id "$bid") || {
+        _reset_backend_state
+        return 1
+    }
+    load_backend_conf "$bconf"
+}
+
+load_backend() {
+    local bconf
+    bconf=$(resolve_active_backend)
+    if [[ -z "$bconf" || ! -f "$bconf" ]]; then
+        _reset_backend_state
+        return 0
+    fi
+    load_backend_conf "$bconf"
 }
 
 find_backend_by_format() {
@@ -210,10 +268,10 @@ find_backend_by_format() {
     for bconf in "$BACKENDS_USER_DIR"/*.conf "$cat_dir"/*.conf; do
         [[ -f "$bconf" ]] || continue
         local s_fmt
-        s_fmt=$(grep '^STORAGE_FORMAT=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2)
+        s_fmt=$(grep '^STORAGE_FORMAT=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2 | tr -d '\r')
         if [[ "$s_fmt" == "$fmt" ]]; then
             local pri
-            pri=$(grep '^PRIORITY=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2)
+            pri=$(grep '^PRIORITY=' "$bconf" 2>/dev/null | head -n 1 | cut -d'=' -f2 | tr -d '\r')
             pri="${pri:-0}"
             if [[ $pri -gt $best_pri ]]; then
                 best_pri=$pri
@@ -278,10 +336,25 @@ backend_delete_snapshot() {
     run_with_retry "Delete Snapshot" "${BACKEND_ID:-backend}" "$exec_cmd"
 }
 
+backend_restore_snapshot() {
+    local snap_id="$1"
+    [[ -z "$snap_id" || -z "$BACKEND_RESTORE_CMD" ]] && return 1
+
+    local SNAPSHOT="$snap_id"
+    local exec_cmd="$BACKEND_RESTORE_CMD"
+    exec_cmd="${exec_cmd//\$SNAPSHOT/$snap_id}"
+
+    run_with_retry "Restore Snapshot" "${BACKEND_ID:-backend}" "$exec_cmd"
+}
+
 backend_porcelain_output() {
     local status="${1:-ok}"
     local snap_id="$2"
     local err_msg="$3"
+    local profile_id="${4:-}"
+    local group_id="${5:-}"
+    local group_status="${6:-}"
+    local targets_summary="${7:-}"
 
     local fs_uuid=""
     fs_uuid=$(findmnt -no UUID / 2>/dev/null || echo "")
@@ -303,8 +376,13 @@ CHECKPOINT_BOOTABLE="${BACKEND_CAP_BOOTABLE_SUBVOL}"
 CHECKPOINT_ID="${snap_id}"
 CHECKPOINT_SUBVOL_REL="${subvol_rel}"
 CHECKPOINT_FS_UUID="${fs_uuid}"
-${err_msg:+CHECKPOINT_ERROR=\"${err_msg}\"}
 EOF
+    [[ -n "$err_msg" ]] && printf 'CHECKPOINT_ERROR="%s"\n' "$err_msg"
+    [[ -n "$profile_id" ]] && printf 'CHECKPOINT_PROFILE="%s"\n' "$profile_id"
+    [[ -n "$group_id" ]] && printf 'CHECKPOINT_GROUP_ID="%s"\n' "$group_id"
+    [[ -n "$group_status" ]] && printf 'CHECKPOINT_GROUP_STATUS="%s"\n' "$group_status"
+    [[ -n "$targets_summary" ]] && printf 'CHECKPOINT_TARGETS="%s"\n' "$targets_summary"
+    return 0
 }
 
 save_custom_backend() {
@@ -325,6 +403,8 @@ save_custom_backend() {
     local b_extract_regex="${15:-}"
     local b_subvol_template="${16:-}"
     local conf_file="${17:-}"
+    local b_restore="${18:-}"
+    local b_instance_vars="${19:-}"
 
     if [[ -z "$conf_file" ]]; then
         conf_file="$BACKENDS_USER_DIR/${b_id}.conf"
@@ -335,7 +415,8 @@ save_custom_backend() {
     fi
 
     mkdir -p "$(dirname "$conf_file")"
-    cat <<EOF > "$conf_file"
+    local tmp_file="${conf_file}.tmp.$$"
+    cat <<EOF > "$tmp_file"
 SCHEMA_VERSION=2
 BACKEND_ID=${b_id}
 NAME="${b_name}"
@@ -345,6 +426,7 @@ CAP_BOOTABLE_SUBVOL=${b_bootable}
 CAP_PAIRED_PRE_POST=${b_paired}
 
 REQUIRES_CMD=${b_requires}
+INSTANCE_VARS=${b_instance_vars}
 PROBE_ACTIVE_CMD='${b_probe}'
 PRIORITY=${b_priority}
 
@@ -354,9 +436,11 @@ EXTRACT_ID_REGEX='${b_extract_regex}'
 SUBVOL_PATH_TEMPLATE='${b_subvol_template}'
 LIST_CMD='${b_list}'
 DELETE_CMD='${b_delete}'
+RESTORE_CMD='${b_restore}'
 
 LIST_PARSER='${b_parser}'
 EOF
+    mv -f "$tmp_file" "$conf_file"
 }
 
 delete_custom_backend() {

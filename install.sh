@@ -26,6 +26,7 @@ LEGACY_LIB_DIR="$HOME/.local/lib/checkpoint"
 CATALOG_DIR="$DATA_DIR/catalog"
 CONFIG_DIR="${CHECKPOINT_CONFIG_DIR:-$XDG_CONFIG_HOME/checkpoint}"
 BACKENDS_DIR="$CONFIG_DIR/backends.d"
+PROFILES_DIR="$CONFIG_DIR/profiles.d"
 
 QUIET=false
 for arg in "$@"; do
@@ -35,14 +36,11 @@ for arg in "$@"; do
 done
 
 # Ensure standard user tool directories are in PATH during installation
-for _p in "$HOME/.local/bin"; do
-    [[ -d "$_p" && ":$PATH:" != *":$_p:"* ]] && PATH="$_p:$PATH"
-done
-unset _p
+[[ -d "$HOME/.local/bin" && ":$PATH:" != *":$HOME/.local/bin:"* ]] && PATH="$HOME/.local/bin:$PATH"
 
 # Color Setup (with compatibility check)
 RED=""; GREEN=""; YELLOW=""; BLUE=""; BOLD=""; RESET=""
-if [ -t 1 ]; then
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
     ncolors=$(tput colors 2>/dev/null || echo 0)
     if [ -n "$ncolors" ] && [ "$ncolors" -ge 8 ]; then
         RED="$(tput setaf 1)"; GREEN="$(tput setaf 2)"; YELLOW="$(tput setaf 3)"
@@ -65,7 +63,7 @@ link_path() {
 }
 
 # Ensure directories exist
-mkdir -p "$BIN_DIR" "$MAN_DIR" "$DATA_DIR" "$HOME/.local/lib" "$BACKENDS_DIR"
+mkdir -p "$BIN_DIR" "$MAN_DIR" "$DATA_DIR" "$HOME/.local/lib" "$BACKENDS_DIR" "$PROFILES_DIR"
 
 # Copy / link files
 link_path "$SCRIPT_DIR/checkpoint" "$BIN_DIR/checkpoint"

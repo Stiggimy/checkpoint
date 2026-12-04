@@ -353,9 +353,43 @@ run_checkpoint() {
     setup_colors
 
     if [[ "$1" == "check" || "$1" == "--check" || "$1" == "-ch" ]]; then
-        load_backend
+        shift
         local is_porcelain=false
-        [[ "$2" == "--porcelain" || "$2" == "-p" || "$3" == "--porcelain" || "$3" == "-p" ]] && is_porcelain=true
+        local check_target_csv=""
+        while [[ $# -gt 0 ]]; do
+            case "$1" in
+                -p|--porcelain) is_porcelain=true; shift ;;
+                -pr|--profile)
+                    if [[ -n "${2:-}" && "$2" != -* ]]; then
+                        if [[ "$2" == "none" || "$2" == "single" || "$2" == "off" ]]; then
+                            SNAPSHOT_PROFILE=""
+                        else
+                            SNAPSHOT_PROFILE="$2"
+                        fi
+                        shift 2
+                    else
+                        ui_error "Flag $1 requires a profile name."; return 1
+                    fi ;;
+                -tg|--target)
+                    if [[ -n "${2:-}" && "$2" != -* ]]; then
+                        check_target_csv="${check_target_csv:+$check_target_csv,}$2"; shift 2
+                    else
+                        ui_error "Flag $1 requires a target ID."; return 1
+                    fi ;;
+                -bk|--backend)
+                    if [[ -n "${2:-}" && "$2" != -* ]]; then
+                        SNAPSHOT_BACKEND="$2"; SNAPSHOT_PROFILE=""; shift 2
+                    else
+                        ui_error "Flag $1 requires a backend name."; return 1
+                    fi ;;
+                *) shift ;;
+            esac
+        done
+        if profile_is_active; then
+            profile_validate_targets "$SNAPSHOT_PROFILE" "$is_porcelain" "$check_target_csv"
+            return $?
+        fi
+        load_backend
         if [[ -n "$BACKEND_ID" ]]; then
             local missing_bin=""
             if [[ -n "$BACKEND_REQUIRES_CMD" ]] && ! command -v "$BACKEND_REQUIRES_CMD" >/dev/null 2>&1; then
@@ -376,6 +410,11 @@ run_checkpoint() {
             ui_warn "No snapshot backend configured or installed."
         fi
         return 1
+    fi
+
+    if [[ "$1" == "profile" || "$1" == "profiles" ]]; then
+        profile_cli "${@:2}"
+        return $?
     fi
 
     if [[ "$1" == "changelog" ]]; then
@@ -421,10 +460,51 @@ run_checkpoint() {
     local PORCELAIN=false
     local SNAP_TYPE="single"
     local PRE_ID=""
+    local TARGET_FILTER_CSV=""
+    local DRY_RUN=false
+    local DO_RECONCILE=false
+    local PRUNE_MANIFESTS=false
+    local DO_RESTORE=false
+    local RESTORE_QUERY=""
+    local BACKEND_EXPLICIT_OVERRIDE=false
+    local PROFILE_EXPLICIT_OVERRIDE=false
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
             create) DO_CREATE=true; shift ;;
+            restore)
+                DO_RESTORE=true; DO_CREATE=false; DO_CLEANUP=false; shift
+                if [[ -n "${1:-}" && "$1" != -* ]]; then
+                    RESTORE_QUERY="$1"; shift
+                fi ;;
+            -pr|--profile)
+                if [[ -n "${2:-}" && "$2" != -* ]]; then
+                    if [[ "$2" == "none" || "$2" == "single" || "$2" == "off" ]]; then
+                        SNAPSHOT_PROFILE=""
+                    else
+                        SNAPSHOT_PROFILE="$2"
+                    fi
+                    PROFILE_EXPLICIT_OVERRIDE=true
+                    shift 2
+                else
+                    ui_error "Flag $1 requires a profile name."; exit 1
+                fi ;;
+            -tg|--target)
+                if [[ -n "${2:-}" && "$2" != -* ]]; then
+                    TARGET_FILTER_CSV="${TARGET_FILTER_CSV:+$TARGET_FILTER_CSV,}$2"; shift 2
+                else
+                    ui_error "Flag $1 requires a target ID."; exit 1
+                fi ;;
+            -n|--dry-run) DRY_RUN=true; shift ;;
+            -rc|--reconcile) DO_RECONCILE=true; DO_CREATE=false; DO_CLEANUP=false; shift ;;
+            -pm|--prune-manifests) PRUNE_MANIFESTS=true; shift ;;
+            -rs|--restore)
+                DO_RESTORE=true; DO_CREATE=false; DO_CLEANUP=false
+                if [[ -n "${2:-}" && "$2" != -* ]]; then
+                    RESTORE_QUERY="$2"; shift 2
+                else
+                    shift
+                fi ;;
             -p|--porcelain) PORCELAIN=true; shift ;;
             -t|--type)
                 if [[ -n "$2" && "$2" != -* ]]; then
@@ -440,7 +520,7 @@ run_checkpoint() {
                 fi ;;
             -bk|--backend)
                 if [[ -n "$2" && "$2" != -* ]]; then
-                    SNAPSHOT_BACKEND="$2"; shift 2
+                    SNAPSHOT_BACKEND="$2"; BACKEND_EXPLICIT_OVERRIDE=true; shift 2
                 else
                     ui_error "Flag $1 requires a backend name."; exit 1
                 fi ;;
@@ -474,11 +554,13 @@ run_checkpoint() {
                 local r_id
                 r_id=$(find_backend_by_format "rsync")
                 SNAPSHOT_BACKEND="${r_id:-timeshift-rsync}"
+                BACKEND_EXPLICIT_OVERRIDE=true
                 shift ;;
             -b|--btrfs)
                 local b_id
                 b_id=$(find_backend_by_format "btrfs")
                 SNAPSHOT_BACKEND="${b_id:-timeshift-btrfs}"
+                BACKEND_EXPLICIT_OVERRIDE=true
                 shift ;;
             -sd|--snapshot-device)
                 if [[ -n "$2" && "$2" != -* ]]; then
@@ -521,7 +603,10 @@ EOF
                 print_help_entry "🆕" "$C_CYAN" "-nc,  --no-cleanup" "Create snapshot without running cleanup."
                 print_help_entry "🧹" "$C_CYAN" "-cl,  --cleanup-only" "Run cleanup logic only (keeping last $DEFAULT_KEEP_LIMIT)."
                 print_help_entry "📋" "$C_CYAN" "-l,   --list" "List existing snapshots in a clean table."
-                print_help_entry "🗑️" "$C_CYAN" "-d,   --delete [query]" "Targeted deletion: Opens a menu or matches a pattern."
+                print_help_entry "🗑️" "$C_CYAN" "-d,   --delete [query]" "Interactive deletion menu or delete snapshots matching text."
+                print_help_entry "⏪" "$C_CYAN" "-rs,  --restore [query]" "Roll back a snapshot (confirms each target; never rolls back personal data silently)."
+                print_help_entry "🔍" "$C_CYAN" "-rc,  --reconcile" "Compare saved profile records against real snapshots on disk."
+                print_help_entry "🧪" "$C_CYAN" "-n,   --dry-run" "Preview what would run without creating, deleting, or restoring snapshots."
                 echo ""
                 echo -e "${C_BOLD}Modifiers:${C_RESET}"
                 print_help_entry "💬" "$C_PURP" "-m,   --comment <msg>" "Add a custom description to the snapshot."
@@ -532,9 +617,12 @@ EOF
                 print_help_entry "⚡" "$C_PURP" "-b,   --btrfs" "Force BTRFS snapshot mode."
                 print_help_entry "💾" "$C_PURP" "-sd,  --snapshot-device <dev>" "Override backup device path/UUID."
                 print_help_entry "🔌" "$C_PURP" "-bk,  --backend <name>" "Select snapshot backend (e.g. snapper, timeshift-btrfs)."
-                print_help_entry "🏷️" "$C_PURP" "-t,   --type <type>" "Snapshot type for paired backends (single, pre, post)."
-                print_help_entry "🔗" "$C_PURP" "-pi,  --pre-id <id>" "Link post-snapshot to pre-snapshot ID."
-                print_help_entry "🤖" "$C_PURP" "-p,   --porcelain" "Machine-readable KEY=VALUE output for external IPC."
+                print_help_entry "🧩" "$C_PURP" "-pr,  --profile <name>" "Coordinate multiple snapshot targets via a profile (or 'none' for single-backend)."
+                print_help_entry "🎯" "$C_PURP" "-tg,  --target <id>" "Limit a profile action to specific target ID(s) (repeatable)."
+                print_help_entry "🧹" "$C_PURP" "-pm,  --prune-manifests" "Remove outdated profile records when running -rc/--reconcile."
+                print_help_entry "🏷️" "$C_PURP" "-t,   --type <type>" "Snapshot phase for paired backups (single, pre, post)."
+                print_help_entry "🔗" "$C_PURP" "-pi,  --pre-id <id>" "Link a post snapshot to its matching pre snapshot ID."
+                print_help_entry "🤖" "$C_PURP" "-p,   --porcelain" "Print machine-readable KEY=\"VALUE\" metadata for scripts and Advance."
                 echo ""
                 echo -e "${C_BOLD}General:${C_RESET}"
                 print_help_entry "🔄" "$C_PURP" "-U,   --self-update, --selfupdate" "Update Checkpoint and reinstall (add -r/--repair to repair install)."
@@ -544,9 +632,11 @@ EOF
                 print_help_entry "❓" "$C_PURP" "-h,   --help" "Display command usage and options."
                 echo ""
                 echo -e "${C_BOLD}Subcommands:${C_RESET}"
-                print_help_entry "🔍" "$C_GREEN" "check" "Verify snapshot backend readiness."
+                print_help_entry "🔍" "$C_GREEN" "check" "Verify snapshot backend or profile readiness."
                 print_help_entry "⚙️" "$C_GREEN" "config" "Interactive settings menu."
                 print_help_entry "🔌" "$C_GREEN" "backend, backends" "Interactive backend management and custom wizard."
+                print_help_entry "🧩" "$C_GREEN" "profile, profiles [cmd]" "Manage multi-target profiles (list, show, check, use, copy, delete, reconcile; run 'profile --help')."
+                print_help_entry "⏪" "$C_GREEN" "restore [query]" "Roll back a snapshot with per-target confirmation guards."
                 print_help_entry "📜" "$C_GREEN" "changelog [version]" "View changelog or open interactive release notes browser."
                 print_help_entry "🔄" "$C_GREEN" "self-update [-r|--repair]" "Update Checkpoint and reinstall (or repair install)."
                 print_help_entry "🗑️" "$C_GREEN" "uninstall [OPTIONS]" "Uninstall per-user Checkpoint installation (see --help)."
@@ -555,7 +645,6 @@ EOF
         esac
     done
 
-    load_backend
     if [[ "$PORCELAIN" == true ]]; then
         USE_COLOR=false
         USE_EMOJI=false
@@ -565,6 +654,49 @@ EOF
     if [[ "$PORCELAIN" == false ]]; then
         check_for_tool_updates "$@"
     fi
+
+    local use_profile=false
+    if profile_is_active && [[ "$BACKEND_EXPLICIT_OVERRIDE" != true || "$PROFILE_EXPLICIT_OVERRIDE" == true ]]; then
+        use_profile=true
+    fi
+
+    if [[ "$use_profile" == true ]]; then
+        [[ "$PROTECT" == true ]] && COMMENT="$COMMENT [KEEP]"
+        if [[ "$DO_RECONCILE" == true ]]; then
+            [[ "$DRY_RUN" != true ]] && ensure_sudo
+            profile_reconcile "$SNAPSHOT_PROFILE" "$PRUNE_MANIFESTS" "$DRY_RUN"
+            exit $?
+        fi
+        if [[ "$DO_RESTORE" == true ]]; then
+            [[ "$DRY_RUN" != true ]] && ensure_sudo
+            profile_restore_snapshot "$SNAPSHOT_PROFILE" "$RESTORE_QUERY" "$DRY_RUN" "$TARGET_FILTER_CSV" "$FORCE_DELETE"
+            exit $?
+        fi
+        if [[ "$LIST_ONLY" == true ]]; then
+            ensure_sudo
+            profile_list_snapshots "$SNAPSHOT_PROFILE" "$PORCELAIN" "$TARGET_FILTER_CSV"
+            exit $?
+        fi
+        if [[ "$SPEC_DELETE" == true ]]; then
+            [[ "$DRY_RUN" != true ]] && ensure_sudo
+            profile_delete_snapshot "$SNAPSHOT_PROFILE" "$DELETE_PATTERN" "$FORCE_DELETE" "$DRY_RUN" "$TARGET_FILTER_CSV"
+            exit $?
+        fi
+        if [[ "$DO_CREATE" == true ]]; then
+            [[ "$DRY_RUN" != true ]] && ensure_sudo
+            profile_create_snapshots "$SNAPSHOT_PROFILE" "$SNAP_TYPE" "$COMMENT" "$PRE_ID" "$PROTECT" "$PORCELAIN" "$DRY_RUN" "$TARGET_FILTER_CSV" || exit 1
+        fi
+        if [[ "$DO_CLEANUP" == true && "$DRY_RUN" != true ]]; then
+            ensure_sudo
+            profile_cleanup_snapshots "$SNAPSHOT_PROFILE" "$TEMP_LIMIT" "$FORCE_DELETE" "$PORCELAIN" "$DRY_RUN" "$TARGET_FILTER_CSV"
+        elif [[ "$DO_CLEANUP" == true && "$DO_CREATE" != true ]]; then
+            profile_cleanup_snapshots "$SNAPSHOT_PROFILE" "$TEMP_LIMIT" "$FORCE_DELETE" "$PORCELAIN" "$DRY_RUN" "$TARGET_FILTER_CSV"
+        fi
+        [[ "$PORCELAIN" != true && "$DRY_RUN" != true ]] && ui_ok "Tasks completed."
+        return 0
+    fi
+
+    load_backend
 
     [[ "$PROTECT" == true ]] && COMMENT="$COMMENT [KEEP]"
 
@@ -589,7 +721,36 @@ EOF
         fi
     fi
 
-    if [[ "$SPEC_DELETE" == false && "$LIST_ONLY" == false ]]; then
+    if [[ "$DO_RECONCILE" == true ]]; then
+        ui_info "Manifest reconciliation applies to multi-target profiles (-pr/--profile <name>)."
+        exit 0
+    fi
+
+    if [[ "$DO_RESTORE" == true ]]; then
+        if [[ -z "$RESTORE_QUERY" ]]; then
+            ui_error "Specify a snapshot ID to restore: checkpoint restore <id>"
+            exit 1
+        fi
+        if [[ -z "$BACKEND_RESTORE_CMD" ]]; then
+            ui_error "Backend '$BACKEND_ID' does not define RESTORE_CMD."
+            exit 1
+        fi
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "[dry-run] Would restore $BACKEND_ID snapshot '$RESTORE_QUERY': ${BACKEND_RESTORE_CMD//\$SNAPSHOT/$RESTORE_QUERY}"
+            exit 0
+        fi
+        if [[ "$FORCE_DELETE" != true ]]; then
+            local confirm=""
+            echo -n -e "${C_BOLD}${C_RED}Restore snapshot '$RESTORE_QUERY' on $BACKEND_NAME? [y/N] ${C_RESET}"
+            read -r confirm
+            [[ ! "$confirm" =~ ^[Yy]$ ]] && { ui_info "Restore cancelled."; exit 0; }
+        fi
+        ensure_sudo
+        backend_restore_snapshot "$RESTORE_QUERY" && ui_ok "Snapshot '$RESTORE_QUERY' restored."
+        exit $?
+    fi
+
+    if [[ "$SPEC_DELETE" == false && "$LIST_ONLY" == false && "$DRY_RUN" != true ]]; then
         ensure_sudo
     fi
 

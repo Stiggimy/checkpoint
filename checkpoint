@@ -18,8 +18,8 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 # ==============================================================================
 
-VERSION="0.13.1"
-BUILD="127"
+VERSION="0.14.0"
+BUILD="132"
 
 # Auto-detect source directory (handles symlinks seamlessly)
 detect_source_dir() {
@@ -38,10 +38,7 @@ detect_source_dir() {
 detect_source_dir
 
 # Ensure standard user tool directories are in PATH
-for _p in "$HOME/.local/bin"; do
-    [[ -d "$_p" && ":$PATH:" != *":$_p:"* ]] && PATH="$_p:$PATH"
-done
-unset _p
+[[ -d "$HOME/.local/bin" && ":$PATH:" != *":$HOME/.local/bin:"* ]] && PATH="$HOME/.local/bin:$PATH"
 
 # Resolve XDG data directory (honours the user's environment)
 : "${XDG_DATA_HOME:=$HOME/.local/share}"
@@ -66,9 +63,11 @@ fi
 unset _chk_data_dir
 
 # Load core modules
+source "$LIB_DIR/xdg.sh"
 source "$LIB_DIR/core.sh"
 source "$LIB_DIR/config.sh"
 source "$LIB_DIR/backend.sh"
+source "$LIB_DIR/profile.sh"
 source "$LIB_DIR/retry.sh"
 source "$LIB_DIR/snapshot.sh"
 

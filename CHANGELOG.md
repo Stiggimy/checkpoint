@@ -8,9 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- **Express & Comprehensive Wizard Overhaul**: Two-tier wizard architecture (Express vs Comprehensive) with maximum field auto-inference, ultra-plain non-technical guidance for manual fields, and graceful premature exit protection (Save Partial Draft, Discard, or Continue).
 - **Full CLI Localization (i18n)**: Multi-language translation catalogs (`gettext`) for snapshot prompts, banners, and interactive menus.
 - **Desktop Companion GUI**: Standalone graphical dashboard for visual snapshot management and one-click system rollbacks.
+
+## [0.14.0] — 2026-12-04
+
+### Added
+- **Express & Comprehensive Backend/Profile Wizards + Draft Recovery**: Rebuilt `checkpoint backend` and `checkpoint profile` creation wizards with an **Express** setup mode (auto-inferring required binaries and matching catalog defaults from your snapshot command, or cloning profile templates in one step) alongside a **Comprehensive** walkthrough with plain-language guides, copy-paste examples, and safe premature-exit prompts (`[C] Continue`, `[S] Save partial draft` in `$XDG_STATE_HOME/checkpoint/drafts/`, or `[D] Discard`).
+- **Declarative Multi-Target Snapshot Profiles & Workflow Orchestration**: Added `profiles.d/*.conf` profiles and `catalog/profiles/root-and-home.conf`, allowing users to compose multiple backend instances (e.g. `root` + `home` Snapper configs) or mixed drivers with per-target `VARS`, pre/post hooks, `stop`/`continue` failure policies, `-n, --dry-run` previews, group manifests in `$XDG_STATE_HOME/checkpoint/manifests/` (tracking per-target `pre`->`post` pairs), group-aware cleanup & `[KEEP]` protection, `-rc, --reconcile` (`-pm, --prune-manifests`), and explicit per-target `-rs, --restore` (`-tg, --target`) guards so personal data is never silently rolled back.
+- **XDG Directory Overrides & One-Time Legacy Migration**: Added `lib/xdg.sh` with `CHECKPOINT_CATALOG_DIR` support, automatic one-time migration from legacy `~/.config/checkpoint`, `~/.local/share/checkpoint`, `~/.local/lib/checkpoint`, and `~/.cache/checkpoint` paths (without overwriting existing destinations), and shortened config path headers in `checkpoint config`.
+
+### Fixed
+- **Atomic Config Saves & CRLF-Safe Parsing**: Configuration writes now use a temporary file and atomic rename, and config/backend `.conf` parsing strips trailing carriage returns.
+- **`NO_COLOR` Support**: Setting `NO_COLOR` now disables ANSI colors consistently across Checkpoint output, `install.sh`, changelog formatting, and attention banners without altering saved `USE_COLOR` preferences.
 
 ## [0.13.1] — 2026-11-23
 

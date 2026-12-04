@@ -4,6 +4,8 @@
 
 Checkpoint creates, protects, lists, and cleans up system snapshots using **Snapper** or **Timeshift** (BTRFS and RSYNC). Use it on its own anytime before risky changes, or let [`advance`](https://github.com/Stiggimy/advance) run it automatically before and after system updates.
 
+> **New to Linux snapshots?** Think of a snapshot as a fast "save point" for your system. You do **not** need to set up profiles or config files to get started: running `checkpoint` automatically detects your system's snapshot tool, backs up your OS, and keeps your newest backups tidy. Add `[KEEP]` (`--keep-snapshot` / `-ks`) for milestones you never want auto-deleted, and use profiles only if you want one command to back up multiple places (like both your OS `/` and personal `/home` files). Restoring a snapshot always asks target-by-target and never silently rolls back personal files.
+
 ---
 
 ## Installation
@@ -74,9 +76,19 @@ checkpoint --keep 10 --cleanup-only  # Temporarily keep 10 normal snapshots (sho
 # Check if your snapshot backend is ready (short: -ch)
 checkpoint check
 
-# Open the interactive settings menu or backend manager
+# Open the interactive settings menu, backend manager, or profile manager
 checkpoint config
 checkpoint backend
+checkpoint profile
+
+# Preview a multi-target profile without modifying any snapshots (short: -pr, -n)
+checkpoint --profile root-and-home --dry-run
+
+# Create a snapshot across all targets in a profile (short: -pr, -m)
+checkpoint --profile root-and-home --comment "Before system upgrade"
+
+# Restore only your system target from a group (never touches personal data targets) (short: -rs, -tg)
+checkpoint restore "Before system upgrade" --profile root-and-home --target root
 ```
 
 ---
@@ -126,6 +138,9 @@ checkpoint uninstall --yes          # Skip confirmation prompts (short: -y)
 | `-ch, --check` | Check if a snapshot backend is ready and exit | `checkpoint -ch` |
 | `-l, --list` | List existing snapshots in a clean table | `checkpoint -l` |
 | `-d, --delete [query]` | Interactive deletion menu (`fzf`) or delete by matching text | `checkpoint -d` |
+| `-rs, --restore [query]` | Restore a snapshot (explicit target selection & confirmation) | `checkpoint -rs grp-123 -tg root` |
+| `-rc, --reconcile` | Audit profile manifests against live target snapshots | `checkpoint -pr root-and-home -rc` |
+| `-n, --dry-run` | Preview profile operations without modifying snapshots | `checkpoint -pr root-and-home -n` |
 | **Modifiers** | | |
 | `-m, --comment <msg>` | Add a custom description to the snapshot | `checkpoint -m "Pre-upgrade"` |
 | `-ks, --keep-snapshot` | Protect snapshot from auto-cleanup by tagging it `[KEEP]` | `checkpoint -ks` |
@@ -135,6 +150,9 @@ checkpoint uninstall --yes          # Skip confirmation prompts (short: -y)
 | `-b, --btrfs` | Use a BTRFS-based backend for this run | `checkpoint -b` |
 | `-sd, --snapshot-device <dev>` | Override the target backup partition or filesystem UUID | `checkpoint -sd /dev/sdb1` |
 | `-bk, --backend <name>` | Select a specific backend (`snapper`, `timeshift-btrfs`, `timeshift-rsync`) | `checkpoint -bk snapper` |
+| `-pr, --profile <name>` | Use a multi-target snapshot profile (or `none` for single-backend) | `checkpoint -pr root-and-home` |
+| `-tg, --target <id>` | Filter profile action to specific target ID (repeatable) | `checkpoint -pr root-and-home -tg root` |
+| `-pm, --prune-manifests` | Remove stale manifests when running `-rc, --reconcile` | `checkpoint -pr root-and-home -rc -pm` |
 | `-t, --type <type>` | Snapshot phase for paired backups (`single`, `pre`, or `post`) | `checkpoint -t pre` |
 | `-pi, --pre-id <id>` | Link a `post` snapshot to its matching `pre` snapshot ID | `checkpoint -t post -pi 14` |
 | `-p, --porcelain` | Machine-readable `KEY="VALUE"` output for scripts and Advance | `checkpoint -p` |
@@ -149,6 +167,8 @@ checkpoint uninstall --yes          # Skip confirmation prompts (short: -y)
 | `changelog [ver\|-L\|-C\|-u\|-a]` | View release notes or open the interactive release browser | `checkpoint changelog` |
 | `config` | Open the interactive settings menu (`fzf`) | `checkpoint config` |
 | `backend, backends` | Open the backend manager and guided custom driver wizard | `checkpoint backend` |
+| `profile, profiles [cmd]` | Manage multi-target profiles (`list`, `show`, `check`, `use`, `reconcile`) | `checkpoint profile list` |
+| `restore [query]` | Restore snapshot(s) with per-target confirmation guards | `checkpoint restore -tg root` |
 | `self-update, selfupdate [-r\|--repair]` | Update Checkpoint and reinstall (supports `-r`/`--repair`) | `checkpoint self-update` |
 | `uninstall [-p\|-k\|-n\|-y\|-q]` | Remove per-user Checkpoint installation (`--purge`, `--keep-config`, `--dry-run`, `--yes`, `--quiet`) | `checkpoint uninstall` |
 
@@ -161,6 +181,7 @@ The easiest way to configure Checkpoint is interactively via `checkpoint config`
 | Setting | Purpose | Default |
 |---|---|---|
 | `SNAPSHOT_BACKEND` | Engine to use (`auto`, `snapper`, `timeshift-btrfs`, `timeshift-rsync`, or custom ID) | `auto` |
+| `SNAPSHOT_PROFILE` | Active multi-target profile ID (empty = single-backend default) | *(empty)* |
 | `DEFAULT_KEEP_LIMIT` | Number of normal snapshots to keep during cleanup | `6` |
 | `ALWAYS_KEEP` | Automatically tag every new snapshot with `[KEEP]` (`true`/`false`) | `false` |
 | `ALWAYS_CREATE` | Create a snapshot when `checkpoint` is run with no arguments (`true`/`false`) | `true` |
@@ -178,7 +199,7 @@ The easiest way to configure Checkpoint is interactively via `checkpoint config`
 
 ### Custom Snapshot Backends
 
-All snapshot tools are defined in declarative `.conf` recipes under `catalog/backends/` or `~/.config/checkpoint/backends.d/*.conf`. You can build, duplicate, test, or edit drivers interactively with `checkpoint backend`, or write a `.conf` file directly:
+All snapshot tools are defined in declarative `.conf` recipes under `catalog/backends/` or `~/.config/checkpoint/backends.d/*.conf`. You can build, duplicate, test, or edit drivers interactively with `checkpoint backend` (featuring **⚡ Express Setup**, **🧭 Comprehensive Walkthrough**, command auto-inference, and automatic draft recovery on exit), or write a `.conf` file directly:
 
 ```ini
 SCHEMA_VERSION=2
@@ -203,19 +224,150 @@ LIST_PARSER='awk "{ print \$1 \" | \" \$2 }"'
 - `$COMMENT`: Snapshot note, description, or automatic timestamp tag.
 - `$SNAP_TYPE`: Snapshot phase for paired transactions (`single`, `pre`, or `post`).
 - `$PRE_ID`: Preceding pre-update snapshot ID (for linking `post` snapshots).
-- `$SNAPSHOT`: Snapshot ID passed to `DELETE_CMD`.
+- `$SNAPSHOT`: Snapshot ID passed to `DELETE_CMD` and `RESTORE_CMD`.
+- `INSTANCE_VARS`: Space/comma-listed environment variables injected per profile target (e.g., `SNAPPER_CONFIG` or `SNAPSHOT_DEVICE`).
+
+### Multi-Target Snapshot Profiles
+
+When `SNAPSHOT_PROFILE` is unset (the default), Checkpoint manages a single root/system backend automatically. If you want one command to back up multiple locations — for example, both `/` (your operating system) and `/home` (your personal files) with separate Snapper configurations, or across two different snapshot tools — use a **profile**.
+
+#### Quick Walkthrough
+1. **Create or copy a profile:**
+   - Guided interactive setup: run `checkpoint profile` (or `checkpoint config` → **Snapshot Profile**) and select **Create New Profile** (choose **⚡ Express Template** to clone a built-in setup in seconds or **🧭 Comprehensive Walkthrough** for full customization; interrupted sessions can be saved as partial drafts and resumed later).
+   - Or copy the built-in example to customize it:
+     ```bash
+     checkpoint profile copy root-and-home my-setup "My System + Home"
+     ```
+2. **Check readiness & preview safely:**
+   ```bash
+   checkpoint profile check root-and-home          # Verify every target is ready
+   checkpoint --profile root-and-home --dry-run    # Preview commands without changing anything (short: -pr, -n)
+   ```
+3. **Use once or make it your default:**
+   ```bash
+   checkpoint --profile root-and-home              # Run this profile once (short: -pr)
+   checkpoint profile use root-and-home            # Make it the default for checkpoint and advance
+   checkpoint profile use none                     # Switch back to standard single-backend mode
+   ```
+
+#### Example 1: Two Instances of Snapper (`root` + `home`)
+Defined in `catalog/profiles/root-and-home.conf` (custom profiles live in `~/.config/checkpoint/profiles.d/<name>.conf`):
+
+```ini
+SCHEMA_VERSION=1
+PROFILE_ID=root-and-home
+NAME="Root + Home (Snapper)"
+TARGETS=root,home
+ON_FAILURE=stop
+PRE_HOOK=
+POST_HOOK=
+
+TARGET_root_NAME="System Root"
+TARGET_root_BACKEND=snapper
+TARGET_root_ROLE=system
+TARGET_root_PRIMARY=true
+TARGET_root_ENABLED=true
+TARGET_root_MOUNT="/"
+TARGET_root_VARS="SNAPPER_CONFIG=root"
+TARGET_root_ON_FAILURE=stop
+
+TARGET_home_NAME="Home Subvolume"
+TARGET_home_BACKEND=snapper
+TARGET_home_ROLE=data
+TARGET_home_PRIMARY=false
+TARGET_home_ENABLED=true
+TARGET_home_MOUNT="/home"
+TARGET_home_VARS="SNAPPER_CONFIG=home"
+TARGET_home_ON_FAILURE=continue
+```
+
+#### Example 2: Mixing Different Snapshot Tools
+Each target picks its own backend driver independently (`snapper`, `timeshift-btrfs`, `timeshift-rsync`, or any custom driver in `backends.d/`):
+
+```ini
+SCHEMA_VERSION=1
+PROFILE_ID=mixed-backup
+NAME="System Snapper + External Rsync"
+TARGETS=system,external
+ON_FAILURE=stop
+
+TARGET_system_BACKEND=snapper
+TARGET_system_ROLE=system
+TARGET_system_PRIMARY=true
+TARGET_system_MOUNT="/"
+TARGET_system_VARS="SNAPPER_CONFIG=root"
+
+TARGET_external_BACKEND=timeshift-rsync
+TARGET_external_ROLE=data
+TARGET_external_MOUNT="/mnt/backup"
+TARGET_external_VARS="SNAPSHOT_DEVICE=/dev/sdb1"
+TARGET_external_ON_FAILURE=continue
+```
+
+#### How Safety & Partial Failures Work
+- **No false atomicity:** Targets run one after another in `TARGETS` order. If one target succeeds and another fails, Checkpoint prints a clear partial-success summary and saves a manifest of what actually succeeded so nothing is silently lost or orphaned.
+- **Reconcile & clean up:** Run `checkpoint --profile <name> --reconcile` (`-rc`) to compare manifests against live snapshots on disk, or add `--prune-manifests` (`-pm`) to clean up stale records whose snapshots were deleted externally. Historical single-target snapshots are preserved and continue rotating safely.
+- **Safe restoration:** Running `checkpoint restore` interactively walks through each target one by one and warns before touching `ROLE=data` personal targets. Non-interactive restores refuse to run unless you explicitly pass `--target <id>` (`-tg`).
 
 <details>
-<summary><strong>Technical Details (Snapper Behavior, Scripting IPC, XDG & Updater Internals)</strong></summary>
+<summary><strong>Complete Technical Reference (Profile Schema, Hooks, Manifests, Porcelain IPC & XDG)</strong></summary>
+
+#### Profile Schema (`profiles.d/*.conf`)
+
+| Key | Scope | Default / Values | Purpose |
+|---|---|---|---|
+| `SCHEMA_VERSION` | Profile | `1` | Profile format version |
+| `PROFILE_ID` | Profile | filename stem | Unique identifier |
+| `NAME` / `DESCRIPTION` | Profile | `PROFILE_ID` / empty | Human-readable label and description |
+| `TARGETS` | Profile | comma-separated IDs | Ordered list of targets (letters, digits, `_`, `-`) |
+| `ON_FAILURE` | Profile | `stop` \| `continue` | Default policy when a target fails |
+| `PRE_HOOK` / `POST_HOOK` | Profile | shell command | Optional hooks run before/after the profile group |
+| `TARGET_<id>_BACKEND` | Target | backend ID | Driver recipe in `backends.d/` or `catalog/backends/` |
+| `TARGET_<id>_ROLE` | Target | `system` \| `data` \| `custom` | Safety classification (`data` gets extra restore guards) |
+| `TARGET_<id>_PRIMARY` | Target | `true` \| `false` | Primary target whose ID is exported for single-ID IPC |
+| `TARGET_<id>_ENABLED` | Target | `true` \| `false` | Enable/disable target without removing its block |
+| `TARGET_<id>_MOUNT` | Target | path string | Informational mount/location label |
+| `TARGET_<id>_VARS` | Target | `K=V;K2=V2` | Scoped env vars injected only while this target runs |
+| `TARGET_<id>_ON_FAILURE` | Target | `stop` \| `continue` | Overrides profile `ON_FAILURE` for this target |
+| `TARGET_<id>_KEEP_LIMIT` | Target | integer | Optional per-target limit for unmanaged historical snapshots |
+| `TARGET_<id>_PRE_HOOK` / `POST_HOOK` | Target | shell command | Hooks exported with `CHECKPOINT_TARGET_*` and `CHECKPOINT_SNAPSHOT_ID` |
+
+#### Hook Environment Variables & Exit Semantics
+Hooks run in a subshell with `CHECKPOINT_PROFILE`, `CHECKPOINT_GROUP_ID`, `CHECKPOINT_HOOK_STAGE` (`profile-pre`, `target-pre`, `target-post`, `profile-post`), `CHECKPOINT_SNAP_TYPE`, `CHECKPOINT_TARGET_ID`, `CHECKPOINT_TARGET_MOUNT`, `CHECKPOINT_COMMENT`, `CHECKPOINT_PRE_ID`, and `CHECKPOINT_SNAPSHOT_ID`.
+- **Exit codes (`create`):** Returns `0` when all enabled targets succeed, or when only `ON_FAILURE=continue` targets fail (emitting a partial-success warning). Returns `1` if a `stop`-policy target fails, `PRE_HOOK` fails, or zero targets succeed.
+- **Override precedence:** Explicit `-pr, --profile <name>` activates profile mode; explicit `-bk, --backend` / `-r` / `-b` without `-pr` forces single-backend mode for that invocation.
+
+#### Group Manifests (`$XDG_STATE_HOME/checkpoint/manifests/*.manifest`)
+Each coordinated run creates a `<group_id>.manifest` file recording `GROUP_ID`, `PROFILE`, `TIMESTAMP`, `EPOCH`, `SNAP_TYPE`, `PRE_GROUP_ID`, `COMMENT`, `PROTECTED`, `STATUS` (`ok` | `partial` | `failed`), `PRIMARY_TARGET`, `PRIMARY_SNAPSHOT_ID`, and per-target `BACKEND`, `ROLE`, `MOUNT`, `VARS`, `STATUS`, `SNAPSHOT_ID`, and `PRE_ID`. On `create --type post --pre-id <ref>`, Checkpoint matches `<ref>` against `GROUP_ID`, `PRIMARY_SNAPSHOT_ID`, or any target `SNAPSHOT_ID` in the `pre` manifest and supplies each target with its own native `PRE_ID`.
 
 #### Official Snapper Driver Details
-The built-in `snapper.conf` driver manages the `root` config using `--no-dbus` (avoiding `Config is in use` daemon lock contention and background comparison delays) and ASCII table borders for locale-independent parsing. Snapshot `0` and active/default snapshots (`-`, `+`, `*`) are always excluded from cleanup, and descriptions containing `|` preserve `[KEEP]` protection. If you copied `catalog/backends/snapper.conf` into a custom recipe earlier, sync `CREATE_CMD`, `LIST_CMD`, and `DELETE_CMD` from the catalog to pick up these behaviors.
+The built-in `snapper.conf` driver manages `${SNAPPER_CONFIG:-root}` using `--no-dbus` (avoiding `Config is in use` daemon lock contention and background comparison delays) and ASCII table borders for locale-independent parsing. Snapshot `0` and active/default snapshots (`-`, `+`, `*`) are always excluded from cleanup, and descriptions containing `|` preserve `[KEEP]` protection. If you copied `catalog/backends/snapper.conf` into a custom recipe earlier, sync `CREATE_CMD`, `LIST_CMD`, and `DELETE_CMD` from the catalog to pick up these behaviors.
 
 #### Machine-Readable Output (`--porcelain`)
-Passing `--porcelain` emits strict `KEY="VALUE"` metadata blocks on stdout (`STATUS="SUCCESS"`, `SNAPSHOT_ID="123"`, `BACKEND="snapper"`) for reliable integration with scripts and `advance`.
+Passing `-p, --porcelain` emits strict `KEY="VALUE"` blocks on stdout for scripts and `advance`:
 
-#### XDG Directories
-Checkpoint respects `XDG_CONFIG_HOME` / `CHECKPOINT_CONFIG_DIR` (`~/.config/checkpoint`), `XDG_DATA_HOME` / `CHECKPOINT_DATA_DIR` (`~/.local/share/checkpoint`), and `XDG_CACHE_HOME` / `CHECKPOINT_CACHE_DIR` (`~/.cache/checkpoint`). Set `NO_COLOR=1` to disable ANSI colors.
+```text
+CHECKPOINT_STATUS="ok"
+CHECKPOINT_DRIVER="snapper"
+CHECKPOINT_FORMAT="btrfs"
+CHECKPOINT_BOOTABLE="true"
+CHECKPOINT_ID="42"
+CHECKPOINT_SUBVOL_REL="/.snapshots/42/snapshot"
+CHECKPOINT_FS_UUID="..."
+```
+When an error occurs, `CHECKPOINT_STATUS="error"` and `CHECKPOINT_ERROR="..."` are emitted. In multi-target profile mode, `CHECKPOINT_ID` reflects the primary target and `CHECKPOINT_PROFILE`, `CHECKPOINT_GROUP_ID`, `CHECKPOINT_GROUP_STATUS`, and `CHECKPOINT_TARGETS` (`id:snap_id:status,...`) are appended. Passing `-l --porcelain` prints `<id> | <description>` lines sorted newest-first (using the primary target when a profile is active).
+
+#### XDG Base Directories & Environment Variables
+
+| Purpose | Default location | Override |
+|---|---|---|
+| Configuration, backends & profiles | `~/.config/checkpoint/` | `XDG_CONFIG_HOME` / `CHECKPOINT_CONFIG_DIR` |
+| Libraries, catalog & changelog | `~/.local/share/checkpoint/` | `XDG_DATA_HOME` / `CHECKPOINT_DATA_DIR` |
+| Catalog override | `$CHECKPOINT_DATA_DIR/catalog/` | `CHECKPOINT_CATALOG_DIR` |
+| Group manifests & wizard drafts | `~/.local/state/checkpoint/` | `XDG_STATE_HOME` / `CHECKPOINT_STATE_DIR` |
+| Self-update state & lock | `~/.cache/checkpoint/` | `XDG_CACHE_HOME` / `CHECKPOINT_CACHE_DIR` |
+
+Set `NO_COLOR=1` to disable ANSI colors for the current session without modifying saved settings.
 
 #### Self-Update Internals
 - **Per-user public installs (`bootstrap.sh`):** Update by downloading the `master.tar.gz` archive over HTTPS with `curl` or `wget` and extracting with `tar` (no `git` or `gh` required).
