@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Planned
 - **Desktop Companion GUI**: Standalone graphical dashboard for visual snapshot management and one-click system rollbacks.
 
-## [0.15.0] — 2026-12-20
+## [0.16.0] — 2026-12-20
 
 ### Added
 - **Full CLI Localization (`gettext`, English & Italian)**: Added GNU `gettext` localization across all CLI output, help text, prompts, and interactive FZF menus and wizards with graceful English fallback when `gettext` or a requested catalog is unavailable. Machine-readable `--porcelain` output and `[KEEP]` markers remain invariant. Select a language temporarily with `-L, --lang <code|auto>` (or `CHECKPOINT_LANG`), persistently via `UI_LANG` in `config` or **Interface Language** in `checkpoint config`, or automatically from the system locale. Ships with complete English (`en`) and Italian (`it`) catalogs.
