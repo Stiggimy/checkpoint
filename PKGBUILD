@@ -14,6 +14,7 @@ depends=('bash' 'coreutils' 'findutils' 'gawk' 'grep' 'sed' 'sudo')
 makedepends=('git')
 optdepends=(
     'fzf: interactive menus and snapshot deletion browser'
+    'gettext: localized CLI messages and menus'
     'snapper: Btrfs/Ext4 snapshot backend'
     'timeshift: Btrfs/Rsync snapshot backend'
     'advance: universal modular system update manager (https://github.com/Stiggimy/advance)'
@@ -43,6 +44,14 @@ package() {
     install -d "$pkgdir/usr/share/checkpoint"
     cp -a "$pkgname/catalog" "$pkgdir/usr/share/checkpoint/"
     install -Dm644 "$pkgname/CHANGELOG.md" "$pkgdir/usr/share/checkpoint/CHANGELOG.md"
+
+    if [[ -d "$pkgname/locale" ]]; then
+        for _mo in "$pkgname"/locale/*/LC_MESSAGES/checkpoint.mo; do
+            [[ -f "$_mo" ]] || continue
+            _lang="$(basename "$(dirname "$(dirname "$_mo")")")"
+            install -Dm644 "$_mo" "$pkgdir/usr/share/locale/$_lang/LC_MESSAGES/checkpoint.mo"
+        done
+    fi
 
     install -Dm644 "$pkgname/README.md" "$pkgdir/usr/share/doc/checkpoint/README.md"
     install -Dm644 "$pkgname/CHANGELOG.md" "$pkgdir/usr/share/doc/checkpoint/CHANGELOG.md"

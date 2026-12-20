@@ -80,6 +80,9 @@ Force BTRFS snapshot mode.
 .BR \-sd ", " \-\-snapshot\-device " \fIDEV\fR"
 Override backup target storage device or partition.
 .TP
+.BR \-L ", " \-\-lang " \fICODE|auto\fR"
+Select interface language for this run (e.g. \fBen\fR, \fBit\fR, or \fBauto\fR to follow the system locale). Overrides \fBCHECKPOINT_LANG\fR and \fBUI_LANG\fR.
+.TP
 .BR \-U ", " \-\-self\-update ", " \-\-selfupdate
 Update Checkpoint and reinstall. Pass \fB\-r\fR or \fB\-\-repair\fR to force re\-running the per\-user installer.
 .TP
@@ -159,6 +162,8 @@ Main configuration file in \fBKEY=VALUE\fR format. Managed via \fBcheckpoint con
 \fBSTALL_TIMEOUT\fR: Inactivity watchdog timeout in seconds or duration (e.g. \fB180s\fR, \fB3m\fR; Default: \fB0\fR = disabled). If a snapshot command produces no output for this timeframe, Checkpoint alerts the user with an audible bell and interactive prompt to Wait, Terminate & Escalate, or Abort.
 .IP \(bu 2
 \fBUSE_COLOR\fR / \fBUSE_EMOJI\fR: UI display preferences (\fBtrue\fR or \fBfalse\fR).
+.IP \(bu 2
+\fBUI_LANG\fR: Interface language (\fBauto\fR, \fBen\fR, \fBit\fR, ...; Default: \fBauto\fR).
 .RE
 .TP
 .B $XDG_CONFIG_HOME/checkpoint/backends.d/*.conf
@@ -206,6 +211,12 @@ Overrides the Checkpoint cache directory.
 .TP
 .B CHECKPOINT_CATALOG_DIR
 Overrides the backend catalog directory.
+.TP
+.B CHECKPOINT_LANG
+Overrides the interface language (e.g. \fBen\fR, \fBit\fR, or \fBauto\fR). Takes precedence over \fBUI_LANG\fR; overridden by \fB\-L\fR/\fB\-\-lang\fR.
+.TP
+.B CHECKPOINT_LOCALE_DIR
+Overrides the directory containing compiled GNU \fBgettext\fR message catalogs (\fB<lang>/LC_MESSAGES/checkpoint.mo\fR).
 .TP
 .B NO_COLOR
 Disables ANSI colors for the current session when set to a non\-empty value.

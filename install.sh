@@ -39,12 +39,12 @@ done
 [[ -d "$HOME/.local/bin" && ":$PATH:" != *":$HOME/.local/bin:"* ]] && PATH="$HOME/.local/bin:$PATH"
 
 # Color Setup (with compatibility check)
-RED=""; GREEN=""; YELLOW=""; BLUE=""; BOLD=""; RESET=""
+GREEN=""; YELLOW=""; BLUE=""; RESET=""
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
     ncolors=$(tput colors 2>/dev/null || echo 0)
     if [ -n "$ncolors" ] && [ "$ncolors" -ge 8 ]; then
-        RED="$(tput setaf 1)"; GREEN="$(tput setaf 2)"; YELLOW="$(tput setaf 3)"
-        BLUE="$(tput setaf 4)"; BOLD="$(tput bold)"; RESET="$(tput sgr0)"
+        GREEN="$(tput setaf 2)"; YELLOW="$(tput setaf 3)"
+        BLUE="$(tput setaf 4)"; RESET="$(tput sgr0)"
     fi
 fi
 
@@ -54,7 +54,8 @@ fi
 link_path() {
     local src="$1" dest="$2"
     if [[ -e "$dest" && ! -L "$dest" ]]; then
-        local backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
+        local backup
+        backup="${dest}.bak.$(date +%Y%m%d%H%M%S)"
         mv "$dest" "$backup"
         [ "$QUIET" != true ] && echo "  ${YELLOW}[BACKUP]${RESET} $dest -> $backup"
     fi
@@ -65,11 +66,27 @@ link_path() {
 # Ensure directories exist
 mkdir -p "$BIN_DIR" "$MAN_DIR" "$DATA_DIR" "$HOME/.local/lib" "$BACKENDS_DIR" "$PROFILES_DIR"
 
+# Compile gettext translation catalogs (.po -> .mo) if msgfmt is available
+if [[ -d "$SCRIPT_DIR/po" ]] && command -v msgfmt >/dev/null 2>&1; then
+    for _po in "$SCRIPT_DIR/po"/*.po; do
+        [[ -f "$_po" ]] || continue
+        _lang="$(basename "$_po" .po)"
+        _mo="$SCRIPT_DIR/locale/$_lang/LC_MESSAGES/checkpoint.mo"
+        if [[ ! -f "$_mo" || "$_po" -nt "$_mo" ]]; then
+            mkdir -p "$(dirname "$_mo")"
+            msgfmt -o "$_mo" "$_po" 2>/dev/null && \
+                [ "$QUIET" != true ] && echo "  ${GREEN}[I18N]${RESET} Compiled locale catalog: $_lang" || true
+        fi
+    done
+    unset _po _lang _mo
+fi
+
 # Copy / link files
 link_path "$SCRIPT_DIR/checkpoint" "$BIN_DIR/checkpoint"
 link_path "$SCRIPT_DIR/lib" "$LIB_DIR"
 link_path "$SCRIPT_DIR/lib" "$LEGACY_LIB_DIR"
 link_path "$SCRIPT_DIR/catalog" "$CATALOG_DIR"
+[[ -d "$SCRIPT_DIR/locale" ]] && link_path "$SCRIPT_DIR/locale" "$DATA_DIR/locale"
 [ -f "$SCRIPT_DIR/CHANGELOG.md" ] && link_path "$SCRIPT_DIR/CHANGELOG.md" "$DATA_DIR/CHANGELOG.md"
 cp "$SCRIPT_DIR/checkpoint.1" "$MAN_DIR/checkpoint.1"
 
@@ -100,6 +117,7 @@ if [ "$QUIET" != true ]; then
     echo "   - Binary: $BIN_DIR/checkpoint"
     echo "   - Libraries: $LIB_DIR"
     echo "   - Catalog: $CATALOG_DIR"
+    [[ -d "$DATA_DIR/locale" ]] && echo "   - Locales: $DATA_DIR/locale"
     echo "   - Changelog: $DATA_DIR/CHANGELOG.md"
     echo "   - Backends: $BACKENDS_DIR/"
     echo "   - Manual: $MAN_DIR/checkpoint.1"

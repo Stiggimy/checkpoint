@@ -1,0 +1,4181 @@
+# Italian translation for checkpoint.
+# Copyright (C) 2026 Stiggimy
+# This file is distributed under the same license as the checkpoint package.
+msgid ""
+msgstr ""
+"Project-Id-Version: checkpoint 0.14.1\n"
+"Report-Msgid-Bugs-To: https://github.com/Stiggimy/checkpoint/issues\n"
+"POT-Creation-Date: 2026-12-20 02:14+0100\n"
+"PO-Revision-Date: 2026-12-20 01:21+0100\n"
+"Last-Translator: Stiggimy <https://github.com/Stiggimy>\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/backend.sh:296
+msgid "Manual snapshot"
+msgstr "Snapshot manuale"
+
+#: lib/backend.sh:313
+msgid "Create Snapshot"
+msgstr "Crea snapshot"
+
+#: lib/backend.sh:346
+msgid "Delete Snapshot"
+msgstr "Elimina snapshot"
+
+#: lib/backend.sh:358
+msgid "Restore Snapshot"
+msgstr "Ripristina snapshot"
+
+#: lib/core.sh:375 lib/core.sh:397
+msgid "Changelog not found."
+msgstr "Changelog non trovato."
+
+#: lib/core.sh:387
+#, sh-printf-format
+msgid "Version '%s' not found in changelog."
+msgstr "Versione '%s' non trovata nel changelog."
+
+#: lib/core.sh:409
+msgid "(upcoming)"
+msgstr "(in arrivo)"
+
+#: lib/core.sh:410
+msgid "in development"
+msgstr "in sviluppo"
+
+#: lib/core.sh:412
+msgid "latest"
+msgstr "più recente"
+
+#: lib/core.sh:420
+msgid "No version sections found in changelog."
+msgstr "Nessuna sezione di versione trovata nel changelog."
+
+#: lib/core.sh:428
+msgid "Checkpoint Release Notes Browser (Enter to view, ESC to exit)"
+msgstr ""
+"Browser note di rilascio di Checkpoint (Invio per vedere, ESC per uscire)"
+
+#: lib/core.sh:483 lib/profile.sh:1973
+msgid "Usage:"
+msgstr "Uso:"
+
+#: lib/core.sh:486
+msgid "Display release notes and version history."
+msgstr "Mostra le note di rilascio e la cronologia delle versioni."
+
+#: lib/core.sh:488
+msgid "Arguments:"
+msgstr "Argomenti:"
+
+#: lib/core.sh:489
+msgid "Display release notes for a specific version (e.g., 0.13.0)."
+msgstr "Mostra le note di rilascio per una versione specifica (es. 0.13.0)."
+
+#: lib/core.sh:490
+msgid "Display release notes for the latest release."
+msgstr "Mostra le note di rilascio dell'ultima versione."
+
+#: lib/core.sh:491
+msgid "Display release notes for the currently running version."
+msgstr "Mostra le note di rilascio della versione attualmente in uso."
+
+#: lib/core.sh:492
+msgid "Display upcoming features currently in development."
+msgstr "Mostra le funzionalità in arrivo attualmente in sviluppo."
+
+#: lib/core.sh:493
+msgid "Display complete formatted changelog history."
+msgstr "Mostra la cronologia completa e formattata del changelog."
+
+#: lib/core.sh:494
+msgid "Display this help message."
+msgstr "Mostra questo messaggio di aiuto."
+
+#: lib/core.sh:495
+msgid "Display version information."
+msgstr "Mostra le informazioni sulla versione."
+
+#: lib/core.sh:497
+msgid ""
+"When run in an interactive terminal with 'fzf' available and no version "
+"specified,"
+msgstr ""
+"Quando eseguito in un terminale interattivo con 'fzf' disponibile e senza "
+"specificare una versione,"
+
+#: lib/core.sh:498
+msgid "an interactive version browser will open with real-time preview."
+msgstr ""
+"si aprirà un browser interattivo delle versioni con anteprima in tempo reale."
+
+#: lib/core.sh:535
+msgid "fzf is required for interactive menus. Installing automatically..."
+msgstr "fzf è richiesto per i menu interattivi. Installazione automatica..."
+
+#: lib/core.sh:559
+#, sh-printf-format
+msgid "Installing fzf via %s (%s fzf)..."
+msgstr "Installazione di fzf tramite %s (%s fzf)..."
+
+#: lib/core.sh:572
+msgid "Attempting user-level fzf installation via official repository..."
+msgstr ""
+"Tentativo di installazione utente di fzf tramite repository ufficiale..."
+
+#: lib/core.sh:588
+msgid "fzf installed successfully!"
+msgstr "fzf installato correttamente!"
+
+#: lib/core.sh:591
+msgid "Failed to install fzf automatically. Please install fzf manually."
+msgstr ""
+"Installazione automatica di fzf non riuscita. Installa fzf manualmente."
+
+#: lib/core.sh:648
+#, sh-printf-format
+msgid "Download failed: file not found (%s)."
+msgstr "Download non riuscito: file non trovato (%s)."
+
+#: lib/core.sh:655 lib/snapshot.sh:24
+msgid "Self-update requires either curl or wget."
+msgstr "L'aggiornamento automatico richiede curl oppure wget."
+
+#: lib/core.sh:664
+#, sh-printf-format
+msgid "Download timed out after %ss (%s). Retry with SELF_UPDATE_TIMEOUT=120s."
+msgstr "Download scaduto dopo %ss (%s). Riprova con SELF_UPDATE_TIMEOUT=120s."
+
+#: lib/core.sh:666
+#, sh-printf-format
+msgid "Download failed (exit %s) for %s."
+msgstr "Download non riuscito (uscita %s) per %s."
+
+#: lib/core.sh:815
+#, sh-printf-format
+msgid "v%s%s, %d commit ahead"
+msgid_plural "v%s%s, %d commits ahead"
+msgstr[0] "v%s%s, %d commit avanti"
+msgstr[1] "v%s%s, %d commit avanti"
+
+#: lib/core.sh:817
+#, sh-printf-format
+msgid "New version of Checkpoint available (%s)!"
+msgstr "Nuova versione di Checkpoint disponibile (%s)!"
+
+#: lib/core.sh:817
+#, sh-printf-format
+msgid "Run '%s' to update."
+msgstr "Esegui '%s' per aggiornare."
+
+#: lib/core.sh:819
+#, sh-printf-format
+msgid "New version of Checkpoint available (%s). Auto-updating..."
+msgstr ""
+"Nuova versione di Checkpoint disponibile (%s). Aggiornamento automatico..."
+
+#: lib/core.sh:828
+msgid "A new version of Checkpoint is available!"
+msgstr "È disponibile una nuova versione di Checkpoint!"
+
+#: lib/core.sh:829
+msgid "Update now"
+msgstr "Aggiorna ora"
+
+#: lib/core.sh:829
+msgid "Skip this version"
+msgstr "Salta questa versione"
+
+#: lib/core.sh:829
+msgid "Always auto-update"
+msgstr "Aggiorna sempre automaticamente"
+
+#: lib/core.sh:829
+msgid "Disable checks"
+msgstr "Disabilita controlli"
+
+#: lib/core.sh:830
+msgid "Choice [Y/n/a/d]:"
+msgstr "Scelta [Y/n/a/d]:"
+
+#: lib/core.sh:846
+msgid "Self-update mode set to: Auto-Update."
+msgstr "Modalità di auto-aggiornamento impostata su: Auto-Update."
+
+#: lib/core.sh:857
+msgid ""
+"Automatic update checks disabled. Re-enable anytime in 'checkpoint config'."
+msgstr ""
+"Controlli automatici di aggiornamento disabilitati. Riabilitali in qualsiasi "
+"momento in 'checkpoint config'."
+
+#: lib/core.sh:871
+msgid "Skipping update for now."
+msgstr "Aggiornamento saltato per ora."
+
+#: lib/core.sh:884
+msgid "Self-update requires git."
+msgstr "L'auto-aggiornamento richiede git."
+
+#: lib/core.sh:888
+msgid "Self-update requires the coreutils timeout command."
+msgstr "L'auto-aggiornamento richiede il comando timeout di coreutils."
+
+#: lib/core.sh:913
+#, sh-printf-format
+msgid ""
+"Self-update Git operation timed out after %s. The remote connection or a "
+"credential helper may be stalled. Check Git access to this repository, then "
+"retry."
+msgstr ""
+"Operazione Git di auto-aggiornamento scaduta dopo %s. La connessione remota "
+"o un helper per le credenziali potrebbe essere bloccato. Verifica l'accesso "
+"Git a questo repository, poi riprova."
+
+#: lib/core.sh:914
+msgid ""
+"For slower connections, retry with: SELF_UPDATE_TIMEOUT=120s checkpoint self-"
+"update"
+msgstr ""
+"Per connessioni lente, riprova con: SELF_UPDATE_TIMEOUT=120s checkpoint self-"
+"update"
+
+#: lib/core.sh:919
+msgid ""
+"Hint: GitHub CLI ('gh') is configured as a credential helper and may be "
+"stalled. Check 'gh auth status' or switch to SSH / a public checkout."
+msgstr ""
+"Suggerimento: GitHub CLI ('gh') è configurato come helper per le credenziali "
+"e potrebbe essere bloccato. Controlla 'gh auth status' o passa a SSH / un "
+"checkout pubblico."
+
+#: lib/core.sh:923
+#, sh-printf-format
+msgid "Self-update Git operation failed (exit %s). See Git output above."
+msgstr ""
+"Operazione Git di auto-aggiornamento non riuscita (uscita %s). Vedi l'output "
+"di Git qui sopra."
+
+#: lib/core.sh:924
+msgid ""
+"For authentication errors, check the configured HTTPS credentials or SSH "
+"access. Public repositories do not require GitHub CLI or login."
+msgstr ""
+"Per errori di autenticazione, verifica le credenziali HTTPS configurate o "
+"l'accesso SSH. I repository pubblici non richiedono GitHub CLI o login."
+
+#: lib/menu.sh:34 lib/menu.sh:183
+msgid "View Changelog / What's New"
+msgstr "Vedi Changelog / Novità"
+
+#: lib/menu.sh:35
+msgid "Browse version release notes and update history."
+msgstr "Esplora le note di rilascio e la cronologia degli aggiornamenti."
+
+#: lib/menu.sh:36
+msgid "Select this item to open the interactive version browser."
+msgstr ""
+"Seleziona questa voce per aprire il browser interattivo delle versioni."
+
+#: lib/menu.sh:42
+msgid "Features in Development (Upcoming)"
+msgstr "Funzionalità in sviluppo (in arrivo)"
+
+#: lib/menu.sh:43
+msgid "Upcoming user-facing features planned for future releases."
+msgstr "Prossime funzionalità pianificate per le versioni future."
+
+#: lib/menu.sh:48 lib/menu.sh:165
+msgid "Default Snapshot Limit"
+msgstr "Limite snapshot predefinito"
+
+#: lib/menu.sh:49
+msgid "The maximum number of normal system snapshots to keep."
+msgstr "Il numero massimo di snapshot di sistema normali da conservare."
+
+#: lib/menu.sh:50
+msgid ""
+"When a new backup is created and this limit is exceeded, Checkpoint "
+"automatically deletes the oldest normal backup to prevent your disk from "
+"filling up."
+msgstr ""
+"Quando viene creato un nuovo backup e questo limite viene superato, "
+"Checkpoint elimina automaticamente il backup normale più vecchio per evitare "
+"di riempire il disco."
+
+#: lib/menu.sh:51
+msgid "Important:"
+msgstr "Importante:"
+
+#: lib/menu.sh:52
+msgid ""
+"Protected [KEEP] snapshots are NEVER counted toward this limit and are never "
+"auto-deleted."
+msgstr ""
+"Gli snapshot protetti con [KEEP] non vengono MAI conteggiati in questo "
+"limite e non vengono mai eliminati automaticamente."
+
+#: lib/menu.sh:53
+msgid "Example:"
+msgstr "Esempio:"
+
+#: lib/menu.sh:54
+msgid ""
+"Limit = 6. You have 6 backups. A 7th backup is taken; the 1st backup is "
+"safely pruned."
+msgstr ""
+"Limite = 6. Hai 6 backup. Viene creato un 7° backup; il 1° viene rimosso in "
+"sicurezza."
+
+#: lib/menu.sh:55
+msgid "Default: 6"
+msgstr "Predefinito: 6"
+
+#: lib/menu.sh:57 lib/menu.sh:166
+msgid "Always Mark as [KEEP]"
+msgstr "Contrassegna sempre come [KEEP]"
+
+#: lib/menu.sh:58
+msgid ""
+"Permanently locks EVERY new snapshot created with the [KEEP] tag by default."
+msgstr ""
+"Blocca in modo permanente OGNI nuovo snapshot creato con il tag [KEEP] per "
+"impostazione predefinita."
+
+#: lib/menu.sh:59
+msgid "Why use this?"
+msgstr "Perché usarlo?"
+
+#: lib/menu.sh:60
+msgid "Guarantees no backups are ever automatically deleted."
+msgstr "Garantisce che nessun backup venga mai eliminato automaticamente."
+
+#: lib/menu.sh:61
+msgid "Warning:"
+msgstr "Avviso:"
+
+#: lib/menu.sh:62
+msgid ""
+"Because auto-cleanup will ignore them, your hard drive will eventually fill "
+"up unless you delete old backups manually via \"checkpoint -d\"."
+msgstr ""
+"Poiché la pulizia automatica li ignorerà, il disco finirà per riempirsi se "
+"non elimini manualmente i vecchi backup tramite \"checkpoint -d\"."
+
+#: lib/menu.sh:63 lib/menu.sh:105
+msgid "Default: false"
+msgstr "Predefinito: false"
+
+#: lib/menu.sh:65 lib/menu.sh:168
+msgid "Always Create Snapshot"
+msgstr "Crea sempre uno snapshot"
+
+#: lib/menu.sh:66
+msgid ""
+"When ON, simply running \"checkpoint\" without flags will immediately create "
+"a new system snapshot."
+msgstr ""
+"Quando attivo, eseguire \"checkpoint\" senza flag creerà immediatamente un "
+"nuovo snapshot di sistema."
+
+#: lib/menu.sh:67
+msgid ""
+"When OFF, running \"checkpoint\" without flags displays the interactive "
+"dashboard and backup list."
+msgstr ""
+"Quando disattivo, eseguire \"checkpoint\" senza flag mostra la dashboard "
+"interattiva e l'elenco dei backup."
+
+#: lib/menu.sh:68 lib/menu.sh:72 lib/menu.sh:118 lib/menu.sh:122
+msgid "Default: true"
+msgstr "Predefinito: true"
+
+#: lib/menu.sh:70 lib/menu.sh:169
+msgid "Always Run Cleanup"
+msgstr "Esegui sempre la pulizia"
+
+#: lib/menu.sh:71
+msgid ""
+"When ON, running \"checkpoint\" without flags automatically prunes old "
+"unkept snapshots exceeding your limit."
+msgstr ""
+"Quando attivo, eseguire \"checkpoint\" senza flag rimuove automaticamente i "
+"vecchi snapshot non protetti oltre il limite."
+
+#: lib/menu.sh:74
+msgid "Snapshot Backend Management"
+msgstr "Gestione backend snapshot"
+
+#: lib/menu.sh:75
+msgid ""
+"Manage snapshot drivers, select the active backend orchestrator, or create "
+"custom snapshot backends via the guided wizard."
+msgstr ""
+"Gestisci i driver snapshot, seleziona l'orchestratore backend attivo o crea "
+"backend snapshot personalizzati tramite la procedura guidata."
+
+#: lib/menu.sh:76
+msgid ""
+"• auto: Auto-detects the best installed backend (Snapper, Timeshift BTRFS, "
+"or Timeshift RSYNC)."
+msgstr ""
+"• auto: Rileva automaticamente il miglior backend installato (Snapper, "
+"Timeshift BTRFS o Timeshift RSYNC)."
+
+#: lib/menu.sh:77
+msgid "• timeshift-btrfs: Timeshift BTRFS subvolume mode."
+msgstr "• timeshift-btrfs: Modalità subvolume BTRFS di Timeshift."
+
+#: lib/menu.sh:78
+msgid "• timeshift-rsync: Timeshift RSYNC hardlink mode."
+msgstr "• timeshift-rsync: Modalità hardlink RSYNC di Timeshift."
+
+#: lib/menu.sh:79
+msgid "• snapper: Snapper BTRFS subvolume mode."
+msgstr "• snapper: Modalità subvolume BTRFS di Snapper."
+
+#: lib/menu.sh:80
+msgid "• custom: User-defined snapshot drivers in backends.d/"
+msgstr "• custom: Driver snapshot definiti dall'utente in backends.d/"
+
+#: lib/menu.sh:81
+msgid "Press Enter to open the Backend Manager."
+msgstr "Premi Invio per aprire il gestore dei backend."
+
+#: lib/menu.sh:83
+msgid "Multi-Target Snapshot Profile"
+msgstr "Profilo snapshot multi-target"
+
+#: lib/menu.sh:84
+msgid ""
+"Compose multiple snapshot targets or backend instances into one coordinated "
+"workflow (for example, snapshotting both / and /home with separate Snapper "
+"configs)."
+msgstr ""
+"Combina più target snapshot o istanze backend in un unico flusso coordinato "
+"(ad esempio, creando snapshot sia di / che di /home con configurazioni "
+"Snapper separate)."
+
+#: lib/menu.sh:85
+msgid "• none: Standard single-backend mode (default)."
+msgstr "• none: Modalità standard a backend singolo (predefinita)."
+
+#: lib/menu.sh:86
+msgid ""
+"• Profiles live in ~/.config/checkpoint/profiles.d/*.conf or catalog/"
+"profiles/."
+msgstr ""
+"• I profili si trovano in ~/.config/checkpoint/profiles.d/*.conf o catalog/"
+"profiles/."
+
+#: lib/menu.sh:87
+msgid "Press Enter to manage or activate profiles."
+msgstr "Premi Invio per gestire o attivare i profili."
+
+#: lib/menu.sh:89 lib/menu.sh:172
+msgid "Target Backup Device"
+msgstr "Dispositivo target di backup"
+
+#: lib/menu.sh:90
+msgid ""
+"Override the partition or external drive used to store snapshots (e.g. /dev/"
+"sdb1 or UUID)."
+msgstr ""
+"Sostituisce la partizione o l'unità esterna usata per archiviare gli "
+"snapshot (es. /dev/sdb1 o UUID)."
+
+#: lib/menu.sh:91
+msgid ""
+"Leave blank/default to use your primary system partition or Timeshift "
+"default drive."
+msgstr ""
+"Lascia vuoto/predefinito per usare la partizione di sistema principale o "
+"l'unità predefinita di Timeshift."
+
+#: lib/menu.sh:93 lib/menu.sh:174
+msgid "Auto-Retries Limit"
+msgstr "Limite tentativi automatici"
+
+#: lib/menu.sh:94
+msgid ""
+"Number of times failed snapshot operations will be silently retried before "
+"prompting the user."
+msgstr ""
+"Numero di volte in cui le operazioni snapshot non riuscite verranno "
+"riprovate silenziosamente prima di chiedere all'utente."
+
+#: lib/menu.sh:95
+msgid "Default: 1"
+msgstr "Predefinito: 1"
+
+#: lib/menu.sh:97
+msgid "Stalled Operation Watchdog (STALL_TIMEOUT)"
+msgstr "Watchdog operazioni bloccate (STALL_TIMEOUT)"
+
+#: lib/menu.sh:98
+msgid ""
+"Monitors snapshot commands for output activity and triggers a stall alert if "
+"no progress is made for this timeframe."
+msgstr ""
+"Monitora l'attività in output dei comandi snapshot e attiva un avviso di "
+"stallo se non si registrano progressi in questo intervallo."
+
+#: lib/menu.sh:99
+msgid ""
+"• If a snapshot freezes (e.g. filesystem lock or hung driver), Checkpoint "
+"alerts you with an audible bell and prompt:"
+msgstr ""
+"• Se uno snapshot si blocca (es. blocco del filesystem o driver bloccato), "
+"Checkpoint ti avvisa con un segnale acustico e il prompt:"
+
+#: lib/menu.sh:100
+msgid "[W] Wait (extend time) | [T] Terminate & Escalate | [A] Abort"
+msgstr "[W] Attendi (estendi tempo) | [T] Termina e scala | [A] Interrompi"
+
+#: lib/menu.sh:101
+msgid "Default: 0 (disabled)"
+msgstr "Predefinito: 0 (disabilitato)"
+
+#: lib/menu.sh:103 lib/menu.sh:176
+msgid "Infinite Retries Mode"
+msgstr "Modalità tentativi infiniti"
+
+#: lib/menu.sh:104
+msgid ""
+"If enabled, snapshot commands loop endlessly until success (useful for "
+"unattended backup jobs on flaky hardware)."
+msgstr ""
+"Se abilitato, i comandi snapshot continuano a riprovare all'infinito fino al "
+"successo (utile per backup automatici su hardware instabile)."
+
+#: lib/menu.sh:107 lib/menu.sh:177
+msgid "Self-Update Check"
+msgstr "Controllo auto-aggiornamento"
+
+#: lib/menu.sh:108
+msgid ""
+"Controls how Checkpoint checks for new versions and commits from GitHub."
+msgstr ""
+"Controlla come Checkpoint verifica la presenza di nuove versioni e commit da "
+"GitHub."
+
+#: lib/menu.sh:109
+msgid "Modes:"
+msgstr "Modalità:"
+
+#: lib/menu.sh:110
+msgid ""
+"• prompt: Interactive banner asking [Y/n/a/d] when updates are found "
+"(Default)"
+msgstr ""
+"• prompt: Banner interattivo che chiede [Y/n/a/d] quando trova aggiornamenti "
+"(Predefinito)"
+
+#: lib/menu.sh:111
+msgid "• notify: Non-intrusive notification banner only (never pauses CLI)"
+msgstr ""
+"• notify: Solo banner di notifica non intrusivo (non mette mai in pausa)"
+
+#: lib/menu.sh:112
+msgid ""
+"• auto: Silently and automatically update Checkpoint before running tasks"
+msgstr ""
+"• auto: Aggiorna Checkpoint automaticamente e silenziosamente prima di "
+"eseguire attività"
+
+#: lib/menu.sh:113
+msgid "• off: Disable automatic update checks entirely"
+msgstr ""
+"• off: Disabilita completamente i controlli automatici di aggiornamento"
+
+#: lib/menu.sh:114
+msgid "Default: prompt"
+msgstr "Predefinito: prompt"
+
+#: lib/menu.sh:116 lib/menu.sh:179
+msgid "Terminal Icons / Emojis"
+msgstr "Icone terminale / Emoji"
+
+#: lib/menu.sh:117
+msgid ""
+"Display graphical icons. Disable if your terminal font shows empty boxes or "
+"question marks."
+msgstr ""
+"Mostra icone grafiche. Disabilita se il carattere del terminale mostra "
+"riquadri vuoti o punti interrogativi."
+
+#: lib/menu.sh:120 lib/menu.sh:180
+msgid "ANSI Syntax Colors"
+msgstr "Colori sintassi ANSI"
+
+#: lib/menu.sh:121
+msgid "Color-codes commands, statuses, and headers for clarity."
+msgstr "Colora comandi, stati e intestazioni per maggiore chiarezza."
+
+#: lib/menu.sh:124 lib/menu.sh:181
+msgid "Interface Language"
+msgstr "Lingua dell'interfaccia"
+
+#: lib/menu.sh:125
+msgid "Choose the display language for Checkpoint menus and messages."
+msgstr "Scegli la lingua di visualizzazione per menu e messaggi di Checkpoint."
+
+#: lib/menu.sh:126
+msgid "• auto: Follow your system locale (LC_ALL / LANG)."
+msgstr "• auto: Segue la lingua di sistema (LC_ALL / LANG)."
+
+#: lib/menu.sh:127
+msgid "• en: English (built-in default)."
+msgstr "• en: Inglese (predefinito integrato)."
+
+#: lib/menu.sh:128
+msgid "• Other installed languages from locale/*.mo."
+msgstr "• Altre lingue installate da locale/*.mo."
+
+#: lib/menu.sh:129
+msgid "Default: auto"
+msgstr "Predefinito: auto"
+
+#: lib/menu.sh:131 lib/menu.sh:186
+msgid "Save and Return"
+msgstr "Salva e torna"
+
+#: lib/menu.sh:132
+msgid "Apply all changes to the Checkpoint configuration file permanently."
+msgstr ""
+"Applica in modo permanente tutte le modifiche al file di configurazione di "
+"Checkpoint."
+
+#: lib/menu.sh:134 lib/menu.sh:187
+msgid "Discard and Exit"
+msgstr "Scarta ed esci"
+
+#: lib/menu.sh:135
+msgid "Close the menu and discard all changes made during this session."
+msgstr ""
+"Chiude il menu e scarta tutte le modifiche apportate in questa sessione."
+
+#: lib/menu.sh:137
+msgid "Section Header"
+msgstr "Intestazione sezione"
+
+#: lib/menu.sh:138
+msgid "Select a setting below to see detailed explanations and examples."
+msgstr ""
+"Seleziona un'impostazione qui sotto per vedere spiegazioni dettagliate ed "
+"esempi."
+
+#: lib/menu.sh:139
+msgid "Select an option to see details and examples."
+msgstr "Seleziona un'opzione per vedere dettagli ed esempi."
+
+#: lib/menu.sh:147 lib/menu.sh:148 lib/menu.sh:150 lib/menu.sh:151
+#: lib/menu.sh:152 lib/menu.sh:157 lib/menu.sh:159
+msgid "[OFF]"
+msgstr "[OFF]"
+
+#: lib/menu.sh:147 lib/menu.sh:148 lib/menu.sh:150 lib/menu.sh:151
+#: lib/menu.sh:152 lib/menu.sh:159
+msgid "[ON ]"
+msgstr "[ON ]"
+
+#: lib/menu.sh:154 lib/menu.sh:412 lib/menu.sh:475 lib/menu.sh:950
+msgid "none"
+msgstr "nessuno"
+
+#: lib/menu.sh:155 lib/menu.sh:250
+msgid "default"
+msgstr "predefinito"
+
+#: lib/menu.sh:164
+msgid "--- RETENTION & PROTECTION ---"
+msgstr "--- CONSERVAZIONE E PROTEZIONE ---"
+
+#: lib/menu.sh:167
+msgid "--- SNAPSHOT ENGINE & TARGET ---"
+msgstr "--- MOTORE SNAPSHOT E TARGET ---"
+
+#: lib/menu.sh:170
+msgid "Snapshot Backend"
+msgstr "Backend snapshot"
+
+#: lib/menu.sh:171
+msgid "Snapshot Profile"
+msgstr "Profilo snapshot"
+
+#: lib/menu.sh:173
+msgid "--- ERROR HANDLING ---"
+msgstr "--- GESTIONE ERRORI ---"
+
+#: lib/menu.sh:175
+msgid "Stalled Operation Watchdog"
+msgstr "Watchdog operazioni bloccate"
+
+#: lib/menu.sh:178
+msgid "--- VISUAL STYLING ---"
+msgstr "--- STILE VISIVO ---"
+
+#: lib/menu.sh:182
+msgid "--- INFORMATION ---"
+msgstr "--- INFORMAZIONI ---"
+
+#: lib/menu.sh:184
+msgid "Features in Development"
+msgstr "Funzionalità in sviluppo"
+
+#: lib/menu.sh:184
+msgid "[Preview]"
+msgstr "[Anteprima]"
+
+#: lib/menu.sh:194
+#, sh-printf-format
+msgid "Checkpoint Settings (%s)"
+msgstr "Impostazioni di Checkpoint (%s)"
+
+#: lib/menu.sh:234
+#, sh-printf-format
+msgid "Enter new limit (number, current: %s): "
+msgstr "Inserisci il nuovo limite (numero, attuale: %s): "
+
+#: lib/menu.sh:251
+#, sh-printf-format
+msgid ""
+"Enter target backup device (e.g. /dev/sdb1 or UUID, or leave blank to clear, "
+"current: %s): "
+msgstr ""
+"Inserisci il dispositivo target di backup (es. /dev/sdb1 o UUID, oppure "
+"lascia vuoto per rimuovere, attuale: %s): "
+
+#: lib/menu.sh:257
+#, sh-printf-format
+msgid "Enter retry limit (0 for always ask, current: %s): "
+msgstr ""
+"Inserisci il limite di tentativi (0 per chiedere sempre, attuale: %s): "
+
+#: lib/menu.sh:262
+msgid "0 (disabled)"
+msgstr "0 (disabilitato)"
+
+#: lib/menu.sh:264
+#, sh-printf-format
+msgid ""
+"Enter default inactivity timeout (e.g. 180s, 3m, 0 to disable) [current: %s]:"
+msgstr ""
+"Inserisci il timeout di inattività predefinito (es. 180s, 3m, 0 per "
+"disabilitare) [attuale: %s]:"
+
+#: lib/menu.sh:270
+msgid "Stalled operation watchdog disabled."
+msgstr "Watchdog delle operazioni bloccate disabilitato."
+
+#: lib/menu.sh:276
+#, sh-printf-format
+msgid "Stalled operation watchdog set to %ss."
+msgstr "Watchdog delle operazioni bloccate impostato a %ss."
+
+#: lib/menu.sh:278
+msgid "Invalid duration format. Example: 180s, 3m, 300."
+msgstr "Formato durata non valido. Esempio: 180s, 3m, 300."
+
+#: lib/menu.sh:285
+msgid ""
+"prompt  — Interactive banner: ask [Y/n/a/d] when update is available "
+"(Default)"
+msgstr ""
+"prompt  — Banner interattivo: chiede [Y/n/a/d] se è disponibile un "
+"aggiornamento (Predefinito)"
+
+#: lib/menu.sh:286
+msgid "notify  — Notification banner only (never pauses execution)"
+msgstr "notify  — Solo banner di notifica (non mette mai in pausa)"
+
+#: lib/menu.sh:287
+msgid "auto    — Automatically update before running tasks"
+msgstr "auto    — Aggiorna automaticamente prima di eseguire le attività"
+
+#: lib/menu.sh:288
+msgid "off     — Disable automatic self-update checks"
+msgstr "off     — Disabilita i controlli automatici di auto-aggiornamento"
+
+#: lib/menu.sh:292
+#, sh-printf-format
+msgid "Select Self-Update Check Mode (Current: %s)"
+msgstr "Seleziona modalità di controllo auto-aggiornamento (Attuale: %s)"
+
+#: lib/menu.sh:303
+#, sh-printf-format
+msgid "Select Interface Language (Current: %s)"
+msgstr "Seleziona lingua dell'interfaccia (Attuale: %s)"
+
+#: lib/menu.sh:314 lib/menu.sh:321
+msgid "Press Enter to return to settings menu..."
+msgstr "Premi Invio per tornare al menu impostazioni..."
+
+#: lib/menu.sh:323
+msgid "Configuration updated."
+msgstr "Configurazione aggiornata."
+
+#: lib/menu.sh:335
+msgid "Changes discarded."
+msgstr "Modifiche scartate."
+
+#: lib/menu.sh:370
+msgid "No configuration file found."
+msgstr "Nessun file di configurazione trovato."
+
+#: lib/menu.sh:389 lib/menu.sh:399
+msgid "N/A"
+msgstr "N/D"
+
+#: lib/menu.sh:392
+#, sh-printf-format
+msgid "Installed (%s)"
+msgstr "Installato (%s)"
+
+#: lib/menu.sh:394
+#, sh-printf-format
+msgid "Missing from PATH (%s)"
+msgstr "Mancante nel PATH (%s)"
+
+#: lib/menu.sh:402
+msgid "Active / Verified"
+msgstr "Attivo / Verificato"
+
+#: lib/menu.sh:404
+msgid "Inactive / Check Failed"
+msgstr "Inattivo / Verifica non riuscita"
+
+#: lib/menu.sh:409 lib/menu.sh:441 lib/menu.sh:840 lib/menu.sh:904
+#: lib/menu.sh:949 lib/profile.sh:1315 lib/profile.sh:1580
+msgid "(none)"
+msgstr "(nessuno)"
+
+#: lib/menu.sh:411
+#, sh-printf-format
+msgid "Storage Format:      %s"
+msgstr "Formato archiviazione: %s"
+
+#: lib/menu.sh:412
+#, sh-printf-format
+msgid "Required Binary:     %s [%s]"
+msgstr "Binario richiesto: %s [%s]"
+
+#: lib/menu.sh:413
+#, sh-printf-format
+msgid "Probe Status:        %s"
+msgstr "Stato verifica: %s"
+
+#: lib/menu.sh:414
+#, sh-printf-format
+msgid "Priority:            %s"
+msgstr "Priorità: %s"
+
+#: lib/menu.sh:415
+#, sh-printf-format
+msgid "Bootable Subvolume:  %s"
+msgstr "Subvolume avviabile: %s"
+
+#: lib/menu.sh:416
+#, sh-printf-format
+msgid "Paired Pre/Post:     %s"
+msgstr "Pre/Post abbinati: %s"
+
+#: lib/menu.sh:417
+#, sh-printf-format
+msgid "Config Location:     %s"
+msgstr "Percorso config: %s"
+
+#: lib/menu.sh:419 lib/menu.sh:978
+msgid "Create Command:"
+msgstr "Comando di creazione:"
+
+#: lib/menu.sh:420 lib/menu.sh:979
+msgid "List Command:"
+msgstr "Comando di elenco:"
+
+#: lib/menu.sh:421 lib/menu.sh:980
+msgid "Delete Command:"
+msgstr "Comando di eliminazione:"
+
+#: lib/menu.sh:422
+msgid "List Parser:"
+msgstr "Parser elenco:"
+
+#: lib/menu.sh:426
+msgid "Bootable Subvolume"
+msgstr "Subvolume avviabile"
+
+#: lib/menu.sh:426
+msgid ""
+"Flag indicating whether this snapshot backend creates bootable filesystem "
+"snapshots capable of bootloader integration."
+msgstr ""
+"Flag che indica se questo backend snapshot crea snapshot avviabili del "
+"filesystem compatibili con il bootloader."
+
+#: lib/menu.sh:427 lib/menu.sh:444
+msgid "Paired Pre/Post Tracking"
+msgstr "Tracciamento Pre/Post abbinato"
+
+#: lib/menu.sh:427
+msgid ""
+"Enables Checkpoint/Advance paired rollback transaction hooks (taking matched "
+"pre-update and post-update snapshots)."
+msgstr ""
+"Abilita gli hook di transazione di ripristino abbinati Checkpoint/Advance "
+"(crea snapshot abbinati pre-aggiornamento e post-aggiornamento)."
+
+#: lib/menu.sh:428 lib/menu.sh:445
+msgid "Active Probe Command"
+msgstr "Comando di verifica attivo"
+
+#: lib/menu.sh:428
+msgid ""
+"Command evaluated during auto-probe to test if the backend is configured on "
+"the host machine."
+msgstr ""
+"Comando eseguito durante la verifica automatica per controllare se il "
+"backend è configurato sulla macchina host."
+
+#: lib/menu.sh:429 lib/menu.sh:446
+msgid "Auto-Detection Priority"
+msgstr "Priorità di rilevamento automatico"
+
+#: lib/menu.sh:429
+msgid ""
+"Integer priority used by auto-mode when multiple backends are available. "
+"Higher numbers take precedence."
+msgstr ""
+"Priorità intera usata dalla modalità automatica quando sono disponibili più "
+"backend. I valori più alti hanno la precedenza."
+
+#: lib/menu.sh:430 lib/menu.sh:447
+msgid "Pre-Create Hook Command"
+msgstr "Comando hook pre-creazione"
+
+#: lib/menu.sh:430
+msgid ""
+"Command evaluated immediately before snapshot creation (e.g. unmounting "
+"stale mount points)."
+msgstr ""
+"Comando eseguito immediatamente prima della creazione dello snapshot (es. "
+"smontaggio di mount point obsoleti)."
+
+#: lib/menu.sh:431 lib/menu.sh:448
+msgid "Extract ID Regex Pattern"
+msgstr "Pattern regex estrazione ID"
+
+#: lib/menu.sh:431
+msgid ""
+"Regular expression used to extract created snapshot ID from create command "
+"stdout/stderr."
+msgstr ""
+"Espressione regolare usata per estrarre l'ID dello snapshot creato da stdout/"
+"stderr del comando di creazione."
+
+#: lib/menu.sh:432 lib/menu.sh:449
+msgid "Subvolume Path Template"
+msgstr "Modello percorso subvolume"
+
+#: lib/menu.sh:432
+#, sh-format
+msgid ""
+"Filesystem path template to snapshot subvolume (e.g. "
+"\"${ROOT_SUBVOL}/.snapshots/${SNAPSHOT_ID}/snapshot\")."
+msgstr ""
+"Modello del percorso filesystem per il subvolume dello snapshot (es. "
+"\"${ROOT_SUBVOL}/.snapshots/${SNAPSHOT_ID}/snapshot\")."
+
+#: lib/menu.sh:433 lib/menu.sh:450
+msgid "Restore Command"
+msgstr "Comando di ripristino"
+
+#: lib/menu.sh:433
+#, sh-format
+msgid ""
+"Command executed by checkpoint restore. Use $SNAPSHOT as placeholder for the "
+"chosen snapshot ID."
+msgstr ""
+"Comando eseguito da checkpoint restore. Usa $SNAPSHOT come segnaposto per "
+"l'ID dello snapshot scelto."
+
+#: lib/menu.sh:434 lib/menu.sh:451
+msgid "Instance Variables"
+msgstr "Variabili di istanza"
+
+#: lib/menu.sh:434
+msgid ""
+"Comma-separated env var names (e.g. SNAPSHOT_DEVICE) that multi-target "
+"profiles can override per target."
+msgstr ""
+"Nomi di variabili d'ambiente separati da virgola (es. SNAPSHOT_DEVICE) che i "
+"profili multi-target possono sovrascrivere per singolo target."
+
+#: lib/menu.sh:435
+msgid "Select an advanced setting to configure."
+msgstr "Seleziona un'impostazione avanzata da configurare."
+
+#: lib/menu.sh:443
+msgid "Bootable Subvolume Subsystem"
+msgstr "Sottosistema subvolume avviabile"
+
+#: lib/menu.sh:453
+msgid "Return to Review Screen"
+msgstr "Torna alla schermata di riepilogo"
+
+#: lib/menu.sh:457
+msgid "Advanced Backend Capabilities & Driver Hooks"
+msgstr "Funzionalità avanzate del backend e hook del driver"
+
+#: lib/menu.sh:482
+#, sh-printf-format
+msgid "Enter Probe Command [current: %s, 'none' to clear]: "
+msgstr "Inserisci il comando di verifica [attuale: %s, 'none' per rimuovere]: "
+
+#: lib/menu.sh:487
+#, sh-printf-format
+msgid "Enter Priority [current: %s]: "
+msgstr "Inserisci la priorità [attuale: %s]: "
+
+#: lib/menu.sh:491
+#, sh-printf-format
+msgid "Enter Pre-Create Command [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci il comando pre-creazione [attuale: %s, 'none' per rimuovere]: "
+
+#: lib/menu.sh:496
+#, sh-printf-format
+msgid "Enter Extract ID Regex [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci la regex per estrarre l'ID [attuale: %s, 'none' per cancellare]: "
+
+#: lib/menu.sh:501
+#, sh-printf-format
+msgid "Enter Subvolume Path Template [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci il template del percorso del subvolume [attuale: %s, 'none' per "
+"cancellare]: "
+
+#: lib/menu.sh:506
+#, sh-format, sh-printf-format
+msgid "Enter Restore Command (use $SNAPSHOT) [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci il comando di ripristino (usa $SNAPSHOT) [attuale: %s, 'none' per "
+"cancellare]: "
+
+#: lib/menu.sh:511
+#, sh-printf-format
+msgid ""
+"Enter Instance Variable names (comma-separated) [current: %s, 'none' to "
+"clear]: "
+msgstr ""
+"Inserisci i nomi delle variabili di istanza (separati da virgola) [attuale: "
+"%s, 'none' per cancellare]: "
+
+#: lib/menu.sh:620
+#, sh-printf-format
+msgid "%sResume Draft: %s — %s (saved %s)"
+msgstr "%sRiprendi bozza: %s — %s (salvata il %s)"
+
+#: lib/menu.sh:622
+msgid "Start Fresh (New Snapshot Backend)"
+msgstr "Inizia da zero (Nuovo backend snapshot)"
+
+#: lib/menu.sh:623
+msgid "Delete All Saved Backend Drafts"
+msgstr "Elimina tutte le bozze di backend salvate"
+
+#: lib/menu.sh:624 lib/menu.sh:1262 lib/menu.sh:1299 lib/menu.sh:1424
+#: lib/menu.sh:1902
+msgid "Cancel"
+msgstr "Annulla"
+
+#: lib/menu.sh:628
+msgid "Saved Partial Backend Drafts Found"
+msgstr "Trovate bozze parziali di backend salvate"
+
+#: lib/menu.sh:632 lib/menu.sh:689 lib/menu.sh:725
+msgid "Wizard cancelled."
+msgstr "Procedura guidata annullata."
+
+#: lib/menu.sh:639
+msgid "Cleared saved backend drafts."
+msgstr "Bozze di backend salvate eliminate."
+
+#: lib/menu.sh:645
+#, sh-printf-format
+msgid "Resumed draft '%s'."
+msgstr "Bozza '%s' ripresa."
+
+#: lib/menu.sh:650
+msgid "Add New Snapshot Backend Wizard"
+msgstr "Procedura guidata: aggiungi nuovo backend snapshot"
+
+#: lib/menu.sh:651
+msgid "Enter your snapshot command and Checkpoint will auto-fill what it can."
+msgstr ""
+"Inserisci il comando di snapshot e Checkpoint compilerà automaticamente ciò "
+"che può."
+
+#: lib/menu.sh:654
+msgid "Express Setup (Fastest)"
+msgstr "Configurazione rapida (più veloce)"
+
+#: lib/menu.sh:655
+msgid "1. Enter the command used to create a snapshot."
+msgstr "1. Inserisci il comando usato per creare uno snapshot."
+
+#: lib/menu.sh:656
+msgid ""
+"2. Checkpoint automatically detects the tool binary, generates a clean ID, "
+"and pulls matching list/delete/restore defaults from catalog recipes when "
+"available."
+msgstr ""
+"2. Checkpoint rileva automaticamente il binario dello strumento, genera un "
+"ID pulito e recupera i valori predefiniti di elenco/eliminazione/ripristino "
+"dalle ricette del catalogo, se disponibili."
+
+#: lib/menu.sh:657
+msgid ""
+"3. Confirm the name & ID and save in one click (or review/tweak any field)."
+msgstr ""
+"3. Conferma nome e ID e salva con un clic (oppure rivedi e modifica ogni "
+"campo)."
+
+#: lib/menu.sh:659
+msgid "Comprehensive Walkthrough"
+msgstr "Procedura guidata completa"
+
+#: lib/menu.sh:660
+msgid ""
+"Step-by-step guided setup with plain-language explanations and copy-paste "
+"examples for every setting:"
+msgstr ""
+"Configurazione guidata passo-passo con spiegazioni chiare ed esempi pronti "
+"da copiare e incollare per ogni impostazione:"
+
+#: lib/menu.sh:661
+msgid "• Create command & auto-detected binary"
+msgstr "• Comando di creazione e binario rilevato automaticamente"
+
+#: lib/menu.sh:662
+msgid "• Storage format & capabilities"
+msgstr "• Formato di archiviazione e funzionalità"
+
+#: lib/menu.sh:663
+msgid "• Listing, deletion & active check commands"
+msgstr "• Comandi di elenco, eliminazione e verifica attività"
+
+#: lib/menu.sh:664
+msgid "• Full Review & Save screen"
+msgstr "• Schermata completa di revisione e salvataggio"
+
+#: lib/menu.sh:665
+msgid "You can save a partial draft anytime if you exit early."
+msgstr ""
+"Puoi salvare una bozza parziale in qualsiasi momento se esci prima del "
+"termine."
+
+#: lib/menu.sh:669
+msgid ""
+"Express Setup (Recommended)    — Enter create command; auto-infers defaults "
+"in 1–2 steps"
+msgstr ""
+"Configurazione rapida (Consigliata) — Inserisci il comando di creazione; "
+"rileva i valori predefiniti in 1–2 passaggi"
+
+#: lib/menu.sh:670
+msgid ""
+"Comprehensive Walkthrough      — Step-by-step setup with plain-language "
+"guides & examples"
+msgstr ""
+"Procedura guidata completa          — Configurazione passo-passo con guide "
+"chiare ed esempi"
+
+#: lib/menu.sh:674
+msgid "Select Setup Mode"
+msgstr "Seleziona modalità di configurazione"
+
+#: lib/menu.sh:699
+msgid "Step 1: Create Snapshot Command"
+msgstr "Passaggio 1: comando di creazione snapshot"
+
+#: lib/menu.sh:700
+msgid "What command creates a snapshot with your tool?"
+msgstr "Quale comando crea uno snapshot con il tuo strumento?"
+
+#: lib/menu.sh:701
+#, sh-format
+msgid ""
+"Placeholders you can use: $COMMENT (snapshot label), $SNAP_TYPE, $PRE_ID"
+msgstr ""
+"Segnaposto utilizzabili: $COMMENT (etichetta snapshot), $SNAP_TYPE, $PRE_ID"
+
+#: lib/menu.sh:702
+#, sh-format
+msgid ""
+"Copy-paste examples:  sudo zfs snapshot pool/root@$COMMENT   |   sudo mytool "
+"create \"$COMMENT\""
+msgstr ""
+"Esempi pronti da copiare: sudo zfs snapshot pool/root@$COMMENT   |   sudo "
+"mytool create \"$COMMENT\""
+
+#: lib/menu.sh:704
+msgid "Create Command"
+msgstr "Comando di creazione"
+
+#: lib/menu.sh:705
+#, sh-printf-format
+msgid "Create Command [Enter to keep: %s]"
+msgstr "Comando di creazione [Invio per mantenere: %s]"
+
+#: lib/menu.sh:738
+msgid "Auto-Detected Backend Settings:"
+msgstr "Impostazioni del backend rilevate automaticamente:"
+
+#: lib/menu.sh:739
+#, sh-printf-format
+msgid "Create command:  %s"
+msgstr "Comando di creazione: %s"
+
+#: lib/menu.sh:740
+#, sh-printf-format
+msgid "Required binary: %s"
+msgstr "Binario richiesto: %s"
+
+#: lib/menu.sh:740
+msgid "(none detected)"
+msgstr "(nessuno rilevato)"
+
+#: lib/menu.sh:741
+#, sh-printf-format
+msgid "Suggested ID:    %s"
+msgstr "ID suggerito: %s"
+
+#: lib/menu.sh:742
+#, sh-printf-format
+msgid "Storage format:  %s"
+msgstr "Formato archiviazione: %s"
+
+#: lib/menu.sh:743
+#, sh-printf-format
+msgid "List command:    %s"
+msgstr "Comando elenco: %s"
+
+#: lib/menu.sh:743 lib/menu.sh:744
+msgid "(not configured yet)"
+msgstr "(non ancora configurato)"
+
+#: lib/menu.sh:744
+#, sh-printf-format
+msgid "Delete command:  %s"
+msgstr "Comando eliminazione: %s"
+
+#: lib/menu.sh:752
+msgid "Custom Backend"
+msgstr "Backend personalizzato"
+
+#: lib/menu.sh:754
+msgid "Step 2: Display Name & Short ID"
+msgstr "Passaggio 2: nome visualizzato e ID breve"
+
+#: lib/menu.sh:755 lib/menu.sh:1588
+#, sh-printf-format
+msgid "Display Name [Enter for '%s']: "
+msgstr "Nome visualizzato [Invio per '%s']: "
+
+#: lib/menu.sh:772
+#, sh-printf-format
+msgid "Backend ID (letters, numbers, '-', '_') [Enter for '%s']: "
+msgstr "ID del backend (lettere, numeri, '-', '_') [Invio per '%s']: "
+
+#: lib/menu.sh:785
+msgid "Use only letters, numbers, hyphens, and underscores."
+msgstr "Usa solo lettere, numeri, trattini e underscore."
+
+#: lib/menu.sh:792
+#, sh-printf-format
+msgid "Backend ID '%s' already exists. Choose another ID."
+msgstr "L'ID del backend '%s' esiste già. Scegli un altro ID."
+
+#: lib/menu.sh:802
+#, sh-printf-format
+msgid "Save & Set as Active Backend    — Save '%s' and switch to it now"
+msgstr "Salva e imposta come backend attivo — Salva '%s' e attivalo subito"
+
+#: lib/menu.sh:803
+msgid ""
+"Save Backend (Keep Current)     — Save without changing your active backend"
+msgstr ""
+"Salva backend (mantieni attuale)    — Salva senza cambiare il backend attivo"
+
+#: lib/menu.sh:804
+msgid ""
+"Review / Customize Any Field    — Add or edit list, delete, restore, or "
+"probe commands"
+msgstr ""
+"Rivedi / Personalizza ogni campo    — Aggiungi o modifica i comandi di "
+"elenco, eliminazione, ripristino o verifica"
+
+#: lib/menu.sh:805
+msgid "Exit Wizard                     — Save a partial draft or discard"
+msgstr ""
+"Esci dalla procedura guidata        — Salva una bozza parziale o scarta"
+
+#: lib/menu.sh:809
+#, sh-printf-format
+msgid "Express Summary for '%s' (%s)"
+msgstr "Riepilogo rapido per '%s' (%s)"
+
+#: lib/menu.sh:823 lib/menu.sh:1084
+#, sh-printf-format
+msgid "Custom backend '%s' (%s) saved and set as active backend."
+msgstr ""
+"Backend personalizzato '%s' (%s) salvato e impostato come backend attivo."
+
+#: lib/menu.sh:829 lib/menu.sh:1077
+#, sh-printf-format
+msgid "Custom backend '%s' (%s) saved."
+msgstr "Backend personalizzato '%s' (%s) salvato."
+
+#: lib/menu.sh:841
+msgid "Step 3: Required Program Check (REQUIRES_CMD)"
+msgstr "Passaggio 3: controllo programma richiesto (REQUIRES_CMD)"
+
+#: lib/menu.sh:842
+msgid "Checkpoint verifies this command exists before running."
+msgstr "Checkpoint verifica che questo comando esista prima di procedere."
+
+#: lib/menu.sh:843
+#, sh-printf-format
+msgid "Tip: Press Enter to keep '%s', or type 'none' to clear."
+msgstr ""
+"Suggerimento: premi Invio per mantenere '%s', oppure digita 'none' per "
+"cancellare."
+
+#: lib/menu.sh:844
+#, sh-printf-format
+msgid "Required binary [Enter to keep '%s']: "
+msgstr "Binario richiesto [Invio per mantenere '%s']: "
+
+#: lib/menu.sh:865
+msgid "Step 4: Storage Format & Capabilities"
+msgstr "Passaggio 4: formato di archiviazione e funzionalità"
+
+#: lib/menu.sh:867
+msgid "btrfs    — BTRFS subvolume copy-on-write snapshotting"
+msgstr "btrfs    — Snapshot copy-on-write di subvolume BTRFS"
+
+#: lib/menu.sh:868
+msgid "zfs      — ZFS dataset snapshotting"
+msgstr "zfs      — Snapshot di dataset ZFS"
+
+#: lib/menu.sh:869
+msgid "rsync    — File-based hardlink rsync snapshotting"
+msgstr "rsync    — Snapshot basati su file e hardlink con rsync"
+
+#: lib/menu.sh:870
+msgid "lvm      — LVM thin-pool volume snapshotting"
+msgstr "lvm      — Snapshot di volumi thin-pool LVM"
+
+#: lib/menu.sh:871
+msgid "custom   — Generic or custom snapshot mechanism"
+msgstr "custom   — Meccanismo di snapshot generico o personalizzato"
+
+#: lib/menu.sh:875
+#, sh-printf-format
+msgid "Select Storage Format for '%s' (Current: %s)"
+msgstr "Seleziona il formato di archiviazione per '%s' (Attuale: %s)"
+
+#: lib/menu.sh:892
+#, sh-printf-format
+msgid ""
+"Is this snapshot format bootable from your bootloader menu? [y/N] (current: "
+"%s): "
+msgstr ""
+"Questo formato di snapshot è avviabile dal menu del bootloader? [y/N] "
+"(attuale: %s): "
+
+#: lib/menu.sh:897
+#, sh-printf-format
+msgid ""
+"Does this tool support linked pre/post update pairs? [y/N] (current: %s): "
+msgstr ""
+"Questo strumento supporta coppie pre/post aggiornamento collegate? [y/N] "
+"(attuale: %s): "
+
+#: lib/menu.sh:905
+msgid "Step 5: Snapshot List, Delete & Restore Commands"
+msgstr "Passaggio 5: comandi di elenco, eliminazione e ripristino snapshot"
+
+#: lib/menu.sh:906
+msgid ""
+"Copy-paste example (List):   sudo zfs list -t snapshot -o name,creation -H"
+msgstr ""
+"Esempio pronto (Elenco): sudo zfs list -t snapshot -o name,creation -H"
+
+#: lib/menu.sh:907
+#, sh-printf-format
+msgid "List Command [Enter to keep '%s']: "
+msgstr "Comando di elenco [Invio per mantenere '%s']: "
+
+#: lib/menu.sh:914
+#, sh-printf-format
+msgid ""
+"List Parser pipeline producing 'ID | DESCRIPTION' [Enter to keep '%s']: "
+msgstr ""
+"Pipeline parser elenco che produce 'ID | DESCRIPTION' [Invio per mantenere "
+"'%s']: "
+
+#: lib/menu.sh:914
+msgid "(raw)"
+msgstr "(grezzo)"
+
+#: lib/menu.sh:921
+#, sh-format
+msgid "Copy-paste example (Delete): sudo zfs destroy \"$SNAPSHOT\""
+msgstr "Esempio pronto (Eliminazione): sudo zfs destroy \"$SNAPSHOT\""
+
+#: lib/menu.sh:922
+#, sh-format, sh-printf-format
+msgid "Delete Command (use $SNAPSHOT) [Enter to keep '%s']: "
+msgstr "Comando di eliminazione (usa $SNAPSHOT) [Invio per mantenere '%s']: "
+
+#: lib/menu.sh:929
+msgid "Step 6: Readiness Check (PROBE_ACTIVE_CMD) & Priority"
+msgstr "Passaggio 6: controllo disponibilità (PROBE_ACTIVE_CMD) e priorità"
+
+#: lib/menu.sh:930
+msgid ""
+"Optional command returning 0 only when this backend is ready on this machine."
+msgstr ""
+"Comando facoltativo che restituisce 0 solo quando questo backend è pronto su "
+"questa macchina."
+
+#: lib/menu.sh:931
+#, sh-printf-format
+msgid "Probe Command [Enter to keep '%s']: "
+msgstr "Comando di verifica [Invio per mantenere '%s']: "
+
+#: lib/menu.sh:937
+#, sh-printf-format
+msgid "Auto-detection Priority (higher wins) [Enter for %s]: "
+msgstr ""
+"Priorità di rilevamento automatico (valore più alto vince) [Invio per %s]: "
+
+#: lib/menu.sh:952
+msgid "Backend Identifier"
+msgstr "Identificatore del backend"
+
+#: lib/menu.sh:952
+msgid ""
+"Unique configuration slug (used for config filename ~/.config/checkpoint/"
+"backends.d/<id>.conf)."
+msgstr ""
+"Identificatore univoco di configurazione (usato per il nome file ~/.config/"
+"checkpoint/backends.d/<id>.conf)."
+
+#: lib/menu.sh:952 lib/menu.sh:953 lib/menu.sh:954 lib/menu.sh:955
+#: lib/menu.sh:956
+#, sh-printf-format
+msgid "Current: %s"
+msgstr "Attuale: %s"
+
+#: lib/menu.sh:953
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#: lib/menu.sh:953
+msgid "Human-readable label shown in menus and dashboards."
+msgstr "Etichetta leggibile mostrata nei menu e nelle dashboard."
+
+#: lib/menu.sh:954
+msgid "Terminal Emoji"
+msgstr "Emoji da terminale"
+
+#: lib/menu.sh:954
+msgid "Visual icon prefix used for this backend in interactive CLI outputs."
+msgstr ""
+"Icona visiva usata come prefisso per questo backend nell'output CLI "
+"interattivo."
+
+#: lib/menu.sh:955
+msgid "Storage Format"
+msgstr "Formato di archiviazione"
+
+#: lib/menu.sh:955
+msgid "Filesystem snapshot engine type (btrfs, zfs, rsync, lvm, custom)."
+msgstr ""
+"Tipo di motore snapshot del filesystem (btrfs, zfs, rsync, lvm, custom)."
+
+#: lib/menu.sh:956
+msgid "Required Binary (REQUIRES_CMD)"
+msgstr "Binario richiesto (REQUIRES_CMD)"
+
+#: lib/menu.sh:956
+msgid "Executable that must exist in PATH before this backend can run."
+msgstr ""
+"Eseguibile che deve esistere nel PATH prima che questo backend possa essere "
+"eseguito."
+
+#: lib/menu.sh:957
+msgid "Create Snapshot Command"
+msgstr "Comando di creazione snapshot"
+
+#: lib/menu.sh:957
+msgid "Command executed to take a new snapshot."
+msgstr "Comando eseguito per creare un nuovo snapshot."
+
+#: lib/menu.sh:957
+#, sh-format
+msgid "Placeholders: $COMMENT, $SNAP_TYPE, $PRE_ID"
+msgstr "Segnaposto: $COMMENT, $SNAP_TYPE, $PRE_ID"
+
+#: lib/menu.sh:957 lib/menu.sh:958 lib/menu.sh:959 lib/menu.sh:960
+msgid "Current:"
+msgstr "Attuale:"
+
+#: lib/menu.sh:958
+msgid "List Snapshots Command"
+msgstr "Comando elenco snapshot"
+
+#: lib/menu.sh:958
+msgid "Command executed to output snapshot history."
+msgstr "Comando eseguito per mostrare la cronologia degli snapshot."
+
+#: lib/menu.sh:959
+msgid "Delete Snapshot Command"
+msgstr "Comando eliminazione snapshot"
+
+#: lib/menu.sh:959
+msgid "Command executed to delete an old snapshot."
+msgstr "Comando eseguito per eliminare un vecchio snapshot."
+
+#: lib/menu.sh:959
+#, sh-format
+msgid "Placeholder: $SNAPSHOT"
+msgstr "Segnaposto: $SNAPSHOT"
+
+#: lib/menu.sh:960
+msgid "List Parser Pipeline"
+msgstr "Pipeline parser elenco"
+
+#: lib/menu.sh:960
+msgid ""
+"Awk or shell pipeline that converts list command output to \"ID | "
+"DESCRIPTION\" lines."
+msgstr ""
+"Pipeline awk o shell che converte l'output del comando di elenco in righe "
+"\"ID | DESCRIPTION\"."
+
+#: lib/menu.sh:961
+msgid "Advanced Capabilities & Hooks"
+msgstr "Funzionalità avanzate e hook"
+
+#: lib/menu.sh:961
+msgid ""
+"Configure subvolume templates, restore command, instance variables, regex ID "
+"extractors, pre-create commands, bootable flags, and probe commands."
+msgstr ""
+"Configura template dei subvolume, comando di ripristino, variabili di "
+"istanza, regex per estrarre l'ID, comandi pre-creazione, flag di avvio e "
+"comandi di verifica."
+
+#: lib/menu.sh:962
+msgid "Save and Activate"
+msgstr "Salva e attiva"
+
+#: lib/menu.sh:962
+#, sh-printf-format
+msgid ""
+"Writes the backend configuration to backends.d/<id>.conf and immediately "
+"sets SNAPSHOT_BACKEND=\"%s\"."
+msgstr ""
+"Scrive la configurazione del backend in backends.d/<id>.conf e imposta "
+"immediatamente SNAPSHOT_BACKEND=\"%s\"."
+
+#: lib/menu.sh:963
+msgid "Save Backend"
+msgstr "Salva backend"
+
+#: lib/menu.sh:963
+msgid ""
+"Writes the backend configuration to backends.d/<id>.conf without switching "
+"active driver."
+msgstr ""
+"Scrive la configurazione del backend in backends.d/<id>.conf senza cambiare "
+"il driver attivo."
+
+#: lib/menu.sh:964 lib/menu.sh:987
+msgid "Cancel / Save Draft"
+msgstr "Annulla / Salva bozza"
+
+#: lib/menu.sh:964
+msgid ""
+"Save your progress as a partial draft to resume later, discard, or keep "
+"editing."
+msgstr ""
+"Salva i progressi come bozza parziale da riprendere in seguito, scarta o "
+"continua a modificare."
+
+#: lib/menu.sh:965
+msgid "Select a field to modify it."
+msgstr "Seleziona un campo per modificarlo."
+
+#: lib/menu.sh:971
+msgid "--- BASIC IDENTIFICATION ---"
+msgstr "--- IDENTIFICAZIONE DI BASE ---"
+
+#: lib/menu.sh:972
+msgid "Backend ID:"
+msgstr "ID del backend:"
+
+#: lib/menu.sh:973
+msgid "Display Name:"
+msgstr "Nome visualizzato:"
+
+#: lib/menu.sh:974
+msgid "Terminal Emoji:"
+msgstr "Emoji da terminale:"
+
+#: lib/menu.sh:975
+msgid "--- DRIVER SPECIFICATION ---"
+msgstr "--- SPECIFICA DEL DRIVER ---"
+
+#: lib/menu.sh:976
+msgid "Storage Format:"
+msgstr "Formato di archiviazione:"
+
+#: lib/menu.sh:977
+msgid "Required Binary:"
+msgstr "Binario richiesto:"
+
+#: lib/menu.sh:981
+msgid "List Parser Pipeline:"
+msgstr "Pipeline parser elenco:"
+
+#: lib/menu.sh:982
+msgid "--- ADVANCED PROPERTIES ---"
+msgstr "--- PROPRIETÀ AVANZATE ---"
+
+#: lib/menu.sh:983
+msgid "Advanced Capabilities & Templates..."
+msgstr "Funzionalità avanzate e template..."
+
+#: lib/menu.sh:985
+msgid "Save Custom Backend"
+msgstr "Salva backend personalizzato"
+
+#: lib/menu.sh:986
+msgid "Save and Set as Active Backend"
+msgstr "Salva e imposta come backend attivo"
+
+#: lib/menu.sh:995
+#, sh-printf-format
+msgid "Review Backend: %s (%s)"
+msgstr "Rivedi backend: %s (%s)"
+
+#: lib/menu.sh:1031
+#, sh-printf-format
+msgid "Enter Backend ID [current: %s]: "
+msgstr "Inserisci l'ID del backend [attuale: %s]: "
+
+#: lib/menu.sh:1035
+#, sh-printf-format
+msgid "Enter Display Name [current: %s]: "
+msgstr "Inserisci il nome visualizzato [attuale: %s]: "
+
+#: lib/menu.sh:1039
+#, sh-printf-format
+msgid "Enter Terminal Emoji [current: %s]: "
+msgstr "Inserisci l'emoji da terminale [attuale: %s]: "
+
+#: lib/menu.sh:1045
+#, sh-printf-format
+msgid "Select Storage Format (Current: %s)"
+msgstr "Seleziona formato di archiviazione (Attuale: %s)"
+
+#: lib/menu.sh:1048
+#, sh-printf-format
+msgid "Enter Required Binary in PATH [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci il binario richiesto nel PATH [attuale: %s, 'none' per "
+"cancellare]: "
+
+#: lib/menu.sh:1053
+#, sh-printf-format
+msgid "Enter Create Command [current: %s]: "
+msgstr "Inserisci il comando di creazione [attuale: %s]: "
+
+#: lib/menu.sh:1057
+#, sh-printf-format
+msgid "Enter List Command [current: %s, 'none' to clear]: "
+msgstr "Inserisci il comando di elenco [attuale: %s, 'none' per cancellare]: "
+
+#: lib/menu.sh:1062
+#, sh-printf-format
+msgid "Enter Delete Command [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci il comando di eliminazione [attuale: %s, 'none' per cancellare]: "
+
+#: lib/menu.sh:1067
+#, sh-printf-format
+msgid "Enter List Parser Pipeline [current: %s, 'none' to clear]: "
+msgstr ""
+"Inserisci la pipeline parser elenco [attuale: %s, 'none' per cancellare]: "
+
+#: lib/menu.sh:1102
+msgid "None"
+msgstr "Nessuno"
+
+#: lib/menu.sh:1106
+msgid "Active Backend Selection"
+msgstr "Selezione backend attivo"
+
+#: lib/menu.sh:1107
+#, sh-printf-format
+msgid "Currently configured: %s"
+msgstr "Attualmente configurato: %s"
+
+#: lib/menu.sh:1108
+#, sh-printf-format
+msgid "Currently resolved:   %s"
+msgstr "Attualmente risolto: %s"
+
+#: lib/menu.sh:1109
+msgid ""
+"Select to change active backend driver between \"auto\" and installed "
+"backends."
+msgstr ""
+"Seleziona per cambiare il driver backend attivo tra \"auto\" e i backend "
+"installati."
+
+#: lib/menu.sh:1111
+msgid "Custom Backend Wizard"
+msgstr "Procedura guidata backend personalizzato"
+
+#: lib/menu.sh:1112
+msgid ""
+"Launch guided step-by-step wizard to create, configure, and register a new "
+"custom snapshot driver (ZFS, BTRFS, RSYNC, LVM, or custom scripts)."
+msgstr ""
+"Avvia la procedura guidata passo-passo per creare, configurare e registrare "
+"un nuovo driver snapshot personalizzato (ZFS, BTRFS, RSYNC, LVM o script "
+"personalizzati)."
+
+#: lib/menu.sh:1113
+msgid "Return to settings dashboard."
+msgstr "Torna alla dashboard delle impostazioni."
+
+#: lib/menu.sh:1114
+msgid "Select an option to view details or manage."
+msgstr "Seleziona un'opzione per visualizzare i dettagli o gestire."
+
+#: lib/menu.sh:1118
+msgid "--- ACTIVE DRIVER SETTING ---"
+msgstr "--- IMPOSTAZIONE DRIVER ATTIVO ---"
+
+#: lib/menu.sh:1119
+#, sh-printf-format
+msgid "Active Backend Selection    [%s] (Active: %s)"
+msgstr "Selezione backend attivo    [%s] (Attivo: %s)"
+
+#: lib/menu.sh:1120
+msgid "--- WIZARD ACTIONS ---"
+msgstr "--- AZIONI PROCEDURA GUIDATA ---"
+
+#: lib/menu.sh:1121
+msgid "Add Custom Backend (Wizard)  [Create New Driver]"
+msgstr "Aggiungi backend personalizzato (Guidata) [Crea nuovo driver]"
+
+#: lib/menu.sh:1138
+msgid "--- USER CUSTOM BACKENDS (backends.d/) ---"
+msgstr "--- BACKEND PERSONALIZZATI UTENTE (backends.d/) ---"
+
+#: lib/menu.sh:1156
+msgid "--- OFFICIAL CATALOG BACKENDS ---"
+msgstr "--- BACKEND DEL CATALOGO UFFICIALE ---"
+
+#: lib/menu.sh:1162
+msgid "Inactive"
+msgstr "Inattivo"
+
+#: lib/menu.sh:1164
+msgid "Available"
+msgstr "Disponibile"
+
+#: lib/menu.sh:1172
+msgid "Return to Main Menu"
+msgstr "Torna al menu principale"
+
+#: lib/menu.sh:1177
+#, sh-printf-format
+msgid "Backends (Active: %s -> %s)"
+msgstr "Backend (Attivo: %s -> %s)"
+
+#: lib/menu.sh:1204
+msgid "Auto-probe the best available installed driver"
+msgstr "Rileva automaticamente il miglior driver installato disponibile"
+
+#: lib/menu.sh:1215
+#, sh-printf-format
+msgid "Custom: %s"
+msgstr "Personalizzato: %s"
+
+#: lib/menu.sh:1224
+#, sh-printf-format
+msgid "Catalog: %s"
+msgstr "Catalogo: %s"
+
+#: lib/menu.sh:1238
+#, sh-printf-format
+msgid "Select Active Snapshot Backend (Current: %s)"
+msgstr "Seleziona il backend snapshot attivo (Attuale: %s)"
+
+#: lib/menu.sh:1244
+#, sh-printf-format
+msgid "Active backend set to: %s"
+msgstr "Backend attivo impostato su: %s"
+
+#: lib/menu.sh:1258 lib/menu.sh:1297
+msgid "Set as Active Backend"
+msgstr "Imposta come backend attivo"
+
+#: lib/menu.sh:1259
+msgid "Edit Backend (Open Wizard)"
+msgstr "Modifica backend (apri procedura guidata)"
+
+#: lib/menu.sh:1260
+msgid "Duplicate Backend"
+msgstr "Duplica backend"
+
+#: lib/menu.sh:1261
+msgid "Delete Custom Backend"
+msgstr "Elimina backend personalizzato"
+
+#: lib/menu.sh:1265
+#, sh-printf-format
+msgid "Manage Custom Backend: %s"
+msgstr "Gestisci backend personalizzato: %s"
+
+#: lib/menu.sh:1271 lib/menu.sh:1308
+#, sh-printf-format
+msgid "Active backend set to '%s'."
+msgstr "Backend attivo impostato su '%s'."
+
+#: lib/menu.sh:1275
+msgid "Enter new Backend ID for copy: "
+msgstr "Inserisci il nuovo ID backend per la copia: "
+
+#: lib/menu.sh:1278
+msgid "Enter display name for copy: "
+msgstr "Inserisci il nome visualizzato per la copia: "
+
+#: lib/menu.sh:1281
+#, sh-printf-format
+msgid "Duplicated to '%s'."
+msgstr "Duplicato in '%s'."
+
+#: lib/menu.sh:1284
+#, sh-printf-format
+msgid "Are you sure you want to delete custom backend '%s'? [y/N]: "
+msgstr "Sei sicuro di voler eliminare il backend personalizzato '%s'? [y/N]: "
+
+#: lib/menu.sh:1292
+#, sh-printf-format
+msgid "Deleted custom backend '%s'."
+msgstr "Backend personalizzato '%s' eliminato."
+
+#: lib/menu.sh:1298
+msgid "Duplicate & Customize (Copy to User Backends)"
+msgstr "Duplica e personalizza (copia nei backend utente)"
+
+#: lib/menu.sh:1302
+#, sh-printf-format
+msgid "Catalog Backend: %s"
+msgstr "Backend del catalogo: %s"
+
+#: lib/menu.sh:1312
+#, sh-printf-format
+msgid "Enter custom Backend ID [Enter for '%s-custom']: "
+msgstr "Inserisci ID backend personalizzato [Invio per '%s-custom']: "
+
+#: lib/menu.sh:1315
+#, sh-printf-format
+msgid "Enter display name [Enter for 'Custom %s']: "
+msgstr "Inserisci nome visualizzato [Invio per 'Custom %s']: "
+
+#: lib/menu.sh:1319
+#, sh-printf-format
+msgid "Created custom backend '%s'. You can now edit its commands."
+msgstr "Backend personalizzato '%s' creato. Ora puoi modificarne i comandi."
+
+#: lib/menu.sh:1420
+#, sh-printf-format
+msgid "%sResume Draft: %s — targets: %s (saved %s)"
+msgstr "%sRiprendi bozza: %s — target: %s (salvata il %s)"
+
+#: lib/menu.sh:1422
+msgid "Start Fresh (New Profile)"
+msgstr "Inizia da zero (Nuovo profilo)"
+
+#: lib/menu.sh:1423
+msgid "Delete All Saved Profile Drafts"
+msgstr "Elimina tutte le bozze di profilo salvate"
+
+#: lib/menu.sh:1428
+msgid "Saved Partial Profile Drafts Found"
+msgstr "Trovate bozze parziali di profilo salvate"
+
+#: lib/menu.sh:1432 lib/menu.sh:1488 lib/menu.sh:1520 lib/menu.sh:1571
+#: lib/profile.sh:1555 lib/profile.sh:1762 lib/snapshot.sh:899
+msgid "Cancelled."
+msgstr "Annullato."
+
+#: lib/menu.sh:1439
+msgid "Cleared saved profile drafts."
+msgstr "Bozze di profilo salvate eliminate."
+
+#: lib/menu.sh:1445
+#, sh-printf-format
+msgid "Resumed profile draft '%s'."
+msgstr "Bozza del profilo '%s' ripresa."
+
+#: lib/menu.sh:1445
+msgid "unnamed"
+msgstr "senza nome"
+
+#: lib/menu.sh:1450
+msgid "=== Create Multi-Target Snapshot Profile ==="
+msgstr "=== Crea profilo snapshot multi-target ==="
+
+#: lib/menu.sh:1451
+msgid ""
+"A profile lets one command snapshot multiple locations or tools in sequence"
+msgstr ""
+"Un profilo consente a un solo comando di eseguire snapshot di più posizioni "
+"o strumenti in sequenza"
+
+#: lib/menu.sh:1452
+msgid "(for example, your system files and your personal files)."
+msgstr "(ad esempio, i file di sistema e i file personali)."
+
+#: lib/menu.sh:1456
+msgid "Express Profile Setup"
+msgstr "Configurazione rapida profilo"
+
+#: lib/menu.sh:1457
+msgid ""
+"• Quickly copy & customize an official template profile (when available), OR"
+msgstr ""
+"• Copia e personalizza rapidamente un profilo template ufficiale (se "
+"disponibile), OPPURE"
+
+#: lib/menu.sh:1458
+msgid ""
+"• Add targets with automatic defaults (first target = primary system, extra "
+"targets = protected data role)."
+msgstr ""
+"• Aggiungi target con valori predefiniti automatici (primo target = sistema "
+"primario, target aggiuntivi = ruolo dati protetti)."
+
+#: lib/menu.sh:1460
+msgid "Comprehensive Profile Setup"
+msgstr "Configurazione completa profilo"
+
+#: lib/menu.sh:1461
+msgid "Full step-by-step control over:"
+msgstr "Controllo completo passo-passo su:"
+
+#: lib/menu.sh:1462
+msgid "• Profile ID, description & default failure policy"
+msgstr "• ID profilo, descrizione e policy predefinita in caso di errore"
+
+#: lib/menu.sh:1463
+msgid ""
+"• Per-target backend, role, mount path, instance variables & failure rules"
+msgstr ""
+"• Backend, ruolo, percorso di mount, variabili di istanza e regole di errore "
+"per singolo target"
+
+#: lib/menu.sh:1464
+msgid "• Partial draft saving if you exit early"
+msgstr "• Salvataggio di una bozza parziale se esci prima del termine"
+
+#: lib/menu.sh:1468
+msgid ""
+"Express Setup (Recommended)    — Clone a template in 1 click or build fast "
+"with smart defaults"
+msgstr ""
+"Configurazione rapida (Consigliata) — Clona un template con 1 clic o crea "
+"velocemente con valori predefiniti intelligenti"
+
+#: lib/menu.sh:1469
+msgid ""
+"Comprehensive Walkthrough      — Step-by-step setup with per-target roles, "
+"mounts & failure policies"
+msgstr ""
+"Procedura guidata completa          — Configurazione passo-passo con ruoli, "
+"mount e policy di errore per target"
+
+#: lib/menu.sh:1473
+msgid "Select Profile Setup Mode"
+msgstr "Seleziona modalità di configurazione profilo"
+
+#: lib/menu.sh:1501
+msgid "Build Custom Multi-Target Profile (Express)"
+msgstr "Crea profilo multi-target personalizzato (Rapida)"
+
+#: lib/menu.sh:1509
+#, sh-printf-format
+msgid "%sClone Template: %s (%s)"
+msgstr "%sClona template: %s (%s)"
+
+#: lib/menu.sh:1516
+msgid "Express: Clone a Ready Template or Build Custom"
+msgstr "Rapida: clona un template pronto o crea personalizzato"
+
+#: lib/menu.sh:1525 lib/menu.sh:1933
+#, sh-printf-format
+msgid "New Profile ID [Enter for '%s-custom']: "
+msgstr "Nuovo ID profilo [Invio per '%s-custom']: "
+
+#: lib/menu.sh:1528 lib/menu.sh:1936
+msgid "Display Name (optional): "
+msgstr "Nome visualizzato (facoltativo): "
+
+#: lib/menu.sh:1535 lib/menu.sh:1818
+#, sh-printf-format
+msgid "Activate profile '%s' as your default now? [y/N]: "
+msgstr "Attivare ora il profilo '%s' come predefinito? [y/N]: "
+
+#: lib/menu.sh:1539 lib/menu.sh:1822 lib/menu.sh:1911 lib/profile.sh:2057
+#, sh-printf-format
+msgid "Active snapshot profile set to '%s'."
+msgstr "Profilo snapshot attivo impostato su '%s'."
+
+#: lib/menu.sh:1552
+msgid "Profile ID (short name, e.g. my-backup)"
+msgstr "ID profilo (nome breve, es. my-backup)"
+
+#: lib/menu.sh:1553
+#, sh-printf-format
+msgid "Profile ID (short name, e.g. my-backup) [Enter to keep '%s']"
+msgstr "ID profilo (nome breve, es. my-backup) [Invio per mantenere '%s']"
+
+#: lib/menu.sh:1575 lib/menu.sh:1665
+msgid "Use only letters, numbers, '-' or '_'."
+msgstr "Usa solo lettere, numeri, '-' o '_'."
+
+#: lib/menu.sh:1579
+#, sh-printf-format
+msgid "Profile '%s' already exists in %s. Choose another ID."
+msgstr "Il profilo '%s' esiste già in %s. Scegli un altro ID."
+
+#: lib/menu.sh:1593
+#, sh-printf-format
+msgid "Short Description (optional) [%s]: "
+msgstr "Descrizione breve (opzionale) [%s]: "
+
+#: lib/menu.sh:1600
+msgid ""
+"stop     — Stop right away if a target fails (Recommended for critical "
+"system targets)"
+msgstr ""
+"stop     — Interrompi subito se un target fallisce (consigliato per i target "
+"di sistema critici)"
+
+#: lib/menu.sh:1601
+msgid ""
+"continue — Keep snapshotting other targets if one fails, and report partial "
+"results"
+msgstr ""
+"continue — Continua a creare snapshot degli altri target se uno fallisce e "
+"segnala i risultati parziali"
+
+#: lib/menu.sh:1602
+#, sh-printf-format
+msgid "Default Failure Policy for this Profile (Current: %s)"
+msgstr "Politica di errore predefinita per questo profilo (Attuale: %s)"
+
+#: lib/menu.sh:1632
+msgid "No snapshot backend recipes found. Create or install a backend first."
+msgstr ""
+"Nessuna ricetta di backend snapshot trovata. Crea o installa prima un "
+"backend."
+
+#: lib/menu.sh:1638
+#, sh-printf-format
+msgid "--- Add Target #%d ---"
+msgstr "--- Aggiungi target #%d ---"
+
+#: lib/menu.sh:1642
+msgid "Enter empty to finish"
+msgstr "Lascia vuoto per terminare"
+
+#: lib/menu.sh:1643
+msgid "e.g. system, data, drive2"
+msgstr "es. system, data, drive2"
+
+#: lib/menu.sh:1644
+#, sh-printf-format
+msgid "Target ID (%s): "
+msgstr "ID target (%s): "
+
+#: lib/menu.sh:1672
+#, sh-printf-format
+msgid "Target ID '%s' already added."
+msgstr "ID target '%s' già aggiunto."
+
+#: lib/menu.sh:1677
+#, sh-printf-format
+msgid "Choose backend driver for target '%s'"
+msgstr "Scegli il driver backend per il target '%s'"
+
+#: lib/menu.sh:1696
+msgid "Location label / mount path (optional, e.g. / or /home): "
+msgstr "Etichetta percorso / punto di mount (opzionale, es. / o /home): "
+
+#: lib/menu.sh:1699
+#, sh-printf-format
+msgid "Friendly target name [Enter for '%s']: "
+msgstr "Nome descrittivo del target [Invio per '%s']: "
+
+#: lib/menu.sh:1705
+msgid "system — Operating system files (eligible as primary target)"
+msgstr "system — File del sistema operativo (idoneo come target primario)"
+
+#: lib/menu.sh:1706
+msgid "data   — Personal files/documents (extra restore safety warnings)"
+msgstr ""
+"data   — File e documenti personali (avvisi di sicurezza aggiuntivi al "
+"ripristino)"
+
+#: lib/menu.sh:1707
+msgid "custom — Other storage location or auxiliary target"
+msgstr "custom — Altra posizione di archiviazione o target ausiliario"
+
+#: lib/menu.sh:1708
+#, sh-printf-format
+msgid "Role for target '%s'"
+msgstr "Ruolo per il target '%s'"
+
+#: lib/menu.sh:1715
+msgid ""
+"Mount path or location label (informational, e.g. / or /home, optional): "
+msgstr ""
+"Punto di mount o etichetta percorso (informativo, es. / o /home, opzionale): "
+
+#: lib/menu.sh:1720
+#, sh-printf-format
+msgid ""
+"Make '%s' the primary target (used as default snapshot ID for integrations)? "
+"[Y/n]: "
+msgstr ""
+"Rendere '%s' il target primario (usato come ID snapshot predefinito per le "
+"integrazioni)? [Y/n]: "
+
+#: lib/menu.sh:1729
+#, sh-printf-format
+msgid "inherit  — Use profile default (%s)"
+msgstr "inherit  — Usa il valore predefinito del profilo (%s)"
+
+#: lib/menu.sh:1730
+#, sh-printf-format
+msgid "stop     — Stop remaining targets if '%s' fails"
+msgstr "stop     — Interrompi i target restanti se '%s' fallisce"
+
+#: lib/menu.sh:1731
+#, sh-printf-format
+msgid "continue — Continue with remaining targets if '%s' fails"
+msgstr "continue — Continua con i target restanti se '%s' fallisce"
+
+#: lib/menu.sh:1732
+#, sh-printf-format
+msgid "Failure behavior if '%s' fails"
+msgstr "Comportamento in caso di errore di '%s'"
+
+#: lib/menu.sh:1742
+#, sh-printf-format
+msgid "Backend '%s' supports instance variable(s):"
+msgstr "Il backend '%s' supporta le variabili di istanza:"
+
+#: lib/menu.sh:1749
+#, sh-printf-format
+msgid "Value for %s (leave blank to use backend default): "
+msgstr ""
+"Valore per %s (lascia vuoto per usare il valore predefinito del backend): "
+
+#: lib/menu.sh:1757
+msgid ""
+"Optional KEY=VALUE instance vars separated by ';' (leave blank if none): "
+msgstr ""
+"Variabili di istanza opzionali KEY=VALUE separate da ';' (lascia vuoto se "
+"nessuna): "
+
+#: lib/menu.sh:1771
+#, sh-printf-format
+msgid "Add another target to '%s'? [y/N]: "
+msgstr "Aggiungere un altro target a '%s'? [y/N]: "
+
+#: lib/menu.sh:1776
+msgid "No targets added; profile not saved."
+msgstr "Nessun target aggiunto; profilo non salvato."
+
+#: lib/menu.sh:1813
+#, sh-printf-format
+msgid "Saved profile '%s' to %s."
+msgstr "Profilo '%s' salvato in %s."
+
+#: lib/menu.sh:1832
+msgid "none (single-backend default)"
+msgstr "nessuno (backend singolo predefinito)"
+
+#: lib/menu.sh:1836
+msgid "Single-Backend Mode (Default)"
+msgstr "Modalità backend singolo (Predefinita)"
+
+#: lib/menu.sh:1837
+msgid ""
+"Uses one snapshot driver (Auto / Snapper / Timeshift) for your main system."
+msgstr ""
+"Usa un solo driver snapshot (Auto / Snapper / Timeshift) per il sistema "
+"principale."
+
+#: lib/menu.sh:1838
+msgid ""
+"Choose this if you only want simple, single-drive backups without custom "
+"multi-target profiles."
+msgstr ""
+"Scegli questa opzione se vuoi backup semplici su un solo disco senza profili "
+"multi-target personalizzati."
+
+#: lib/menu.sh:1842
+msgid "Guided Profile Creator"
+msgstr "Creazione guidata profilo"
+
+#: lib/menu.sh:1843
+msgid ""
+"Walks you through combining multiple snapshot locations or drivers into one "
+"named profile."
+msgstr ""
+"Ti guida nella combinazione di più posizioni o driver snapshot in un unico "
+"profilo con nome."
+
+#: lib/menu.sh:1844
+#, sh-printf-format
+msgid "Profiles are saved in %s."
+msgstr "I profili vengono salvati in %s."
+
+#: lib/menu.sh:1847
+msgid "Use Single-Backend Default (Disable Active Profile)"
+msgstr "Usa backend singolo predefinito (disattiva profilo attivo)"
+
+#: lib/menu.sh:1848
+msgid "Create New Profile (Guided Setup)"
+msgstr "Crea nuovo profilo (configurazione guidata)"
+
+#: lib/menu.sh:1854
+msgid "[ACTIVE]"
+msgstr "[ATTIVO]"
+
+#: lib/menu.sh:1861
+#, sh-printf-format
+msgid "Source:  %s (%s)"
+msgstr "Origine: %s (%s)"
+
+#: lib/menu.sh:1862 lib/profile.sh:1315
+#, sh-printf-format
+msgid "Targets: %s"
+msgstr "Target: %s"
+
+#: lib/menu.sh:1863
+#, sh-printf-format
+msgid "Policy:  %s on failure"
+msgstr "Politica: %s in caso di errore"
+
+#: lib/menu.sh:1865
+msgid "Press Enter to activate, test, dry-run, copy, or inspect this profile."
+msgstr ""
+"Premi Invio per attivare, testare, simulare, copiare o ispezionare questo "
+"profilo."
+
+#: lib/menu.sh:1867
+#, sh-printf-format
+msgid "targets: %s"
+msgstr "target: %s"
+
+#: lib/menu.sh:1870
+msgid "Back"
+msgstr "Indietro"
+
+#: lib/menu.sh:1870
+msgid "Return to the previous menu."
+msgstr "Torna al menu precedente."
+
+#: lib/menu.sh:1874
+#, sh-printf-format
+msgid "Profiles (Active: %s)"
+msgstr "Profili (Attivo: %s)"
+
+#: lib/menu.sh:1882 lib/profile.sh:2051
+msgid "Reverted to single-backend default mode."
+msgstr "Ripristinata la modalità backend singolo predefinita."
+
+#: lib/menu.sh:1895
+msgid "Set as Active Profile"
+msgstr "Imposta come profilo attivo"
+
+#: lib/menu.sh:1896
+msgid "Validate Targets (Preflight Check)"
+msgstr "Convalida target (controllo preliminare)"
+
+#: lib/menu.sh:1897
+msgid "Preview Dry-Run Plan"
+msgstr "Anteprima piano di simulazione (dry-run)"
+
+#: lib/menu.sh:1898
+msgid "Show Full Profile Details"
+msgstr "Mostra dettagli completi del profilo"
+
+#: lib/menu.sh:1899
+msgid "Duplicate & Customize (Copy to profiles.d/)"
+msgstr "Duplica e personalizza (copia in profiles.d/)"
+
+#: lib/menu.sh:1901
+msgid "Delete Custom Profile"
+msgstr "Elimina profilo personalizzato"
+
+#: lib/menu.sh:1905
+#, sh-printf-format
+msgid "Profile: %s"
+msgstr "Profilo: %s"
+
+#: lib/menu.sh:1915 lib/menu.sh:1920 lib/menu.sh:1925 lib/menu.sh:1930
+#: lib/menu.sh:1939 lib/menu.sh:1942
+msgid "Press Enter to continue..."
+msgstr "Premi Invio per continuare..."
+
+#: lib/menu.sh:1923
+msgid "Dry-run preview"
+msgstr "Anteprima simulazione (dry-run)"
+
+#: lib/profile.sh:214
+#, sh-printf-format
+msgid "Profile '%s' defines no TARGETS."
+msgstr "Il profilo '%s' non definisce alcun TARGETS."
+
+#: lib/profile.sh:226
+#, sh-printf-format
+msgid ""
+"Invalid target ID '%s' in profile '%s' (allowed: letters, digits, _, -)."
+msgstr ""
+"ID target '%s' non valido nel profilo '%s' (consentiti: lettere, cifre, _, "
+"-)."
+
+#: lib/profile.sh:230
+#, sh-printf-format
+msgid "Duplicate target ID '%s' in profile '%s'."
+msgstr "ID target '%s' duplicato nel profilo '%s'."
+
+#: lib/profile.sh:241
+#, sh-printf-format
+msgid "Profile '%s' contains no valid targets."
+msgstr "Il profilo '%s' non contiene target validi."
+
+#: lib/profile.sh:290
+#, sh-printf-format
+msgid "Unknown target '%s' in profile '%s' (available: %s)."
+msgstr "Target sconosciuto '%s' nel profilo '%s' (disponibili: %s)."
+
+#: lib/profile.sh:391
+#, sh-printf-format
+msgid "required command '%s' missing"
+msgstr "comando richiesto '%s' mancante"
+
+#: lib/profile.sh:396
+msgid "backend probe failed"
+msgstr "verifica del backend non riuscita"
+
+#: lib/profile.sh:780
+#, sh-printf-format
+msgid "Validating profile: %s (%s)"
+msgstr "Convalida del profilo: %s (%s)"
+
+#: lib/profile.sh:793
+msgid "missing BACKEND"
+msgstr "BACKEND mancante"
+
+#: lib/profile.sh:795
+#, sh-printf-format
+msgid "backend '%s' not found"
+msgstr "backend '%s' non trovato"
+
+#: lib/profile.sh:810
+#, sh-printf-format
+msgid "[%s] backend=%s role=%s policy=%s — ready"
+msgstr "[%s] backend=%s role=%s policy=%s — pronto"
+
+#: lib/profile.sh:818 lib/profile.sh:820
+#, sh-printf-format
+msgid "[%s] backend=%s role=%s policy=%s — %s"
+msgstr "[%s] backend=%s role=%s policy=%s — %s"
+
+#: lib/profile.sh:822 lib/profile.sh:917 lib/profile.sh:1059
+#: lib/profile.sh:1333 lib/profile.sh:1466 lib/profile.sh:1664
+#, sh-printf-format
+msgid "Hint: %s"
+msgstr "Suggerimento: %s"
+
+#: lib/profile.sh:865
+#, sh-printf-format
+msgid "Dry Run: %s — Profile '%s' (%s)"
+msgstr "Simulazione (dry-run): %s — Profilo '%s' (%s)"
+
+#: lib/profile.sh:866
+#, sh-printf-format
+msgid "Default failure policy: %s"
+msgstr "Politica di errore predefinita: %s"
+
+#: lib/profile.sh:867
+#, sh-printf-format
+msgid "Profile PRE_HOOK:  %s"
+msgstr "PRE_HOOK del profilo: %s"
+
+#: lib/profile.sh:868
+#, sh-printf-format
+msgid "Profile POST_HOOK: %s"
+msgstr "POST_HOOK del profilo: %s"
+
+#: lib/profile.sh:869
+msgid ""
+"Note: Cross-target operations run sequentially; partial success does not "
+"imply cross-target atomicity."
+msgstr ""
+"Nota: le operazioni multi-target vengono eseguite in sequenza; un successo "
+"parziale non garantisce atomicità tra target."
+
+#: lib/profile.sh:893
+msgid "PRIMARY"
+msgstr "PRIMARIO"
+
+#: lib/profile.sh:894
+#, sh-printf-format
+msgid "%d. Target '%s'%s (backend=%s, role=%s, mount=%s, on_failure=%s)"
+msgstr "%d. Target '%s'%s (backend=%s, role=%s, mount=%s, on_failure=%s)"
+
+#: lib/profile.sh:895
+#, sh-printf-format
+msgid "Vars: %s"
+msgstr "Variabili: %s"
+
+#: lib/profile.sh:897
+#, sh-printf-format
+msgid "Linked pre-ID: %s"
+msgstr "ID pre collegato: %s"
+
+#: lib/profile.sh:897
+msgid "(none; will fall back to single)"
+msgstr "(nessuno; verrà eseguito uno snapshot singolo)"
+
+#: lib/profile.sh:909 lib/profile.sh:1822 lib/retry.sh:246 lib/snapshot.sh:949
+#, sh-printf-format
+msgid "Command: %s"
+msgstr "Comando: %s"
+
+#: lib/profile.sh:912
+msgid "Status: ready"
+msgstr "Stato: pronto"
+
+#: lib/profile.sh:916
+#, sh-printf-format
+msgid "Status: NOT READY — %s"
+msgstr "Stato: NON PRONTO — %s"
+
+#: lib/profile.sh:923
+#, sh-printf-format
+msgid "Status: NOT READY — backend '%s' not found"
+msgstr "Stato: NON PRONTO — backend '%s' non trovato"
+
+#: lib/profile.sh:929
+#, sh-printf-format
+msgid ""
+"Dry-run note: %d target not ready (with on_failure=stop); real run would "
+"abort."
+msgid_plural ""
+"Dry-run note: %d targets not ready (with on_failure=stop); real run would "
+"abort."
+msgstr[0] ""
+"Nota dry-run: %d target non pronto (con on_failure=stop); l'esecuzione reale "
+"verrebbe interrotta."
+msgstr[1] ""
+"Nota dry-run: %d target non pronti (con on_failure=stop); l'esecuzione reale "
+"verrebbe interrotta."
+
+#: lib/profile.sh:931
+#, sh-printf-format
+msgid ""
+"Dry-run note: %d target not ready (with on_failure=continue); real run would "
+"skip them and create a partial group."
+msgid_plural ""
+"Dry-run note: %d targets not ready (with on_failure=continue); real run "
+"would skip them and create a partial group."
+msgstr[0] ""
+"Nota dry-run: %d target non pronto (con on_failure=continue); l'esecuzione "
+"reale lo salterebbe creando un gruppo parziale."
+msgstr[1] ""
+"Nota dry-run: %d target non pronti (con on_failure=continue); l'esecuzione "
+"reale li salterebbe creando un gruppo parziale."
+
+#: lib/profile.sh:985
+#, sh-printf-format
+msgid "No matching pre-snapshot manifest found for reference '%s'."
+msgstr ""
+"Nessun manifest di snapshot pre corrispondente trovato per il riferimento "
+"'%s'."
+
+#: lib/profile.sh:991
+msgid "Running profile pre-hook..."
+msgstr "Esecuzione del pre-hook del profilo..."
+
+#: lib/profile.sh:994
+msgid "Profile PRE_HOOK failed; aborting snapshot workflow."
+msgstr "PRE_HOOK del profilo non riuscito; interruzione del flusso snapshot."
+
+#: lib/profile.sh:1036 lib/profile.sh:1046
+#, sh-printf-format
+msgid "Target: %s (%s) — %s"
+msgstr "Target: %s (%s) — %s"
+
+#: lib/profile.sh:1036 lib/profile.sh:1046
+msgid "no mount"
+msgstr "nessun mount"
+
+#: lib/profile.sh:1037 lib/profile.sh:1848
+#, sh-printf-format
+msgid "Target '%s': backend '%s' not found."
+msgstr "Target '%s': backend '%s' non trovato."
+
+#: lib/profile.sh:1055 lib/profile.sh:1057
+#, sh-printf-format
+msgid "Target '%s' (%s): %s."
+msgstr "Target '%s' (%s): %s."
+
+#: lib/profile.sh:1060
+#, sh-printf-format
+msgid ""
+"Target '%s' skipped (on_failure=continue); continuing remaining targets."
+msgstr ""
+"Target '%s' saltato (on_failure=continue); si prosegue con i target restanti."
+
+#: lib/profile.sh:1071
+#, sh-printf-format
+msgid ""
+"Target '%s' has no paired pre-snapshot ID; creating standalone snapshot "
+"instead of post."
+msgstr ""
+"Il target '%s' non ha un ID di snapshot pre associato; creazione di uno "
+"snapshot autonomo anziché post."
+
+#: lib/profile.sh:1082
+#, sh-printf-format
+msgid "Target '%s' PRE_HOOK failed."
+msgstr "PRE_HOOK del target '%s' non riuscito."
+
+#: lib/profile.sh:1100
+#, sh-printf-format
+msgid "Target '%s' snapshot created: %s"
+msgstr "Snapshot del target '%s' creato: %s"
+
+#: lib/profile.sh:1100 lib/snapshot.sh:966
+msgid "done"
+msgstr "fatto"
+
+#: lib/profile.sh:1109
+#, sh-printf-format
+msgid "Target '%s' POST_HOOK exited non-zero."
+msgstr "POST_HOOK del target '%s' terminato con codice diverso da zero."
+
+#: lib/profile.sh:1173
+msgid "Running profile post-hook..."
+msgstr "Esecuzione del post-hook del profilo..."
+
+#: lib/profile.sh:1176
+msgid "Profile POST_HOOK exited non-zero."
+msgstr "POST_HOOK del profilo terminato con codice diverso da zero."
+
+#: lib/profile.sh:1212
+#, sh-printf-format
+msgid "Profile Group Summary: %s (%s)"
+msgstr "Riepilogo gruppo profilo: %s (%s)"
+
+#: lib/profile.sh:1217
+#, sh-printf-format
+msgid ""
+"Partial success (%d succeeded, %d failed, %d skipped). Cross-target "
+"operations are not atomic — some targets succeeded while others did not; "
+"inspect with 'checkpoint -pr %s -l' or 'checkpoint -pr %s -rc'."
+msgstr ""
+"Successo parziale (%d riusciti, %d non riusciti, %d saltati). Le operazioni "
+"multi-target non sono atomiche — alcuni target sono riusciti mentre altri "
+"no; ispeziona con 'checkpoint -pr %s -l' o 'checkpoint -pr %s -rc'."
+
+#: lib/profile.sh:1219
+#, sh-printf-format
+msgid "All %d target snapshot completed (Group ID: %s)."
+msgid_plural "All %d target snapshots completed (Group ID: %s)."
+msgstr[0] "Completato %d snapshot di target (ID gruppo: %s)."
+msgstr[1] "Completati tutti i %d snapshot di target (ID gruppo: %s)."
+
+#: lib/profile.sh:1221
+#, sh-printf-format
+msgid "All targets failed (%d failed, %d skipped)."
+msgstr "Tutti i target sono falliti (%d non riusciti, %d saltati)."
+
+#: lib/profile.sh:1243
+msgid "sudo authentication required in non-interactive mode"
+msgstr "autenticazione sudo richiesta in modalità non interattiva"
+
+#: lib/profile.sh:1288
+#, sh-printf-format
+msgid "Profile Snapshot Groups: %s (%s)"
+msgstr "Gruppi di snapshot del profilo: %s (%s)"
+
+#: lib/profile.sh:1296
+#, sh-printf-format
+msgid "No group manifests recorded yet for profile '%s'."
+msgstr "Nessun manifest di gruppo registrato per il profilo '%s'."
+
+#: lib/profile.sh:1314 lib/profile.sh:1551 lib/profile.sh:1758
+msgid "(no comment)"
+msgstr "(nessun commento)"
+
+#: lib/profile.sh:1319
+msgid "Per-Target Native Snapshots"
+msgstr "Snapshot nativi per target"
+
+#: lib/profile.sh:1325
+#, sh-printf-format
+msgid "Target: %s"
+msgstr "Target: %s"
+
+#: lib/profile.sh:1325
+#, sh-printf-format
+msgid "(backend: %s, role: %s, mount: %s)"
+msgstr "(backend: %s, role: %s, mount: %s)"
+
+#: lib/profile.sh:1327
+#, sh-printf-format
+msgid "Backend '%s' not found."
+msgstr "Backend '%s' non trovato."
+
+#: lib/profile.sh:1332
+#, sh-printf-format
+msgid "Skipped: %s"
+msgstr "Saltato: %s"
+
+#: lib/profile.sh:1340
+msgid ""
+"Skipped: sudo authentication required to list snapshots in non-interactive "
+"mode."
+msgstr ""
+"Saltato: autenticazione sudo richiesta per elencare gli snapshot in modalità "
+"non interattiva."
+
+#: lib/profile.sh:1348
+msgid "(no snapshots)"
+msgstr "(nessuno snapshot)"
+
+#: lib/profile.sh:1375
+#, sh-printf-format
+msgid "Phase: Profile Cleanup (%s)"
+msgstr "Fase: Pulizia profilo (%s)"
+
+#: lib/profile.sh:1376
+#, sh-printf-format
+msgid "Cleaning up groups & historical snapshots (Limit: %d normal)..."
+msgstr "Pulizia dei gruppi e degli snapshot storici (Limite: %d normali)..."
+
+#: lib/profile.sh:1422
+#, sh-printf-format
+msgid "[dry-run] Would delete %s snapshot '%s' from group '%s'"
+msgstr "[dry-run] Eliminerebbe lo snapshot %s '%s' dal gruppo '%s'"
+
+#: lib/profile.sh:1451
+#, sh-printf-format
+msgid ""
+"Group '%s' partially cleaned; manifest retained for %d remaining target."
+msgid_plural ""
+"Group '%s' partially cleaned; manifest retained for %d remaining targets."
+msgstr[0] ""
+"Gruppo '%s' ripulito parzialmente; manifest mantenuto per %d target restante."
+msgstr[1] ""
+"Gruppo '%s' ripulito parzialmente; manifest mantenuto per %d target restanti."
+
+#: lib/profile.sh:1465
+#, sh-printf-format
+msgid "Skipping historical cleanup for target '%s' (%s): %s."
+msgstr "Pulizia storica saltata per il target '%s' (%s): %s."
+
+#: lib/profile.sh:1475
+#, sh-printf-format
+msgid ""
+"Skipping live snapshot cleanup inspection for target '%s' (sudo required in "
+"non-interactive mode)."
+msgstr ""
+"Ispezione di pulizia degli snapshot attivi saltata per il target '%s' (sudo "
+"richiesto in modalità non interattiva)."
+
+#: lib/profile.sh:1501
+#, sh-printf-format
+msgid "[dry-run] Would delete historical/unmanaged %s snapshot '%s'"
+msgstr "[dry-run] Eliminerebbe lo snapshot %s storico/non gestito '%s'"
+
+#: lib/profile.sh:1503
+#, sh-printf-format
+msgid "Deleting (%s):"
+msgstr "Eliminazione (%s):"
+
+#: lib/profile.sh:1512
+#, sh-printf-format
+msgid "Skipped %d protected [KEEP] group."
+msgid_plural "Skipped %d protected [KEEP] groups."
+msgstr[0] "Saltato %d gruppo [KEEP] protetto."
+msgstr[1] "Saltati %d gruppi [KEEP] protetti."
+
+#: lib/profile.sh:1513
+#, sh-printf-format
+msgid ""
+"Profile cleanup finished: %d group(s) removed, %d historical snapshot(s) "
+"pruned."
+msgstr ""
+"Pulizia del profilo completata: %d gruppi rimossi, %d snapshot storici "
+"eliminati."
+
+#: lib/profile.sh:1531
+#, sh-printf-format
+msgid "No group manifest matched '%s' for profile '%s'."
+msgstr "Nessun manifest di gruppo corrispondente a '%s' per il profilo '%s'."
+
+#: lib/profile.sh:1541
+#, sh-printf-format
+msgid "No snapshot groups found for profile '%s'."
+msgstr "Nessun gruppo di snapshot trovato per il profilo '%s'."
+
+#: lib/profile.sh:1545
+#, sh-printf-format
+msgid ""
+"Interactive group deletion requires fzf and a terminal. Provide a query: "
+"checkpoint -pr %s -d <query>"
+msgstr ""
+"L'eliminazione interattiva dei gruppi richiede fzf e un terminale. Fornisci "
+"una query: checkpoint -pr %s -d <query>"
+
+#: lib/profile.sh:1554
+msgid "Select snapshot group to delete (ESC to cancel)"
+msgstr "Seleziona il gruppo di snapshot da eliminare (ESC per annullare)"
+
+#: lib/profile.sh:1561
+#, sh-printf-format
+msgid ""
+"Snapshot group '%s' is protected ([KEEP]). Use -f/--force-delete to override."
+msgstr ""
+"Il gruppo di snapshot '%s' è protetto ([KEEP]). Usa -f/--force-delete per "
+"forzare."
+
+#: lib/profile.sh:1574
+#, sh-printf-format
+msgid "No matching active target snapshots to delete in group '%s'."
+msgstr ""
+"Nessuno snapshot di target attivo corrispondente da eliminare nel gruppo "
+"'%s'."
+
+#: lib/profile.sh:1578
+#, sh-printf-format
+msgid "Targeted Group Deletion (%s)"
+msgstr "Eliminazione mirata del gruppo (%s)"
+
+#: lib/profile.sh:1579
+#, sh-printf-format
+msgid "Group ID: %s"
+msgstr "ID gruppo: %s"
+
+#: lib/profile.sh:1580
+#, sh-printf-format
+msgid "Comment:  %s"
+msgstr "Commento: %s"
+
+#: lib/profile.sh:1587 lib/snapshot.sh:1011
+msgid "[dry-run] No snapshots deleted."
+msgstr "[dry-run] Nessuno snapshot eliminato."
+
+#: lib/profile.sh:1592
+msgid "Permanently delete these snapshot(s)? [y/N]"
+msgstr "Eliminare definitivamente questi snapshot? [y/N]"
+
+#: lib/profile.sh:1595 lib/snapshot.sh:936
+msgid "Deletion aborted."
+msgstr "Eliminazione annullata."
+
+#: lib/profile.sh:1608
+#, sh-printf-format
+msgid "Deleted %s snapshot '%s'."
+msgstr "Eliminato lo snapshot %s '%s'."
+
+#: lib/profile.sh:1611
+#, sh-printf-format
+msgid "Failed to delete %s snapshot '%s'."
+msgstr "Impossibile eliminare lo snapshot %s '%s'."
+
+#: lib/profile.sh:1626
+#, sh-printf-format
+msgid "Group manifest '%s' removed."
+msgstr "Manifest di gruppo '%s' rimosso."
+
+#: lib/profile.sh:1630
+#, sh-printf-format
+msgid "Updated group manifest '%s' (%d target still present)."
+msgid_plural "Updated group manifest '%s' (%d targets still present)."
+msgstr[0] "Manifest di gruppo '%s' aggiornato (%d target ancora presente)."
+msgstr[1] "Manifest di gruppo '%s' aggiornato (%d target ancora presenti)."
+
+#: lib/profile.sh:1644
+#, sh-printf-format
+msgid "Profile Reconcile: %s (%s)"
+msgstr "Riconciliazione profilo: %s (%s)"
+
+#: lib/profile.sh:1663
+#, sh-printf-format
+msgid "Target '%s' skipped during live check: %s."
+msgstr "Target '%s' saltato durante il controllo attivo: %s."
+
+#: lib/profile.sh:1666
+#, sh-printf-format
+msgid "Target '%s' live listing skipped: %s."
+msgstr "Elenco attivo del target '%s' saltato: %s."
+
+#: lib/profile.sh:1696
+#, sh-printf-format
+msgid "Pruned stale manifest: %s (all native snapshots missing)"
+msgstr "Manifest obsoleto rimosso: %s (tutti gli snapshot nativi mancanti)"
+
+#: lib/profile.sh:1698
+#, sh-printf-format
+msgid "[dry-run] Stale manifest would be pruned: %s"
+msgstr "[dry-run] Il manifest obsoleto verrebbe rimosso: %s"
+
+#: lib/profile.sh:1700
+#, sh-printf-format
+msgid ""
+"Stale manifest: %s (all native snapshots missing; pass -pm/--prune-manifests "
+"to remove)"
+msgstr ""
+"Manifest obsoleto: %s (tutti gli snapshot nativi mancanti; passa -pm/--prune-"
+"manifests per rimuoverlo)"
+
+#: lib/profile.sh:1704
+#, sh-printf-format
+msgid "Partial manifest: %s (%d present, %d missing)"
+msgstr "Manifest parziale: %s (%d presenti, %d mancanti)"
+
+#: lib/profile.sh:1707
+#, sh-printf-format
+msgid "Healthy manifest: %s (%d target snapshot present)"
+msgid_plural "Healthy manifest: %s (%d target snapshots present)"
+msgstr[0] "Manifest integro: %s (%d snapshot di target presente)"
+msgstr[1] "Manifest integro: %s (%d snapshot di target presenti)"
+
+#: lib/profile.sh:1717
+#, sh-printf-format
+msgid "Unmanaged/historical native snapshot: target=%s id=%s"
+msgstr "Snapshot nativo non gestito/storico: target=%s id=%s"
+
+#: lib/profile.sh:1721
+#, sh-printf-format
+msgid ""
+"Summary: %d healthy, %d partial, %d stale (%d pruned), %d unmanaged native "
+"snapshot(s)."
+msgstr ""
+"Riepilogo: %d integri, %d parziali, %d obsoleti (%d rimossi), %d snapshot "
+"nativi non gestiti."
+
+#: lib/profile.sh:1738
+#, sh-printf-format
+msgid "No snapshot group matched '%s' for profile '%s'."
+msgstr "Nessun gruppo di snapshot corrispondente a '%s' per il profilo '%s'."
+
+#: lib/profile.sh:1748
+#, sh-printf-format
+msgid "No snapshot groups recorded for profile '%s'."
+msgstr "Nessun gruppo di snapshot registrato per il profilo '%s'."
+
+#: lib/profile.sh:1752
+#, sh-printf-format
+msgid ""
+"Restore requires a snapshot group query/ID in non-interactive mode (e.g. "
+"checkpoint -pr %s restore <id> -tg <target>)."
+msgstr ""
+"Il ripristino richiede una query/ID del gruppo di snapshot in modalità non "
+"interattiva (es. checkpoint -pr %s restore <id> -tg <target>)."
+
+#: lib/profile.sh:1761
+msgid "Select snapshot group to inspect for restore (ESC to cancel)"
+msgstr ""
+"Seleziona il gruppo di snapshot da ispezionare per il ripristino (ESC per "
+"annullare)"
+
+#: lib/profile.sh:1779
+#, sh-printf-format
+msgid "Target '%s' has no restorable snapshot in group '%s'."
+msgstr "Il target '%s' non ha snapshot ripristinabili nel gruppo '%s'."
+
+#: lib/profile.sh:1786
+msgid ""
+"Safe restore guard: in non-interactive mode, select restore target(s) "
+"explicitly with -tg/--target <id> so personal/data targets are never "
+"silently rolled back."
+msgstr ""
+"Protezione ripristino sicuro: in modalità non interattiva, seleziona "
+"esplicitamente i target di ripristino con -tg/--target <id> affinché i "
+"target personali/dati non vengano mai ripristinati silenziosamente."
+
+#: lib/profile.sh:1789
+#, sh-printf-format
+msgid "Interactive Per-Target Restore Selection (%s)"
+msgstr "Selezione interattiva di ripristino per target (%s)"
+
+#: lib/profile.sh:1790
+msgid "Each target must be confirmed independently."
+msgstr "Ogni target deve essere confermato separatamente."
+
+#: lib/profile.sh:1798
+#, sh-printf-format
+msgid "Target: %s (backend=%s, role=%s, mount=%s, snapshot=%s)"
+msgstr "Target: %s (backend=%s, role=%s, mount=%s, snapshot=%s)"
+
+#: lib/profile.sh:1800
+#, sh-printf-format
+msgid "Personal data target (%s) — skipped unless explicitly confirmed!"
+msgstr "Target dati personali (%s) — saltato se non confermato esplicitamente!"
+
+#: lib/profile.sh:1803
+#, sh-printf-format
+msgid "Restore target '%s'? [y/N]: "
+msgstr "Ripristinare il target '%s'? [y/N]: "
+
+#: lib/profile.sh:1808
+msgid "No targets selected for restoration."
+msgstr "Nessun target selezionato per il ripristino."
+
+#: lib/profile.sh:1814
+#, sh-printf-format
+msgid "Dry Run: Restore — Group '%s' (%s)"
+msgstr "Simulazione (dry-run): Ripristino — Gruppo '%s' (%s)"
+
+#: lib/profile.sh:1818
+#, sh-printf-format
+msgid "Target '%s' (role=%s, mount=%s, snapshot=%s)"
+msgstr "Target '%s' (role=%s, mount=%s, snapshot=%s)"
+
+#: lib/profile.sh:1822
+#, sh-printf-format
+msgid "(RESTORE_CMD not defined for backend %s)"
+msgstr "(RESTORE_CMD non definito per il backend %s)"
+
+#: lib/profile.sh:1830
+#, sh-printf-format
+msgid "Targeted Restore Confirmation (%s)"
+msgstr "Conferma ripristino mirato (%s)"
+
+#: lib/profile.sh:1835
+msgid "Proceed with restoring ONLY the target(s) listed above? [y/N]"
+msgstr "Procedere con il ripristino SOLO dei target elencati sopra? [y/N]"
+
+#: lib/profile.sh:1838 lib/snapshot.sh:781
+msgid "Restore cancelled."
+msgstr "Ripristino annullato."
+
+#: lib/profile.sh:1853
+#, sh-printf-format
+msgid ""
+"Target '%s' (%s): RESTORE_CMD is not defined in backend recipe; restore "
+"manually."
+msgstr ""
+"Target '%s' (%s): RESTORE_CMD non definito nella ricetta del backend; esegui "
+"il ripristino manualmente."
+
+#: lib/profile.sh:1859
+#, sh-printf-format
+msgid "Restored target '%s' to snapshot '%s'."
+msgstr "Target '%s' ripristinato allo snapshot '%s'."
+
+#: lib/profile.sh:1861
+#, sh-printf-format
+msgid "Restore failed for target '%s' (snapshot '%s')."
+msgstr "Ripristino non riuscito per il target '%s' (snapshot '%s')."
+
+#: lib/profile.sh:1879
+msgid "Usage: checkpoint profile copy <source_id> <new_id> [display_name]"
+msgstr "Uso: checkpoint profile copy <source_id> <new_id> [display_name]"
+
+#: lib/profile.sh:1883
+#, sh-printf-format
+msgid "Invalid profile ID '%s' (allowed: letters, digits, _, -)."
+msgstr "ID profilo '%s' non valido (consentiti: lettere, cifre, _, -)."
+
+#: lib/profile.sh:1889
+#, sh-printf-format
+msgid "Source profile '%s' not found."
+msgstr "Profilo di origine '%s' non trovato."
+
+#: lib/profile.sh:1896
+#, sh-printf-format
+msgid "Profile '%s' already exists at %s."
+msgstr "Il profilo '%s' esiste già in %s."
+
+#: lib/profile.sh:1922
+#, sh-printf-format
+msgid "Copied profile '%s' to '%s' (%s)."
+msgstr "Profilo '%s' copiato in '%s' (%s)."
+
+#: lib/profile.sh:1931
+msgid "Usage: checkpoint profile delete <name> [-f|--force-delete]"
+msgstr "Uso: checkpoint profile delete <name> [-f|--force-delete]"
+
+#: lib/profile.sh:1941
+#, sh-printf-format
+msgid ""
+"Cannot delete built-in catalog profile '%s'. Only custom profiles in %s can "
+"be deleted."
+msgstr ""
+"Impossibile eliminare il profilo di catalogo integrato '%s'. Solo i profili "
+"personalizzati in %s possono essere eliminati."
+
+#: lib/profile.sh:1943
+#, sh-printf-format
+msgid "Custom profile '%s' not found in %s."
+msgstr "Profilo personalizzato '%s' non trovato in %s."
+
+#: lib/profile.sh:1950
+#, sh-printf-format
+msgid "Delete custom profile '%s' (%s)? [y/N]"
+msgstr "Eliminare il profilo personalizzato '%s' (%s)? [y/N]"
+
+#: lib/profile.sh:1953
+msgid "Profile deletion cancelled."
+msgstr "Eliminazione del profilo annullata."
+
+#: lib/profile.sh:1962
+msgid "Reverted active profile to single-backend default."
+msgstr "Profilo attivo ripristinato al backend singolo predefinito."
+
+#: lib/profile.sh:1964
+#, sh-printf-format
+msgid "Deleted custom profile '%s'."
+msgstr "Profilo personalizzato '%s' eliminato."
+
+#: lib/profile.sh:1969
+msgid "checkpoint profile — Multi-Target Snapshot Profiles"
+msgstr "checkpoint profile — Profili snapshot multi-target"
+
+#: lib/profile.sh:1970
+msgid ""
+"Coordinate snapshots across multiple locations or tools (for example, / and /"
+"home)"
+msgstr ""
+"Coordina gli snapshot su più posizioni o strumenti (ad esempio, / e /home)"
+
+#: lib/profile.sh:1971
+msgid ""
+"from one profile instead of manually running separate snapshot commands."
+msgstr ""
+"da un unico profilo invece di eseguire manualmente comandi di snapshot "
+"separati."
+
+#: lib/profile.sh:1974
+msgid ""
+"checkpoint profile                  Open the interactive profile manager "
+"(requires fzf)"
+msgstr ""
+"checkpoint profile                  Apri il gestore interattivo dei profili "
+"(richiede fzf)"
+
+#: lib/profile.sh:1975
+msgid ""
+"checkpoint profile <subcommand>     Run a profile management command directly"
+msgstr ""
+"checkpoint profile <subcommand>     Esegui direttamente un comando di "
+"gestione profili"
+
+#: lib/profile.sh:1977 lib/snapshot.sh:669
+msgid "Subcommands:"
+msgstr "Sottocomandi:"
+
+#: lib/profile.sh:1978
+msgid "List all available profiles (user and built-in catalog)."
+msgstr "Elenca tutti i profili disponibili (utente e catalogo integrato)."
+
+#: lib/profile.sh:1979
+msgid "Inspect a profile's targets, backends, mounts, and policies."
+msgstr "Ispeziona target, backend, mount e politiche di un profilo."
+
+#: lib/profile.sh:1980
+msgid "Verify all targets in a profile are installed and ready."
+msgstr "Verifica che tutti i target di un profilo siano installati e pronti."
+
+#: lib/profile.sh:1981
+msgid "Set the active profile persistently (or 'none' for single-backend)."
+msgstr ""
+"Imposta il profilo attivo in modo permanente (o 'none' per backend singolo)."
+
+#: lib/profile.sh:1982
+msgid "Copy a profile into ~/.config/checkpoint/profiles.d/ to customize it."
+msgstr ""
+"Copia un profilo in ~/.config/checkpoint/profiles.d/ per personalizzarlo."
+
+#: lib/profile.sh:1983
+msgid "Remove a custom profile from ~/.config/checkpoint/profiles.d/."
+msgstr "Rimuovi un profilo personalizzato da ~/.config/checkpoint/profiles.d/."
+
+#: lib/profile.sh:1984
+msgid "Check manifests against live snapshots (-pm prunes stale records)."
+msgstr ""
+"Controlla i manifest rispetto agli snapshot attivi (-pm rimuove i record "
+"obsoleti)."
+
+#: lib/profile.sh:1985
+msgid "Show this profile help screen."
+msgstr "Mostra questa schermata di aiuto per i profili."
+
+#: lib/profile.sh:2007
+msgid "Available Snapshot Profiles:"
+msgstr "Profili snapshot disponibili:"
+
+#: lib/profile.sh:2014
+msgid "ACTIVE"
+msgstr "ATTIVO"
+
+#: lib/profile.sh:2017
+msgid "No snapshot profiles found."
+msgstr "Nessun profilo snapshot trovato."
+
+#: lib/profile.sh:2021
+msgid "Usage: checkpoint profile show <name>"
+msgstr "Uso: checkpoint profile show <name>"
+
+#: lib/profile.sh:2023
+#, sh-printf-format
+msgid "Profile: %s (%s)"
+msgstr "Profilo: %s (%s)"
+
+#: lib/profile.sh:2024
+#, sh-printf-format
+msgid "Desc:       %s"
+msgstr "Descr.: %s"
+
+#: lib/profile.sh:2025
+#, sh-printf-format
+msgid "File:       %s"
+msgstr "File: %s"
+
+#: lib/profile.sh:2026
+#, sh-printf-format
+msgid "On Failure: %s"
+msgstr "In errore: %s"
+
+#: lib/profile.sh:2027
+#, sh-printf-format
+msgid "Primary:    %s"
+msgstr "Primario: %s"
+
+#: lib/profile.sh:2042
+msgid "Usage: checkpoint profile check <name>"
+msgstr "Uso: checkpoint profile check <nome>"
+
+#: lib/profile.sh:2047
+msgid "Usage: checkpoint profile use <name|none>"
+msgstr "Uso: checkpoint profile use <nome|none>"
+
+#: lib/profile.sh:2054
+#, sh-printf-format
+msgid "Profile '%s' not found."
+msgstr "Profilo '%s' non trovato."
+
+#: lib/profile.sh:2083
+msgid ""
+"Usage: checkpoint profile reconcile [name] [-pm|--prune-manifests] [-n|--dry-"
+"run]"
+msgstr ""
+"Uso: checkpoint profile reconcile [nome] [-pm|--prune-manifests] [-n|--dry-"
+"run]"
+
+#: lib/profile.sh:2087
+#, sh-printf-format
+msgid "Unknown profile subcommand: %s"
+msgstr "Sottocomando profile sconosciuto: %s"
+
+#: lib/profile.sh:2088
+msgid "Run 'checkpoint profile --help' for available subcommands."
+msgstr "Esegui 'checkpoint profile --help' per i sottocomandi disponibili."
+
+#: lib/retry.sh:20
+msgid "ATTENTION: USER INPUT REQUIRED!"
+msgstr "ATTENZIONE: È RICHIESTO L'INTERVENTO DELL'UTENTE!"
+
+#: lib/retry.sh:31
+msgid "!!! ATTENTION REQUIRED !!!"
+msgstr "!!! ATTENZIONE RICHIESTA !!!"
+
+#: lib/retry.sh:33
+#, sh-printf-format
+msgid ">>> REQUIRED ACTION: %s <<<"
+msgstr ">>> AZIONE RICHIESTA: %s <<<"
+
+#: lib/retry.sh:35
+msgid "SNAPSHOT REQUIRED"
+msgstr "SNAPSHOT RICHIESTO"
+
+#: lib/retry.sh:87
+#, sh-printf-format
+msgid "Attempt %d: %s"
+msgstr "Tentativo %d: %s"
+
+#: lib/retry.sh:118
+#, sh-printf-format
+msgid "%s appears stalled (no output for %ds)."
+msgstr "%s sembra bloccato (nessun output per %ds)."
+
+#: lib/retry.sh:120
+#, sh-printf-format
+msgid ""
+"Stalled snapshot operation in non-interactive environment (%ds without "
+"output). Terminating..."
+msgstr ""
+"Operazione snapshot bloccata in ambiente non interattivo (%ds senza output). "
+"Terminazione in corso..."
+
+#: lib/retry.sh:135
+msgid "Snapshot operation appears stalled"
+msgstr "L'operazione snapshot sembra bloccata"
+
+#: lib/retry.sh:135
+#, sh-printf-format
+msgid "(no output produced for %ds)."
+msgstr "(nessun output prodotto per %ds)."
+
+#: lib/retry.sh:136
+msgid "Command:"
+msgstr "Comando:"
+
+#: lib/retry.sh:137
+msgid "What would you like to do?"
+msgstr "Cosa vuoi fare?"
+
+#: lib/retry.sh:138
+#, sh-printf-format
+msgid "Wait       — Give it more time (extend timeout by %ds)"
+msgstr "Attendi    — Concedi più tempo (estendi il timeout di %ds)"
+
+#: lib/retry.sh:139
+msgid "Terminate  — Stop this stalled command and open the error recovery menu"
+msgstr ""
+"Termina    — Arresta questo comando bloccato e apri il menu di recupero"
+
+#: lib/retry.sh:140
+msgid "Abort      — Stop snapshot and exit right now"
+msgstr "Interrompi — Ferma lo snapshot ed esci subito"
+
+#: lib/retry.sh:144
+msgid "Choice [W/t/a]:"
+msgstr "Scelta [W/t/a]:"
+
+#: lib/retry.sh:151
+#, sh-printf-format
+msgid "Extending timeout by %ds..."
+msgstr "Estensione del timeout di %ds..."
+
+#: lib/retry.sh:156
+msgid "Terminating stalled command..."
+msgstr "Terminazione del comando bloccato..."
+
+#: lib/retry.sh:180
+msgid "Invalid selection. Enter W (Wait), T (Terminate), or A (Abort)."
+msgstr ""
+"Selezione non valida. Inserisci W (Attendi), T (Termina) o A (Interrompi)."
+
+#: lib/retry.sh:232
+#, sh-printf-format
+msgid "%s failed. Retrying in 3s (%d/%d)..."
+msgstr "%s fallito. Nuovo tentativo tra 3s (%d/%d)..."
+
+#: lib/retry.sh:239
+#, sh-printf-format
+msgid "%s was interrupted (Ctrl+C)."
+msgstr "%s è stato interrotto (Ctrl+C)."
+
+#: lib/retry.sh:240
+#, sh-printf-format
+msgid "Command was cancelled: %s"
+msgstr "Comando annullato: %s"
+
+#: lib/retry.sh:242
+#, sh-printf-format
+msgid "%s stalled (inactivity timeout)."
+msgstr "%s bloccato (timeout di inattività)."
+
+#: lib/retry.sh:243
+#, sh-printf-format
+msgid "Command stalled and was terminated: %s"
+msgstr "Il comando si è bloccato ed è stato terminato: %s"
+
+#: lib/retry.sh:245
+#, sh-printf-format
+msgid "%s failed after %d retry."
+msgid_plural "%s failed after %d retries."
+msgstr[0] "%s fallito dopo %d tentativo."
+msgstr[1] "%s fallito dopo %d tentativi."
+
+#: lib/retry.sh:252
+msgid "Checkpoint Failed"
+msgstr "Checkpoint fallito"
+
+#: lib/retry.sh:252
+#, sh-printf-format
+msgid "Snapshot operation '%s' failed in unattended mode."
+msgstr "L'operazione snapshot '%s' è fallita in modalità non presidiata."
+
+#: lib/retry.sh:254
+#, sh-printf-format
+msgid "Non-interactive environment: %s failed. Aborting."
+msgstr "Ambiente non interattivo: %s fallito. Interruzione."
+
+#: lib/retry.sh:259
+msgid "Action:"
+msgstr "Azione:"
+
+#: lib/retry.sh:272
+msgid "Edit command below (Enter to run, Ctrl+C to cancel):"
+msgstr ""
+"Modifica il comando qui sotto (Invio per eseguire, Ctrl+C per annullare):"
+
+#: lib/retry.sh:282
+msgid ""
+"Command cannot be empty. Please enter a valid command or select another "
+"option."
+msgstr ""
+"Il comando non può essere vuoto. Inserisci un comando valido o seleziona "
+"un'altra opzione."
+
+#: lib/retry.sh:286
+msgid "Edit cancelled."
+msgstr "Modifica annullata."
+
+#: lib/retry.sh:290
+msgid "Invalid selection. Please enter R, E, S, or A."
+msgstr "Selezione non valida. Inserisci R, E, S o A."
+
+#: lib/snapshot.sh:11
+#, sh-printf-format
+msgid "Menu library not found at %s"
+msgstr "Libreria dei menu non trovata in %s"
+
+#: lib/snapshot.sh:20
+msgid "Self-update requires tar."
+msgstr "L'auto-aggiornamento richiede tar."
+
+#: lib/snapshot.sh:38
+#, sh-printf-format
+msgid "Unsupported install channel '%s' in %s."
+msgstr "Canale di installazione non supportato '%s' in %s."
+
+#: lib/snapshot.sh:54 lib/snapshot.sh:222
+msgid "Another Checkpoint self-update is already in progress."
+msgstr "Un altro auto-aggiornamento di Checkpoint è già in corso."
+
+#: lib/snapshot.sh:69
+msgid "Checking for Checkpoint updates..."
+msgstr "Verifica degli aggiornamenti di Checkpoint..."
+
+#: lib/snapshot.sh:93
+#, sh-printf-format
+msgid "(build %s)"
+msgstr "(build %s)"
+
+#: lib/snapshot.sh:94
+#, sh-printf-format
+msgid "Downloading Checkpoint v%s%s..."
+msgstr "Download di Checkpoint v%s%s..."
+
+#: lib/snapshot.sh:98
+msgid "Failed to extract Checkpoint update archive."
+msgstr "Impossibile estrarre l'archivio di aggiornamento di Checkpoint."
+
+#: lib/snapshot.sh:104
+msgid "Downloaded archive is missing required Checkpoint files."
+msgstr "Nell'archivio scaricato mancano file richiesti da Checkpoint."
+
+#: lib/snapshot.sh:120
+#, sh-printf-format
+msgid "Failed to replace %s; restored previous installation."
+msgstr "Impossibile sostituire %s; installazione precedente ripristinata."
+
+#: lib/snapshot.sh:124 lib/snapshot.sh:298
+msgid "Retrying pending installation..."
+msgstr "Nuovo tentativo di installazione in sospeso..."
+
+#: lib/snapshot.sh:126 lib/snapshot.sh:300
+msgid "Repairing Checkpoint installation..."
+msgstr "Riparazione dell'installazione di Checkpoint..."
+
+#: lib/snapshot.sh:133 lib/snapshot.sh:304
+msgid ""
+"Cannot record pending installation. Self-update stopped before running the "
+"installer."
+msgstr ""
+"Impossibile registrare l'installazione in sospeso. Auto-aggiornamento "
+"interrotto prima di avviare l'installer."
+
+#: lib/snapshot.sh:139
+msgid ""
+"Update download completed, but installation failed. Retry self-update to "
+"finish installation."
+msgstr ""
+"Download dell'aggiornamento completato, ma installazione fallita. Riprova "
+"l'auto-aggiornamento per completare l'installazione."
+
+#: lib/snapshot.sh:143 lib/snapshot.sh:314
+msgid "Installation completed, but pending-install state could not be cleared."
+msgstr ""
+"Installazione completata, ma lo stato di installazione in sospeso non è "
+"stato cancellato."
+
+#: lib/snapshot.sh:149 lib/snapshot.sh:320
+#, sh-printf-format
+msgid "Checkpoint is already up to date (v%s)."
+msgstr "Checkpoint è già aggiornato (v%s)."
+
+#: lib/snapshot.sh:164 lib/snapshot.sh:335
+#, sh-printf-format
+msgid "Checkpoint updated successfully to v%s!"
+msgstr "Checkpoint aggiornato con successo alla v%s!"
+
+#: lib/snapshot.sh:166 lib/snapshot.sh:337
+#, sh-printf-format
+msgid "What's New in v%s:"
+msgstr "Novità nella v%s:"
+
+#: lib/snapshot.sh:170 lib/snapshot.sh:341
+#, sh-printf-format
+msgid "Checkpoint installation repaired (v%s)."
+msgstr "Installazione di Checkpoint riparata (v%s)."
+
+#: lib/snapshot.sh:180
+#, sh-printf-format
+msgid "Unknown self-update option: %s"
+msgstr "Opzione di auto-aggiornamento sconosciuta: %s"
+
+#: lib/snapshot.sh:186
+msgid "Source repo not found."
+msgstr "Repository sorgente non trovato."
+
+#: lib/snapshot.sh:187
+#, sh-printf-format
+msgid "Reinstall public Checkpoint with: %s"
+msgstr "Reinstalla la versione pubblica di Checkpoint con: %s"
+
+#: lib/snapshot.sh:191
+#, sh-printf-format
+msgid "No installer found in %s."
+msgstr "Nessun installer trovato in %s."
+
+#: lib/snapshot.sh:192
+msgid ""
+"This copy of Checkpoint was installed by a package manager; update it with "
+"your system package manager instead."
+msgstr ""
+"Questa copia di Checkpoint è stata installata da un gestore pacchetti; "
+"aggiornala tramite il gestore pacchetti di sistema."
+
+#: lib/snapshot.sh:202
+msgid "Git is required for self-update."
+msgstr "Git è richiesto per l'auto-aggiornamento."
+
+#: lib/snapshot.sh:213
+msgid "Self-update requires a Git checkout with a valid commit."
+msgstr "L'auto-aggiornamento richiede un checkout Git con un commit valido."
+
+#: lib/snapshot.sh:228
+msgid ""
+"Self-update cannot update a detached HEAD. Switch to the branch you want to "
+"update first."
+msgstr ""
+"L'auto-aggiornamento non può aggiornare una HEAD scollegata. Passa prima al "
+"branch da aggiornare."
+
+#: lib/snapshot.sh:229
+#, sh-printf-format
+msgid "Run: %s"
+msgstr "Esegui: %s"
+
+#: lib/snapshot.sh:233
+msgid ""
+"Self-update stopped: uncommitted tracked changes exist. Commit or stash your "
+"changes, then retry."
+msgstr ""
+"Auto-aggiornamento interrotto: esistono modifiche tracciate non committate. "
+"Esegui commit o stash delle modifiche, poi riprova."
+
+#: lib/snapshot.sh:236
+msgid "Stash these local changes automatically and continue updating? [y/N]: "
+msgstr ""
+"Salvare in stash queste modifiche locali automaticamente e continuare? [y/"
+"N]: "
+
+#: lib/snapshot.sh:244
+#, sh-printf-format
+msgid "Stashed local changes as '%s'."
+msgstr "Modifiche locali salvate in stash come '%s'."
+
+#: lib/snapshot.sh:245
+#, sh-printf-format
+msgid "Restore them later with: %s"
+msgstr "Ripristinale in seguito con: %s"
+
+#: lib/snapshot.sh:247
+msgid "Could not stash local changes. Self-update stopped."
+msgstr ""
+"Impossibile salvare in stash le modifiche locali. Auto-aggiornamento "
+"interrotto."
+
+#: lib/snapshot.sh:251
+msgid "Self-update cancelled. Local changes were preserved."
+msgstr ""
+"Auto-aggiornamento annullato. Le modifiche locali sono state preservate."
+
+#: lib/snapshot.sh:255
+#, sh-printf-format
+msgid "To save them and retry: %s"
+msgstr "Per salvarle e riprovare: %s"
+
+#: lib/snapshot.sh:260
+msgid "Self-update requires a configured origin remote. No remote was changed."
+msgstr ""
+"L'auto-aggiornamento richiede un remote origin configurato. Nessun remote è "
+"stato modificato."
+
+#: lib/snapshot.sh:261
+#, sh-printf-format
+msgid "For public installs, run: %s"
+msgstr "Per installazioni pubbliche, esegui: %s"
+
+#: lib/snapshot.sh:264
+#, sh-printf-format
+msgid "Checking for updates in %s (origin/%s)..."
+msgstr "Verifica degli aggiornamenti in %s (origin/%s)..."
+
+#: lib/snapshot.sh:271
+#, sh-printf-format
+msgid "Your local branch has %s commit(s) not on origin/%s."
+msgstr "Il branch locale ha %s commit non presenti su origin/%s."
+
+#: lib/snapshot.sh:272
+#, sh-printf-format
+msgid "Review with: %s"
+msgstr "Esamina con: %s"
+
+#: lib/snapshot.sh:273
+#, sh-printf-format
+msgid "To discard local commits and match origin/%s: %s"
+msgstr "Per scartare i commit locali e allinearti a origin/%s: %s"
+
+#: lib/snapshot.sh:310
+msgid ""
+"Git update completed, but installation failed. Retry self-update to finish "
+"installation."
+msgstr ""
+"Aggiornamento Git completato, ma installazione fallita. Riprova l'auto-"
+"aggiornamento per completare l'installazione."
+
+#: lib/snapshot.sh:348
+msgid "Sudo required."
+msgstr "Richiesto sudo."
+
+#: lib/snapshot.sh:363 lib/snapshot.sh:599
+msgid "Flag -L/--lang requires a language code (e.g. en, it, auto)."
+msgstr "Il flag -L/--lang richiede un codice lingua (es. en, it, auto)."
+
+#: lib/snapshot.sh:393 lib/snapshot.sh:512
+#, sh-printf-format
+msgid "Flag %s requires a profile name."
+msgstr "Il flag %s richiede un nome profilo."
+
+#: lib/snapshot.sh:399 lib/snapshot.sh:518
+#, sh-printf-format
+msgid "Flag %s requires a target ID."
+msgstr "Il flag %s richiede un ID target."
+
+#: lib/snapshot.sh:405 lib/snapshot.sh:547
+#, sh-printf-format
+msgid "Flag %s requires a backend name."
+msgstr "Il flag %s richiede un nome backend."
+
+#: lib/snapshot.sh:424
+#, sh-printf-format
+msgid "Active snapshot backend: %s (%s)"
+msgstr "Backend snapshot attivo: %s (%s)"
+
+#: lib/snapshot.sh:432
+msgid "No snapshot backend configured or installed."
+msgstr "Nessun backend snapshot configurato o installato."
+
+#: lib/snapshot.sh:467
+#, sh-printf-format
+msgid "No uninstaller found in %s."
+msgstr "Nessun programma di disinstallazione trovato in %s."
+
+#: lib/snapshot.sh:468
+msgid ""
+"This copy of Checkpoint was installed by a package manager; remove it with "
+"your system package manager instead."
+msgstr ""
+"Questa copia di Checkpoint è stata installata da un gestore pacchetti; "
+"rimuovila tramite il gestore pacchetti di sistema."
+
+#: lib/snapshot.sh:535
+msgid "Flag --type requires an argument (single|pre|post)."
+msgstr "Il flag --type richiede un argomento (single|pre|post)."
+
+#: lib/snapshot.sh:541
+#, sh-printf-format
+msgid "Flag %s requires an ID."
+msgstr "Il flag %s richiede un ID."
+
+#: lib/snapshot.sh:558
+msgid "Flag -m requires a string."
+msgstr "Il flag -m richiede una stringa."
+
+#: lib/snapshot.sh:566
+msgid "Flag -k requires a number."
+msgstr "Il flag -k richiede un numero."
+
+#: lib/snapshot.sh:593
+msgid "Flag -sd requires a device."
+msgstr "Il flag -sd richiede un dispositivo."
+
+#: lib/snapshot.sh:632
+#, sh-printf-format
+msgid "Usage: %s"
+msgstr "Uso: %s"
+
+#: lib/snapshot.sh:634
+msgid "Snapshot Actions:"
+msgstr "Azioni snapshot:"
+
+#: lib/snapshot.sh:635
+msgid "Create snapshot (default action)."
+msgstr "Crea uno snapshot (azione predefinita)."
+
+#: lib/snapshot.sh:636
+msgid "Verify snapshot backend readiness."
+msgstr "Verifica la disponibilità del backend snapshot."
+
+#: lib/snapshot.sh:637
+msgid "Create snapshot without running cleanup."
+msgstr "Crea uno snapshot senza eseguire la pulizia."
+
+#: lib/snapshot.sh:638
+#, sh-printf-format
+msgid "Run cleanup logic only (keeping last %s)."
+msgstr "Esegui solo la logica di pulizia (mantenendo gli ultimi %s)."
+
+#: lib/snapshot.sh:639
+msgid "List existing snapshots in a clean table."
+msgstr "Elenca gli snapshot esistenti in una tabella ordinata."
+
+#: lib/snapshot.sh:640
+msgid "Interactive deletion menu or delete snapshots matching text."
+msgstr ""
+"Apri il menu di eliminazione interattivo o elimina gli snapshot corrispondenti."
+
+#: lib/snapshot.sh:641
+msgid ""
+"Roll back a snapshot (confirms each target; never rolls back personal data "
+"silently)."
+msgstr ""
+"Ripristina uno snapshot (conferma ogni target; non ripristina mai i dati "
+"personali silenziosamente)."
+
+#: lib/snapshot.sh:642
+msgid "Compare saved profile records against real snapshots on disk."
+msgstr ""
+"Confronta i record salvati del profilo con gli snapshot reali su disco."
+
+#: lib/snapshot.sh:643
+msgid ""
+"Preview what would run without creating, deleting, or restoring snapshots."
+msgstr ""
+"Anteprima delle operazioni senza creare, eliminare o ripristinare snapshot."
+
+#: lib/snapshot.sh:645
+msgid "Modifiers:"
+msgstr "Modificatori:"
+
+#: lib/snapshot.sh:646
+msgid "Add a custom description to the snapshot."
+msgstr "Aggiungi una descrizione personalizzata allo snapshot."
+
+#: lib/snapshot.sh:647
+msgid "Mark as [KEEP] (won't be auto-deleted)."
+msgstr "Contrassegna come [KEEP] (non verrà eliminato automaticamente)."
+
+#: lib/snapshot.sh:648
+msgid "Override protection and delete [KEEP] snapshots."
+msgstr "Ignora la protezione ed elimina gli snapshot [KEEP]."
+
+#: lib/snapshot.sh:649
+msgid "Temporary retention override limit."
+msgstr "Limite temporaneo di conservazione."
+
+#: lib/snapshot.sh:650
+msgid "Force RSYNC snapshot mode."
+msgstr "Forza la modalità snapshot RSYNC."
+
+#: lib/snapshot.sh:651
+msgid "Force BTRFS snapshot mode."
+msgstr "Forza la modalità snapshot BTRFS."
+
+#: lib/snapshot.sh:652
+msgid "Override backup device path/UUID."
+msgstr "Sostituisci il percorso/UUID del dispositivo di backup."
+
+#: lib/snapshot.sh:653
+msgid "Select snapshot backend (e.g. snapper, timeshift-btrfs)."
+msgstr "Seleziona il backend snapshot (es. snapper, timeshift-btrfs)."
+
+#: lib/snapshot.sh:654
+msgid ""
+"Coordinate multiple snapshot targets via a profile (or 'none' for single-"
+"backend)."
+msgstr ""
+"Coordina più target snapshot tramite un profilo (o 'none' per singolo "
+"backend)."
+
+#: lib/snapshot.sh:655
+msgid "Limit a profile action to specific target ID(s) (repeatable)."
+msgstr "Limita un'azione del profilo a specifici ID target (ripetibile)."
+
+#: lib/snapshot.sh:656
+msgid "Remove outdated profile records when running -rc/--reconcile."
+msgstr ""
+"Rimuovi i record obsoleti del profilo eseguendo -rc/--reconcile."
+
+#: lib/snapshot.sh:657
+msgid "Snapshot phase for paired backups (single, pre, post)."
+msgstr "Fase snapshot per backup abbinati (single, pre, post)."
+
+#: lib/snapshot.sh:658
+msgid "Link a post snapshot to its matching pre snapshot ID."
+msgstr "Collega uno snapshot post al corrispondente ID di snapshot pre."
+
+#: lib/snapshot.sh:659
+msgid "Print machine-readable KEY=\"VALUE\" metadata for scripts and Advance."
+msgstr "Stampa metadati KEY=\"VALUE\" leggibili da script e Advance."
+
+#: lib/snapshot.sh:661
+msgid "General:"
+msgstr "Generale:"
+
+#: lib/snapshot.sh:662
+msgid "Update Checkpoint and reinstall (add -r/--repair to repair install)."
+msgstr "Aggiorna e reinstalla Checkpoint (aggiungi -r/--repair per riparare)."
+
+#: lib/snapshot.sh:663
+msgid "View release notes or open FZF browser."
+msgstr "Mostra le note di rilascio o apri il browser FZF."
+
+#: lib/snapshot.sh:664
+msgid "Override display language (e.g. en, it, auto)."
+msgstr "Sostituisci la lingua di visualizzazione (es. en, it, auto)."
+
+#: lib/snapshot.sh:665
+msgid "Print version information and exit."
+msgstr "Stampa le informazioni sulla versione ed esci."
+
+#: lib/snapshot.sh:666
+msgid "Enable detailed execution logs."
+msgstr "Abilita log di esecuzione dettagliati."
+
+#: lib/snapshot.sh:667
+msgid "Display command usage and options."
+msgstr "Mostra uso e opzioni del comando."
+
+#: lib/snapshot.sh:670
+msgid "Verify snapshot backend or profile readiness."
+msgstr "Verifica la disponibilità del backend snapshot o del profilo."
+
+#: lib/snapshot.sh:671
+msgid "Interactive settings menu."
+msgstr "Menu impostazioni interattivo."
+
+#: lib/snapshot.sh:672
+msgid "Interactive backend management and custom wizard."
+msgstr "Gestione interattiva dei backend e procedura guidata personalizzata."
+
+#: lib/snapshot.sh:673
+msgid ""
+"Manage multi-target profiles (list, show, check, use, copy, delete, "
+"reconcile; run 'profile --help')."
+msgstr ""
+"Gestisci i profili multi-target (list, show, check, use, copy, delete, "
+"reconcile; esegui 'profile --help')."
+
+#: lib/snapshot.sh:674
+msgid "Roll back a snapshot with per-target confirmation guards."
+msgstr "Ripristina uno snapshot con conferme per ogni target."
+
+#: lib/snapshot.sh:675
+msgid "View changelog or open interactive release notes browser."
+msgstr ""
+"Mostra il changelog o apri il browser interattivo delle note di rilascio."
+
+#: lib/snapshot.sh:676
+msgid "Update Checkpoint and reinstall (or repair install)."
+msgstr "Aggiorna e reinstalla Checkpoint (o ripara l'installazione)."
+
+#: lib/snapshot.sh:677
+msgid "Uninstall per-user Checkpoint installation (see --help)."
+msgstr "Disinstalla l'installazione per utente di Checkpoint (vedi --help)."
+
+#: lib/snapshot.sh:679
+#, sh-printf-format
+msgid "Unknown option: %s"
+msgstr "Opzione sconosciuta: %s"
+
+#: lib/snapshot.sh:730 lib/snapshot.sh:1047
+msgid "Tasks completed."
+msgstr "Operazioni completate."
+
+#: lib/snapshot.sh:740
+msgid "None configured"
+msgstr "Nessuno configurato"
+
+#: lib/snapshot.sh:746
+msgid ""
+"No snapshot backend configured or installed. Install Timeshift or Snapper to "
+"enable snapshots."
+msgstr ""
+"Nessun backend snapshot configurato o installato. Installa Timeshift o "
+"Snapper per abilitare gli snapshot."
+
+#: lib/snapshot.sh:754
+#, sh-printf-format
+msgid "Snapshot backend binary '%s' (%s) is missing."
+msgstr "Il binario del backend snapshot '%s' (%s) manca."
+
+#: lib/snapshot.sh:760
+msgid ""
+"Manifest reconciliation applies to multi-target profiles (-pr/--profile "
+"<name>)."
+msgstr ""
+"La riconciliazione del manifest si applica ai profili multi-target (-pr/--"
+"profile <nome>)."
+
+#: lib/snapshot.sh:766
+msgid "Specify a snapshot ID to restore: checkpoint restore <id>"
+msgstr "Specifica un ID snapshot da ripristinare: checkpoint restore <id>"
+
+#: lib/snapshot.sh:770
+#, sh-printf-format
+msgid "Backend '%s' does not define RESTORE_CMD."
+msgstr "Il backend '%s' non definisce RESTORE_CMD."
+
+#: lib/snapshot.sh:774
+#, sh-printf-format
+msgid "[dry-run] Would restore %s snapshot '%s': %s"
+msgstr "[dry-run] Ripristinerebbe lo snapshot %s '%s': %s"
+
+#: lib/snapshot.sh:779
+#, sh-printf-format
+msgid "Restore snapshot '%s' on %s? [y/N] "
+msgstr "Ripristinare lo snapshot '%s' su %s? [y/N] "
+
+#: lib/snapshot.sh:784
+#, sh-printf-format
+msgid "Snapshot '%s' restored."
+msgstr "Snapshot '%s' ripristinato."
+
+#: lib/snapshot.sh:797
+msgid "Skipping snapshot list in non-interactive dry-run mode (sudo required)."
+msgstr ""
+"Elenco snapshot saltato in modalità dry-run non interattiva (sudo richiesto)."
+
+#: lib/snapshot.sh:811
+#, sh-printf-format
+msgid "[Snapshots: %s]"
+msgstr "[Snapshot: %s]"
+
+#: lib/snapshot.sh:813
+#, sh-printf-format
+msgid "No snapshots found for backend %s."
+msgstr "Nessuno snapshot trovato per il backend %s."
+
+#: lib/snapshot.sh:816
+msgid "SNAPSHOT ID"
+msgstr "ID SNAPSHOT"
+
+#: lib/snapshot.sh:816
+msgid "DESCRIPTION"
+msgstr "DESCRIZIONE"
+
+#: lib/snapshot.sh:831
+#, sh-printf-format
+msgid "[Phase: Targeted Deletion (%s)]"
+msgstr "[Fase: Eliminazione mirata (%s)]"
+
+#: lib/snapshot.sh:837
+msgid ""
+"Skipping live snapshot lookup in non-interactive dry-run mode (sudo "
+"required)."
+msgstr ""
+"Ricerca snapshot live saltata in modalità dry-run non interattiva (sudo "
+"richiesto)."
+
+#: lib/snapshot.sh:843
+msgid "Listing snapshots..."
+msgstr "Elenco snapshot in corso..."
+
+#: lib/snapshot.sh:845
+msgid "No snapshots found."
+msgstr "Nessuno snapshot trovato."
+
+#: lib/snapshot.sh:876
+msgid ""
+"fzf is required for interactive selection. Provide a pattern: checkpoint -d "
+"<pattern>"
+msgstr ""
+"fzf è richiesto per la selezione interattiva. Fornisci un pattern: "
+"checkpoint -d <pattern>"
+
+#: lib/snapshot.sh:880
+msgid ""
+"Interactive deletion menu requires a terminal. Provide a pattern: checkpoint "
+"-d <pattern>"
+msgstr ""
+"Il menu di eliminazione interattivo richiede un terminale. Fornisci un "
+"pattern: checkpoint -d <pattern>"
+
+#: lib/snapshot.sh:884 lib/snapshot.sh:885
+msgid "Delete > "
+msgstr "Elimina > "
+
+#: lib/snapshot.sh:887 lib/snapshot.sh:889
+msgid "Select snapshot to delete (ESC to cancel)"
+msgstr "Seleziona lo snapshot da eliminare (ESC per annullare)"
+
+#: lib/snapshot.sh:897
+#, sh-printf-format
+msgid "No snapshots matched '%s'."
+msgstr "Nessuno snapshot corrisponde a '%s'."
+
+#: lib/snapshot.sh:912
+msgid "Snapshot protected ([KEEP]). Use -f/--force-delete to override."
+msgstr "Snapshot protetto ([KEEP]). Usa -f/--force-delete per forzare."
+
+#: lib/snapshot.sh:916
+msgid "Targeted Deletion"
+msgstr "Eliminazione mirata"
+
+#: lib/snapshot.sh:917
+msgid "Backend:"
+msgstr "Backend:"
+
+#: lib/snapshot.sh:918
+msgid "Snapshot ID:"
+msgstr "ID snapshot:"
+
+#: lib/snapshot.sh:919
+msgid "Description:"
+msgstr "Descrizione:"
+
+#: lib/snapshot.sh:921
+msgid "Protection:"
+msgstr "Protezione:"
+
+#: lib/snapshot.sh:921
+msgid "Protected [KEEP] (Force Override Active)"
+msgstr "Protetto [KEEP] (forzatura attiva)"
+
+#: lib/snapshot.sh:925
+#, sh-printf-format
+msgid "[dry-run] Would delete snapshot '%s' on %s."
+msgstr "[dry-run] Eliminerebbe lo snapshot '%s' su %s."
+
+#: lib/snapshot.sh:931
+#, sh-printf-format
+msgid "Permanently delete snapshot '%s'? [y/N] "
+msgstr "Eliminare definitivamente lo snapshot '%s'? [y/N] "
+
+#: lib/snapshot.sh:934
+#, sh-printf-format
+msgid "Snapshot '%s' deleted successfully."
+msgstr "Snapshot '%s' eliminato con successo."
+
+#: lib/snapshot.sh:948
+#, sh-printf-format
+msgid "[Dry Run: create — %s (%s)]"
+msgstr "[Dry Run: create — %s (%s)]"
+
+#: lib/snapshot.sh:951
+msgid "Status:  ready"
+msgstr "Stato: pronto"
+
+#: lib/snapshot.sh:953
+#, sh-printf-format
+msgid "Status:  NOT READY — %s"
+msgstr "Stato: NON PRONTO — %s"
+
+#: lib/snapshot.sh:954
+#, sh-printf-format
+msgid "Hint:    %s"
+msgstr "Sugg.: %s"
+
+#: lib/snapshot.sh:959
+#, sh-printf-format
+msgid "[Phase: Create Snapshot (%s)]"
+msgstr "[Fase: Creazione snapshot (%s)]"
+
+#: lib/snapshot.sh:960
+msgid "Creating snapshot..."
+msgstr "Creazione snapshot in corso..."
+
+#: lib/snapshot.sh:966
+#, sh-printf-format
+msgid "Snapshot created: %s"
+msgstr "Snapshot creato: %s"
+
+#: lib/snapshot.sh:980 lib/snapshot.sh:1016
+#, sh-printf-format
+msgid "[Phase: Cleanup (%s)]"
+msgstr "[Fase: Pulizia (%s)]"
+
+#: lib/snapshot.sh:983
+#, sh-printf-format
+msgid "[dry-run] Would run cleanup (Limit: %s normal snapshot(s))."
+msgstr "[dry-run] Eseguirebbe la pulizia (Limite: %s snapshot normali)."
+
+#: lib/snapshot.sh:988
+msgid ""
+"Skipping live cleanup preview in non-interactive dry-run mode (sudo "
+"required)."
+msgstr ""
+"Anteprima pulizia live saltata in modalità dry-run non interattiva (sudo "
+"richiesto)."
+
+#: lib/snapshot.sh:1008
+#, sh-printf-format
+msgid "[dry-run] Would delete: %s"
+msgstr "[dry-run] Eliminerebbe: %s"
+
+#: lib/snapshot.sh:1017
+#, sh-printf-format
+msgid "Cleaning up (Limit: %s normal)..."
+msgstr "Pulizia in corso (Limite: %s normali)..."
+
+#: lib/snapshot.sh:1038
+msgid "Deleting:"
+msgstr "Eliminazione:"
+
+#: lib/snapshot.sh:1043
+#, sh-printf-format
+msgid "Skipped %s protected [KEEP] snapshots."
+msgstr "Saltati %s snapshot protetti [KEEP]."
+
+#: lib/snapshot.sh:1044
+#, sh-printf-format
+msgid "Cleanup finished. %s deleted."
+msgstr "Pulizia completata. %s eliminati."
+
+#: lib/wizard.sh:135 lib/wizard.sh:249
+msgid "(unnamed)"
+msgstr "(senza nome)"
+
+#: lib/wizard.sh:135
+msgid "(no command)"
+msgstr "(nessun comando)"
+
+#: lib/wizard.sh:135 lib/wizard.sh:249
+msgid "unknown"
+msgstr "sconosciuto"
+
+#: lib/wizard.sh:249
+msgid "(no targets)"
+msgstr "(nessun target)"
+
+#: lib/wizard.sh:299
+msgid "You have unsaved setup progress."
+msgstr "Hai modifiche di configurazione non salvate."
+
+#: lib/wizard.sh:300
+msgid "Continue editing (default)"
+msgstr "Continua la modifica (predefinito)"
+
+#: lib/wizard.sh:301
+msgid "Save partial draft and exit (resume later)"
+msgstr "Salva bozza parziale ed esci (riprendi in seguito)"
+
+#: lib/wizard.sh:302
+msgid "Discard changes and exit"
+msgstr "Scarta le modifiche ed esci"
+
+#: lib/wizard.sh:303
+msgid "Choice [C/s/d]:"
+msgstr "Scelta [C/s/d]:"
+
+#: lib/wizard.sh:323
+#, sh-printf-format
+msgid "Partial draft saved to %s."
+msgstr "Bozza parziale salvata in %s."
+
+#: lib/wizard.sh:324
+msgid "Re-open this wizard anytime to resume from your draft."
+msgstr ""
+"Riapri questa procedura guidata quando vuoi per riprendere dalla bozza."
+
+#: lib/wizard.sh:328
+msgid "Wizard changes discarded."
+msgstr "Modifiche della procedura guidata scartate."
+
+#: lib/wizard.sh:403
+#, sh-printf-format
+msgid "Detected binary '%s' (found in PATH)"
+msgstr "Binario '%s' rilevato (trovato in PATH)"
+
+#: lib/wizard.sh:405
+#, sh-printf-format
+msgid "Detected binary '%s' (not currently in PATH)"
+msgstr "Binario '%s' rilevato (attualmente non in PATH)"
+
+#: lib/wizard.sh:436
+#, sh-printf-format
+msgid "Loaded list/delete/restore defaults from catalog recipe (%s)"
+msgstr ""
+"Valori predefiniti list/delete/restore caricati dalla ricetta del catalogo "
+"(%s)"
+
+#: lib/wizard.sh:447
+#, sh-printf-format
+msgid "%s (Custom)"
+msgstr "%s (Personalizzato)"
+
+#, sh-printf-format
+#~ msgid "--- Checkpoint Configuration (%s) ---"
+#~ msgstr "--- Configurazione Checkpoint (%s) ---"
+
+#, sh-printf-format
+#~ msgid "--- Multi-Target Profiles (Active: %s) ---"
+#~ msgstr "--- Profili multi-target (Attivo: %s) ---"

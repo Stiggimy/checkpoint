@@ -172,6 +172,7 @@ checkpoint uninstall --yes          # Skip confirmation prompts (short: -y)
 | `profile, profiles [cmd]` | Manage multi-target profiles (`list`, `show`, `check`, `use`, `reconcile`) | `checkpoint profile list` |
 | `restore [query]` | Restore snapshot(s) with per-target confirmation guards | `checkpoint restore -tg root` |
 | `self-update, selfupdate [-r\|--repair]` | Update Checkpoint and reinstall (supports `-r`/`--repair`) | `checkpoint self-update` |
+| `-L, --lang <code\|auto>` | Select interface language (`en`, `it`, or `auto`; overrides `CHECKPOINT_LANG`/`UI_LANG`) | `checkpoint -L it --help` |
 | `uninstall [-p\|-k\|-n\|-y\|-q]` | Remove per-user Checkpoint installation (`--purge`, `--keep-config`, `--dry-run`, `--yes`, `--quiet`) | `checkpoint uninstall` |
 
 ---
@@ -194,6 +195,7 @@ The easiest way to configure Checkpoint is interactively via `checkpoint config`
 | `SNAPSHOT_DEVICE` | Target partition or device UUID for snapshots | *(empty)* |
 | `SELF_UPDATE_CHECK` | Background update check mode (`prompt`, `notify`, `auto`, `off`) | `prompt` |
 | `USE_COLOR` / `USE_EMOJI` | Enable colored output and icons (`true`/`false`) | `true` |
+| `UI_LANG` | Interface language (`auto`, `en`, `it`, ...; overridden by `-L`/`--lang` or `CHECKPOINT_LANG`) | `auto` |
 
 ---
 

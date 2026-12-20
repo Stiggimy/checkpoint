@@ -8,7 +8,7 @@ ensure_menu_loaded() {
         if [[ -f "$LIB_DIR/menu.sh" ]]; then
             source "$LIB_DIR/menu.sh"
         else
-            ui_error "Menu library not found at $LIB_DIR/menu.sh"
+            ui_error "$(tf "Menu library not found at %s" "$LIB_DIR/menu.sh")"
             exit 1
         fi
     fi
@@ -17,11 +17,11 @@ ensure_menu_loaded() {
 _self_update_tarball() {
     local force_repair="${1:-false}"
     if ! command -v tar >/dev/null 2>&1; then
-        ui_error "Self-update requires tar."
+        ui_error "$(t "Self-update requires tar.")"
         return 1
     fi
     if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
-        ui_error "Self-update requires either curl or wget."
+        ui_error "$(t "Self-update requires either curl or wget.")"
         return 1
     fi
 
@@ -35,7 +35,7 @@ _self_update_tarball() {
         esac
     done < "$ch_file"
     if [[ "$ch_channel" != "public" ]]; then
-        ui_error "Unsupported install channel '$ch_channel' in $ch_file."
+        ui_error "$(tf "Unsupported install channel '%s' in %s." "$ch_channel" "$ch_file")"
         return 1
     fi
 
@@ -51,7 +51,7 @@ _self_update_tarball() {
             mkdir -p "$cache_dir" || exit 1
             exec 9>"$lock_file"
             flock -n 9 || {
-                ui_error "Another Checkpoint self-update is already in progress."
+                ui_error "$(t "Another Checkpoint self-update is already in progress.")"
                 exit 1
             }
         fi
@@ -66,7 +66,7 @@ _self_update_tarball() {
             fi
         fi
 
-        ui_info "Checking for Checkpoint updates..."
+        ui_info "$(t "Checking for Checkpoint updates...")"
         local parent_dir
         parent_dir=$(dirname "$SOURCE_DIR")
         local staging
@@ -89,17 +89,19 @@ _self_update_tarball() {
         fi
 
         if [[ "$is_newer" == true ]]; then
-            ui_info "Downloading Checkpoint v${rem_ver}${rem_build:+ (build $rem_build)}..."
+            local rem_build_suffix=""
+            [[ -n "$rem_build" ]] && rem_build_suffix=" $(tf "(build %s)" "$rem_build")"
+            ui_info "$(tf "Downloading Checkpoint v%s%s..." "$rem_ver" "$rem_build_suffix")"
             _http_download_file "$archive_url" "$staging/archive.tar.gz" || exit $?
             mkdir -p "$staging/extract"
             tar -xzf "$staging/archive.tar.gz" -C "$staging/extract" || {
-                ui_error "Failed to extract Checkpoint update archive."
+                ui_error "$(t "Failed to extract Checkpoint update archive.")"
                 exit 1
             }
             local extracted
             extracted=$(find "$staging/extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)
             if [[ -z "$extracted" || ! -f "$extracted/checkpoint" || ! -f "$extracted/install.sh" ]]; then
-                ui_error "Downloaded archive is missing required Checkpoint files."
+                ui_error "$(t "Downloaded archive is missing required Checkpoint files.")"
                 exit 1
             fi
             {
@@ -115,36 +117,36 @@ _self_update_tarball() {
             mv -- "$SOURCE_DIR" "$staging/prev" || exit 1
             if ! mv -T -- "$extracted" "$SOURCE_DIR"; then
                 mv -- "$staging/prev" "$SOURCE_DIR" 2>/dev/null || true
-                ui_error "Failed to replace $SOURCE_DIR; restored previous installation."
+                ui_error "$(tf "Failed to replace %s; restored previous installation." "$SOURCE_DIR")"
                 exit 1
             fi
         elif [[ -f "$install_pending" ]]; then
-            ui_info "Retrying pending installation..."
+            ui_info "$(t "Retrying pending installation...")"
         else
-            ui_info "Repairing Checkpoint installation..."
+            ui_info "$(t "Repairing Checkpoint installation...")"
         fi
 
         local cur_ver cur_build
         cur_ver=$(grep '^VERSION=' "$SOURCE_DIR/checkpoint" 2>/dev/null | head -n 1 | cut -d'"' -f2)
         cur_build=$(grep '^BUILD=' "$SOURCE_DIR/checkpoint" 2>/dev/null | head -n 1 | cut -d'"' -f2)
         if ! mkdir -p "$(dirname "$install_pending")" || ! printf '%s+%s\n' "${cur_ver:-$old_ver}" "${cur_build:-$old_build}" > "$install_pending"; then
-            ui_error "Cannot record pending installation. Self-update stopped before running the installer."
+            ui_error "$(t "Cannot record pending installation. Self-update stopped before running the installer.")"
             exit 1
         fi
         local install_status=0
         (cd "$SOURCE_DIR" && ./install.sh --quiet) || install_status=$?
         if [[ "$install_status" -ne 0 ]]; then
-            ui_error "Update download completed, but installation failed. Retry self-update to finish installation."
+            ui_error "$(t "Update download completed, but installation failed. Retry self-update to finish installation.")"
             exit "$install_status"
         fi
         if ! rm -f "$install_pending"; then
-            ui_error "Installation completed, but pending-install state could not be cleared."
+            ui_error "$(t "Installation completed, but pending-install state could not be cleared.")"
             exit 1
         fi
     )
     local sub_code=$?
     if [[ $sub_code -eq 10 ]]; then
-        ui_ok "Checkpoint is already up to date (v$VERSION)."
+        ui_ok "$(tf "Checkpoint is already up to date (v%s)." "$VERSION")"
         rm -f "$cache_dir/self_update.cache"
         return 0
     elif [[ $sub_code -ne 0 ]]; then
@@ -159,13 +161,13 @@ _self_update_tarball() {
 
     if [[ "$old_ver" != "$new_ver" || "$old_build" != "$new_build" ]]; then
         echo ""
-        ui_ok "Checkpoint updated successfully to v$new_ver!"
+        ui_ok "$(tf "Checkpoint updated successfully to v%s!" "$new_ver")"
         echo ""
-        ui_info "${C_BOLD}What's New in v$new_ver:${C_RESET}"
+        ui_info "${C_BOLD}$(tf "What's New in v%s:" "$new_ver")${C_RESET}"
         display_changelog "$new_ver" || display_changelog "latest"
         echo ""
     else
-        ui_ok "Checkpoint installation repaired (v$new_ver)."
+        ui_ok "$(tf "Checkpoint installation repaired (v%s)." "$new_ver")"
     fi
     rm -f "$cache_dir/self_update.cache"
 }
@@ -175,19 +177,19 @@ self_update() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -r|--repair) force_repair=true; shift ;;
-            *) ui_error "Unknown self-update option: $1"; return 1 ;;
+            *) ui_error "$(tf "Unknown self-update option: %s" "$1")"; return 1 ;;
         esac
     done
 
     detect_source_dir
     if [[ ! -d "$SOURCE_DIR" ]]; then
-        ui_error "Source repo not found."
-        ui_info "Reinstall public Checkpoint with: curl -fsSL https://raw.githubusercontent.com/Stiggimy/checkpoint/master/bootstrap.sh | bash"
+        ui_error "$(t "Source repo not found.")"
+        ui_info "$(tf "Reinstall public Checkpoint with: %s" "curl -fsSL https://raw.githubusercontent.com/Stiggimy/checkpoint/master/bootstrap.sh | bash")"
         return 1
     fi
     if [[ ! -x "$SOURCE_DIR/install.sh" ]]; then
-        ui_error "No installer found in $SOURCE_DIR."
-        ui_info "This copy of Checkpoint was installed by a package manager; update it with your system package manager instead."
+        ui_error "$(tf "No installer found in %s." "$SOURCE_DIR")"
+        ui_info "$(t "This copy of Checkpoint was installed by a package manager; update it with your system package manager instead.")"
         return 1
     fi
 
@@ -197,7 +199,7 @@ self_update() {
     fi
 
     if ! command -v git >/dev/null 2>&1; then
-        ui_error "Git is required for self-update."
+        ui_error "$(t "Git is required for self-update.")"
         return 1
     fi
     # Let Git test its configured destination and transport directly. General
@@ -208,7 +210,7 @@ self_update() {
     local old_ver="$VERSION"
     local old_commit
     if ! old_commit=$(git -C "$SOURCE_DIR" rev-parse --verify HEAD 2>/dev/null); then
-        ui_error "Self-update requires a Git checkout with a valid commit."
+        ui_error "$(t "Self-update requires a Git checkout with a valid commit.")"
         return 1
     fi
     (
@@ -217,57 +219,58 @@ self_update() {
             mkdir -p "$cache_dir" || exit 1
             exec 9>"$lock_file"
             flock -n 9 || {
-                ui_error "Another Checkpoint self-update is already in progress."
+                ui_error "$(t "Another Checkpoint self-update is already in progress.")"
                 exit 1
             }
         fi
         local branch
         if ! branch=$(git symbolic-ref --quiet --short HEAD); then
-            ui_error "Self-update cannot update a detached HEAD. Switch to the branch you want to update first."
-            ui_info "Run: git -C \"$SOURCE_DIR\" checkout master"
+            ui_error "$(t "Self-update cannot update a detached HEAD. Switch to the branch you want to update first.")"
+            ui_info "$(tf "Run: %s" "git -C \"$SOURCE_DIR\" checkout master")"
             exit 1
         fi
         if ! git diff --quiet HEAD --; then
-            ui_error "Self-update stopped: uncommitted tracked changes exist. Commit or stash your changes, then retry."
+            ui_error "$(t "Self-update stopped: uncommitted tracked changes exist. Commit or stash your changes, then retry.")"
             git status --short --untracked-files=no >&2 || true
             if [[ -t 0 && -t 1 ]]; then
-                echo -n -e "${C_BOLD}Stash these local changes automatically and continue updating? [y/N]: ${C_RESET}"
+                echo -n -e "${C_BOLD}$(t "Stash these local changes automatically and continue updating? [y/N]: ")${C_RESET}"
                 local stash_choice=""
                 read -r -n 1 stash_choice
                 echo ""
-                if [[ "$stash_choice" =~ ^[Yy]$ ]]; then
-                    local stash_label="checkpoint self-update auto-stash $(date +%Y-%m-%d_%H%M%S)"
+                if i18n_is_yes "$stash_choice"; then
+                    local stash_label
+                    stash_label="checkpoint self-update auto-stash $(date +%Y-%m-%d_%H%M%S)"
                     if git stash push -m "$stash_label"; then
-                        ui_ok "Stashed local changes as '$stash_label'."
-                        ui_info "Restore them later with: git -C \"$SOURCE_DIR\" stash pop"
+                        ui_ok "$(tf "Stashed local changes as '%s'." "$stash_label")"
+                        ui_info "$(tf "Restore them later with: %s" "git -C \"$SOURCE_DIR\" stash pop")"
                     else
-                        ui_error "Could not stash local changes. Self-update stopped."
+                        ui_error "$(t "Could not stash local changes. Self-update stopped.")"
                         exit 1
                     fi
                 else
-                    ui_info "Self-update cancelled. Local changes were preserved."
+                    ui_info "$(t "Self-update cancelled. Local changes were preserved.")"
                     exit 1
                 fi
             else
-                ui_info "To save them and retry: git -C \"$SOURCE_DIR\" stash push -m \"before self-update\""
+                ui_info "$(tf "To save them and retry: %s" "git -C \"$SOURCE_DIR\" stash push -m \"before self-update\"")"
                 exit 1
             fi
         fi
         if ! git remote get-url origin >/dev/null 2>&1; then
-            ui_error "Self-update requires a configured origin remote. No remote was changed."
-            ui_info "For public installs, run: git -C \"$SOURCE_DIR\" remote add origin https://github.com/Stiggimy/checkpoint.git"
+            ui_error "$(t "Self-update requires a configured origin remote. No remote was changed.")"
+            ui_info "$(tf "For public installs, run: %s" "git -C \"$SOURCE_DIR\" remote add origin https://github.com/Stiggimy/checkpoint.git")"
             exit 1
         fi
-        ui_info "Checking for updates in $SOURCE_DIR (origin/$branch)..."
+        ui_info "$(tf "Checking for updates in %s (origin/%s)..." "$SOURCE_DIR" "$branch")"
         local pull_rc=0
         _self_update_git -c advice.diverging=false pull --progress --ff-only origin "$branch" || pull_rc=$?
         if [[ "$pull_rc" -ne 0 ]]; then
             local ahead_cnt=0
             ahead_cnt=$(git rev-list --count "origin/$branch..HEAD" 2>/dev/null || echo 0)
             if [[ "$ahead_cnt" -gt 0 ]]; then
-                ui_info "Your local branch has $ahead_cnt commit(s) not on origin/$branch."
-                ui_info "Review with: git -C \"$SOURCE_DIR\" log --oneline origin/$branch..HEAD"
-                ui_info "To discard local commits and match origin/$branch: git -C \"$SOURCE_DIR\" reset --hard origin/$branch"
+                ui_info "$(tf "Your local branch has %s commit(s) not on origin/%s." "$ahead_cnt" "$branch")"
+                ui_info "$(tf "Review with: %s" "git -C \"$SOURCE_DIR\" log --oneline origin/$branch..HEAD")"
+                ui_info "$(tf "To discard local commits and match origin/%s: %s" "$branch" "git -C \"$SOURCE_DIR\" reset --hard origin/$branch")"
             fi
             exit "$pull_rc"
         fi
@@ -292,29 +295,29 @@ self_update() {
         fi
         if [[ "$old_commit" == "$cur_commit" ]]; then
             if [[ -f "$install_pending" ]]; then
-                ui_info "Retrying pending installation..."
+                ui_info "$(t "Retrying pending installation...")"
             else
-                ui_info "Repairing Checkpoint installation..."
+                ui_info "$(t "Repairing Checkpoint installation...")"
             fi
         fi
         if ! mkdir -p "$(dirname "$install_pending")" || ! printf '%s\n' "$cur_commit" > "$install_pending"; then
-            ui_error "Cannot record pending installation. Self-update stopped before running the installer."
+            ui_error "$(t "Cannot record pending installation. Self-update stopped before running the installer.")"
             exit 1
         fi
         local install_status=0
         ./install.sh --quiet || install_status=$?
         if [[ "$install_status" -ne 0 ]]; then
-            ui_error "Git update completed, but installation failed. Retry self-update to finish installation."
+            ui_error "$(t "Git update completed, but installation failed. Retry self-update to finish installation.")"
             exit "$install_status"
         fi
         if ! rm -f "$install_pending"; then
-            ui_error "Installation completed, but pending-install state could not be cleared."
+            ui_error "$(t "Installation completed, but pending-install state could not be cleared.")"
             exit 1
         fi
     )
     local sub_code=$?
     if [[ $sub_code -eq 10 ]]; then
-        ui_ok "Checkpoint is already up to date (v$VERSION)."
+        ui_ok "$(tf "Checkpoint is already up to date (v%s)." "$VERSION")"
         rm -f "$cache_dir/self_update.cache"
         return 0
     elif [[ $sub_code -ne 0 ]]; then
@@ -329,27 +332,46 @@ self_update() {
 
     if [[ "$old_ver" != "$new_ver" || ("$old_commit" != "$new_commit" && -n "$old_commit") ]]; then
         echo ""
-        ui_ok "Checkpoint updated successfully to v$new_ver!"
+        ui_ok "$(tf "Checkpoint updated successfully to v%s!" "$new_ver")"
         echo ""
-        ui_info "${C_BOLD}What's New in v$new_ver:${C_RESET}"
+        ui_info "${C_BOLD}$(tf "What's New in v%s:" "$new_ver")${C_RESET}"
         display_changelog "$new_ver" || display_changelog "latest"
         echo ""
     else
-        ui_ok "Checkpoint installation repaired (v$new_ver)."
+        ui_ok "$(tf "Checkpoint installation repaired (v%s)." "$new_ver")"
     fi
     rm -f "$cache_dir/self_update.cache"
 }
 
 ensure_sudo() {
     if ! sudo -n true 2>/dev/null; then
-        [[ "$PORCELAIN" != true ]] && request_attention "Sudo required."
+        [[ "$PORCELAIN" != true ]] && request_attention "$(t "Sudo required.")"
     fi
     sudo -v || { [[ "$PORCELAIN" != true ]] && close_attention; exit 1; }
     [[ "$PORCELAIN" != true ]] && close_attention
 }
 
 run_checkpoint() {
+    local _cli_lang=""
+    local -a _filtered_args=()
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -L|--lang)
+                if [[ -n "${2:-}" && "$2" != -* ]]; then
+                    _cli_lang="$2"; shift 2
+                else
+                    ui_error "$(t "Flag -L/--lang requires a language code (e.g. en, it, auto).")"; exit 1
+                fi ;;
+            --lang=*)
+                _cli_lang="${1#*=}"; shift ;;
+            *)
+                _filtered_args+=("$1"); shift ;;
+        esac
+    done
+    set -- "${_filtered_args[@]}"
+
     load_config
+    i18n_init "$_cli_lang"
     setup_colors
 
     if [[ "$1" == "check" || "$1" == "--check" || "$1" == "-ch" ]]; then
@@ -368,19 +390,19 @@ run_checkpoint() {
                         fi
                         shift 2
                     else
-                        ui_error "Flag $1 requires a profile name."; return 1
+                        ui_error "$(tf "Flag %s requires a profile name." "$1")"; return 1
                     fi ;;
                 -tg|--target)
                     if [[ -n "${2:-}" && "$2" != -* ]]; then
                         check_target_csv="${check_target_csv:+$check_target_csv,}$2"; shift 2
                     else
-                        ui_error "Flag $1 requires a target ID."; return 1
+                        ui_error "$(tf "Flag %s requires a target ID." "$1")"; return 1
                     fi ;;
                 -bk|--backend)
                     if [[ -n "${2:-}" && "$2" != -* ]]; then
                         SNAPSHOT_BACKEND="$2"; SNAPSHOT_PROFILE=""; shift 2
                     else
-                        ui_error "Flag $1 requires a backend name."; return 1
+                        ui_error "$(tf "Flag %s requires a backend name." "$1")"; return 1
                     fi ;;
                 *) shift ;;
             esac
@@ -399,7 +421,7 @@ run_checkpoint() {
                 if [[ "$is_porcelain" == true ]]; then
                     backend_porcelain_output "ok" "" ""
                 else
-                    ui_ok "Active snapshot backend: ${BACKEND_NAME:-$BACKEND_ID} ($BACKEND_ID)"
+                    ui_ok "$(tf "Active snapshot backend: %s (%s)" "${BACKEND_NAME:-$BACKEND_ID}" "$BACKEND_ID")"
                 fi
                 return 0
             fi
@@ -407,7 +429,7 @@ run_checkpoint() {
         if [[ "$is_porcelain" == true ]]; then
             backend_porcelain_output "error" "" "No snapshot backend configured or installed."
         else
-            ui_warn "No snapshot backend configured or installed."
+            ui_warn "$(t "No snapshot backend configured or installed.")"
         fi
         return 1
     fi
@@ -442,8 +464,8 @@ run_checkpoint() {
         if [[ -x "$SOURCE_DIR/uninstall.sh" ]]; then
             exec "$SOURCE_DIR/uninstall.sh" "$@"
         else
-            ui_error "No uninstaller found in $SOURCE_DIR."
-            ui_info "This copy of Checkpoint was installed by a package manager; remove it with your system package manager instead."
+            ui_error "$(tf "No uninstaller found in %s." "$SOURCE_DIR")"
+            ui_info "$(t "This copy of Checkpoint was installed by a package manager; remove it with your system package manager instead.")"
             exit 1
         fi
     fi
@@ -487,13 +509,13 @@ run_checkpoint() {
                     PROFILE_EXPLICIT_OVERRIDE=true
                     shift 2
                 else
-                    ui_error "Flag $1 requires a profile name."; exit 1
+                    ui_error "$(tf "Flag %s requires a profile name." "$1")"; exit 1
                 fi ;;
             -tg|--target)
                 if [[ -n "${2:-}" && "$2" != -* ]]; then
                     TARGET_FILTER_CSV="${TARGET_FILTER_CSV:+$TARGET_FILTER_CSV,}$2"; shift 2
                 else
-                    ui_error "Flag $1 requires a target ID."; exit 1
+                    ui_error "$(tf "Flag %s requires a target ID." "$1")"; exit 1
                 fi ;;
             -n|--dry-run) DRY_RUN=true; shift ;;
             -rc|--reconcile) DO_RECONCILE=true; DO_CREATE=false; DO_CLEANUP=false; shift ;;
@@ -510,19 +532,19 @@ run_checkpoint() {
                 if [[ -n "$2" && "$2" != -* ]]; then
                     SNAP_TYPE="$2"; shift 2
                 else
-                    ui_error "Flag --type requires an argument (single|pre|post)."; exit 1
+                    ui_error "$(t "Flag --type requires an argument (single|pre|post).")"; exit 1
                 fi ;;
             -pi|--pre-id)
                 if [[ -n "$2" && "$2" != -* ]]; then
                     PRE_ID="$2"; shift 2
                 else
-                    ui_error "Flag $1 requires an ID."; exit 1
+                    ui_error "$(tf "Flag %s requires an ID." "$1")"; exit 1
                 fi ;;
             -bk|--backend)
                 if [[ -n "$2" && "$2" != -* ]]; then
                     SNAPSHOT_BACKEND="$2"; BACKEND_EXPLICIT_OVERRIDE=true; shift 2
                 else
-                    ui_error "Flag $1 requires a backend name."; exit 1
+                    ui_error "$(tf "Flag %s requires a backend name." "$1")"; exit 1
                 fi ;;
             -nc|--no-cleanup) DO_CLEANUP=false; shift ;;
             -cl|--cleanup-only) DO_CREATE=false; DO_CLEANUP=true; shift ;;
@@ -533,7 +555,7 @@ run_checkpoint() {
                     while [[ -n "$1" && "$1" != -* ]]; do COMMENT+=" $1"; shift; done
                     DO_CREATE=true
                 else
-                    ui_error "Flag -m requires a string."; exit 1
+                    ui_error "$(t "Flag -m requires a string.")"; exit 1
                 fi ;;
             -ks|--keep-snapshot) PROTECT=true; shift ;;
             -f|--force-delete) FORCE_DELETE=true; shift ;;
@@ -541,7 +563,7 @@ run_checkpoint() {
                 if [[ "$2" =~ ^[0-9]+$ ]]; then
                     TEMP_LIMIT="$2"; shift 2
                 else
-                    ui_error "Flag -k requires a number."; exit 1
+                    ui_error "$(t "Flag -k requires a number.")"; exit 1
                 fi ;;
             -d|--delete)
                 SPEC_DELETE=true; DO_CREATE=false; DO_CLEANUP=false
@@ -559,16 +581,28 @@ run_checkpoint() {
             -b|--btrfs)
                 local b_id
                 b_id=$(find_backend_by_format "btrfs")
+                # shellcheck disable=SC2034
                 SNAPSHOT_BACKEND="${b_id:-timeshift-btrfs}"
                 BACKEND_EXPLICIT_OVERRIDE=true
                 shift ;;
             -sd|--snapshot-device)
                 if [[ -n "$2" && "$2" != -* ]]; then
+                    # shellcheck disable=SC2034
                     SNAPSHOT_DEVICE="$2"; shift 2
                 else
-                    ui_error "Flag -sd requires a device."; exit 1
+                    ui_error "$(t "Flag -sd requires a device.")"; exit 1
                 fi ;;
-            -v|--verbose|--debug) VERBOSE=true; shift ;;
+            -L|--lang)
+                if [[ -n "${2:-}" && "$2" != -* ]]; then
+                    _cli_lang="$2"; i18n_init "$_cli_lang"; shift 2
+                else
+                    ui_error "$(t "Flag -L/--lang requires a language code (e.g. en, it, auto).")"; exit 1
+                fi ;;
+            --lang=*)
+                _cli_lang="${1#*=}"; i18n_init "$_cli_lang"; shift ;;
+            -v|--verbose|--debug)
+                # shellcheck disable=SC2034
+                VERBOSE=true; shift ;;
             -V|--version)
                 cat <<EOF
 Checkpoint v$VERSION${BUILD:+ (build $BUILD)}
@@ -595,53 +629,54 @@ EOF
                 exit $? ;;
             -h|--help)
                 echo -e "${C_YELLOW}${C_BOLD}Checkpoint v$VERSION${BUILD:+ (build $BUILD)}${C_RESET}"
-                echo -e "Usage: ${C_GREEN}checkpoint [OPTIONS] [SUBCOMMAND]${C_RESET}"
+                echo -e "$(tf "Usage: %s" "${C_GREEN}checkpoint [OPTIONS] [SUBCOMMAND]${C_RESET}")"
                 echo ""
-                echo -e "${C_BOLD}Snapshot Actions:${C_RESET}"
-                print_help_entry "📸" "$C_CYAN" "create" "Create snapshot (default action)."
-                print_help_entry "🔍" "$C_CYAN" "-ch,  --check" "Verify snapshot backend readiness."
-                print_help_entry "🆕" "$C_CYAN" "-nc,  --no-cleanup" "Create snapshot without running cleanup."
-                print_help_entry "🧹" "$C_CYAN" "-cl,  --cleanup-only" "Run cleanup logic only (keeping last $DEFAULT_KEEP_LIMIT)."
-                print_help_entry "📋" "$C_CYAN" "-l,   --list" "List existing snapshots in a clean table."
-                print_help_entry "🗑️" "$C_CYAN" "-d,   --delete [query]" "Interactive deletion menu or delete snapshots matching text."
-                print_help_entry "⏪" "$C_CYAN" "-rs,  --restore [query]" "Roll back a snapshot (confirms each target; never rolls back personal data silently)."
-                print_help_entry "🔍" "$C_CYAN" "-rc,  --reconcile" "Compare saved profile records against real snapshots on disk."
-                print_help_entry "🧪" "$C_CYAN" "-n,   --dry-run" "Preview what would run without creating, deleting, or restoring snapshots."
+                echo -e "${C_BOLD}$(t "Snapshot Actions:")${C_RESET}"
+                print_help_entry "📸" "$C_CYAN" "create" "$(t "Create snapshot (default action).")"
+                print_help_entry "🔍" "$C_CYAN" "-ch,  --check" "$(t "Verify snapshot backend readiness.")"
+                print_help_entry "🆕" "$C_CYAN" "-nc,  --no-cleanup" "$(t "Create snapshot without running cleanup.")"
+                print_help_entry "🧹" "$C_CYAN" "-cl,  --cleanup-only" "$(tf "Run cleanup logic only (keeping last %s)." "$DEFAULT_KEEP_LIMIT")"
+                print_help_entry "📋" "$C_CYAN" "-l,   --list" "$(t "List existing snapshots in a clean table.")"
+                print_help_entry "🗑️" "$C_CYAN" "-d,   --delete [query]" "$(t "Interactive deletion menu or delete snapshots matching text.")"
+                print_help_entry "⏪" "$C_CYAN" "-rs,  --restore [query]" "$(t "Roll back a snapshot (confirms each target; never rolls back personal data silently).")"
+                print_help_entry "🔍" "$C_CYAN" "-rc,  --reconcile" "$(t "Compare saved profile records against real snapshots on disk.")"
+                print_help_entry "🧪" "$C_CYAN" "-n,   --dry-run" "$(t "Preview what would run without creating, deleting, or restoring snapshots.")"
                 echo ""
-                echo -e "${C_BOLD}Modifiers:${C_RESET}"
-                print_help_entry "💬" "$C_PURP" "-m,   --comment <msg>" "Add a custom description to the snapshot."
-                print_help_entry "🔒" "$C_PURP" "-ks,  --keep-snapshot" "Mark as [KEEP] (won't be auto-deleted)."
-                print_help_entry "🔥" "$C_PURP" "-f,   --force-delete" "Override protection and delete [KEEP] snapshots."
-                print_help_entry "🔟" "$C_PURP" "-k,   --keep <N>" "Temporary retention override limit."
-                print_help_entry "⏱️" "$C_PURP" "-r,   --rsync" "Force RSYNC snapshot mode."
-                print_help_entry "⚡" "$C_PURP" "-b,   --btrfs" "Force BTRFS snapshot mode."
-                print_help_entry "💾" "$C_PURP" "-sd,  --snapshot-device <dev>" "Override backup device path/UUID."
-                print_help_entry "🔌" "$C_PURP" "-bk,  --backend <name>" "Select snapshot backend (e.g. snapper, timeshift-btrfs)."
-                print_help_entry "🧩" "$C_PURP" "-pr,  --profile <name>" "Coordinate multiple snapshot targets via a profile (or 'none' for single-backend)."
-                print_help_entry "🎯" "$C_PURP" "-tg,  --target <id>" "Limit a profile action to specific target ID(s) (repeatable)."
-                print_help_entry "🧹" "$C_PURP" "-pm,  --prune-manifests" "Remove outdated profile records when running -rc/--reconcile."
-                print_help_entry "🏷️" "$C_PURP" "-t,   --type <type>" "Snapshot phase for paired backups (single, pre, post)."
-                print_help_entry "🔗" "$C_PURP" "-pi,  --pre-id <id>" "Link a post snapshot to its matching pre snapshot ID."
-                print_help_entry "🤖" "$C_PURP" "-p,   --porcelain" "Print machine-readable KEY=\"VALUE\" metadata for scripts and Advance."
+                echo -e "${C_BOLD}$(t "Modifiers:")${C_RESET}"
+                print_help_entry "💬" "$C_PURP" "-m,   --comment <msg>" "$(t "Add a custom description to the snapshot.")"
+                print_help_entry "🔒" "$C_PURP" "-ks,  --keep-snapshot" "$(t "Mark as [KEEP] (won't be auto-deleted).")"
+                print_help_entry "🔥" "$C_PURP" "-f,   --force-delete" "$(t "Override protection and delete [KEEP] snapshots.")"
+                print_help_entry "🔟" "$C_PURP" "-k,   --keep <N>" "$(t "Temporary retention override limit.")"
+                print_help_entry "⏱️" "$C_PURP" "-r,   --rsync" "$(t "Force RSYNC snapshot mode.")"
+                print_help_entry "⚡" "$C_PURP" "-b,   --btrfs" "$(t "Force BTRFS snapshot mode.")"
+                print_help_entry "💾" "$C_PURP" "-sd,  --snapshot-device <dev>" "$(t "Override backup device path/UUID.")"
+                print_help_entry "🔌" "$C_PURP" "-bk,  --backend <name>" "$(t "Select snapshot backend (e.g. snapper, timeshift-btrfs).")"
+                print_help_entry "🧩" "$C_PURP" "-pr,  --profile <name>" "$(t "Coordinate multiple snapshot targets via a profile (or 'none' for single-backend).")"
+                print_help_entry "🎯" "$C_PURP" "-tg,  --target <id>" "$(t "Limit a profile action to specific target ID(s) (repeatable).")"
+                print_help_entry "🧹" "$C_PURP" "-pm,  --prune-manifests" "$(t "Remove outdated profile records when running -rc/--reconcile.")"
+                print_help_entry "🏷️" "$C_PURP" "-t,   --type <type>" "$(t "Snapshot phase for paired backups (single, pre, post).")"
+                print_help_entry "🔗" "$C_PURP" "-pi,  --pre-id <id>" "$(t "Link a post snapshot to its matching pre snapshot ID.")"
+                print_help_entry "🤖" "$C_PURP" "-p,   --porcelain" "$(t "Print machine-readable KEY=\"VALUE\" metadata for scripts and Advance.")"
                 echo ""
-                echo -e "${C_BOLD}General:${C_RESET}"
-                print_help_entry "🔄" "$C_PURP" "-U,   --self-update, --selfupdate" "Update Checkpoint and reinstall (add -r/--repair to repair install)."
-                print_help_entry "📜" "$C_PURP" "-c,   --changelog [ver]" "View release notes or open FZF browser."
-                print_help_entry "ℹ️" "$C_PURP" "-V,   --version" "Print version information and exit."
-                print_help_entry "🔍" "$C_PURP" "-v,   --verbose, --debug" "Enable detailed execution logs."
-                print_help_entry "❓" "$C_PURP" "-h,   --help" "Display command usage and options."
+                echo -e "${C_BOLD}$(t "General:")${C_RESET}"
+                print_help_entry "🔄" "$C_PURP" "-U,   --self-update, --selfupdate" "$(t "Update Checkpoint and reinstall (add -r/--repair to repair install).")"
+                print_help_entry "📜" "$C_PURP" "-c,   --changelog [ver]" "$(t "View release notes or open FZF browser.")"
+                print_help_entry "🌐" "$C_PURP" "-L,   --lang <code|auto>" "$(t "Override display language (e.g. en, it, auto).")"
+                print_help_entry "ℹ️" "$C_PURP" "-V,   --version" "$(t "Print version information and exit.")"
+                print_help_entry "🔍" "$C_PURP" "-v,   --verbose, --debug" "$(t "Enable detailed execution logs.")"
+                print_help_entry "❓" "$C_PURP" "-h,   --help" "$(t "Display command usage and options.")"
                 echo ""
-                echo -e "${C_BOLD}Subcommands:${C_RESET}"
-                print_help_entry "🔍" "$C_GREEN" "check" "Verify snapshot backend or profile readiness."
-                print_help_entry "⚙️" "$C_GREEN" "config" "Interactive settings menu."
-                print_help_entry "🔌" "$C_GREEN" "backend, backends" "Interactive backend management and custom wizard."
-                print_help_entry "🧩" "$C_GREEN" "profile, profiles [cmd]" "Manage multi-target profiles (list, show, check, use, copy, delete, reconcile; run 'profile --help')."
-                print_help_entry "⏪" "$C_GREEN" "restore [query]" "Roll back a snapshot with per-target confirmation guards."
-                print_help_entry "📜" "$C_GREEN" "changelog [version]" "View changelog or open interactive release notes browser."
-                print_help_entry "🔄" "$C_GREEN" "self-update [-r|--repair]" "Update Checkpoint and reinstall (or repair install)."
-                print_help_entry "🗑️" "$C_GREEN" "uninstall [OPTIONS]" "Uninstall per-user Checkpoint installation (see --help)."
+                echo -e "${C_BOLD}$(t "Subcommands:")${C_RESET}"
+                print_help_entry "🔍" "$C_GREEN" "check" "$(t "Verify snapshot backend or profile readiness.")"
+                print_help_entry "⚙️" "$C_GREEN" "config" "$(t "Interactive settings menu.")"
+                print_help_entry "🔌" "$C_GREEN" "backend, backends" "$(t "Interactive backend management and custom wizard.")"
+                print_help_entry "🧩" "$C_GREEN" "profile, profiles [cmd]" "$(t "Manage multi-target profiles (list, show, check, use, copy, delete, reconcile; run 'profile --help').")"
+                print_help_entry "⏪" "$C_GREEN" "restore [query]" "$(t "Roll back a snapshot with per-target confirmation guards.")"
+                print_help_entry "📜" "$C_GREEN" "changelog [version]" "$(t "View changelog or open interactive release notes browser.")"
+                print_help_entry "🔄" "$C_GREEN" "self-update [-r|--repair]" "$(t "Update Checkpoint and reinstall (or repair install).")"
+                print_help_entry "🗑️" "$C_GREEN" "uninstall [OPTIONS]" "$(t "Uninstall per-user Checkpoint installation (see --help).")"
                 return 0 ;;
-            *) ui_error "Unknown option: $1"; exit 1 ;;
+            *) ui_error "$(tf "Unknown option: %s" "$1")"; exit 1 ;;
         esac
     done
 
@@ -692,7 +727,7 @@ EOF
         elif [[ "$DO_CLEANUP" == true && "$DO_CREATE" != true ]]; then
             profile_cleanup_snapshots "$SNAPSHOT_PROFILE" "$TEMP_LIMIT" "$FORCE_DELETE" "$PORCELAIN" "$DRY_RUN" "$TARGET_FILTER_CSV"
         fi
-        [[ "$PORCELAIN" != true && "$DRY_RUN" != true ]] && ui_ok "Tasks completed."
+        [[ "$PORCELAIN" != true && "$DRY_RUN" != true ]] && ui_ok "$(t "Tasks completed.")"
         return 0
     fi
 
@@ -702,13 +737,13 @@ EOF
 
     if [[ -z "$BACKEND_REQUIRES_CMD" ]] || ! command -v "$BACKEND_REQUIRES_CMD" >/dev/null 2>&1; then
         local missing_bin="${BACKEND_REQUIRES_CMD:-unknown}"
-        local b_label="${BACKEND_NAME:-None configured}"
+        local b_label="${BACKEND_NAME:-$(t "None configured")}"
         if [[ -z "$BACKEND_ID" ]]; then
             if [[ "$PORCELAIN" == true ]]; then
                 backend_porcelain_output "error" "" "No snapshot backend configured or installed."
                 exit 1
             else
-                ui_error "No snapshot backend configured or installed. Install Timeshift or Snapper to enable snapshots."
+                ui_error "$(t "No snapshot backend configured or installed. Install Timeshift or Snapper to enable snapshots.")"
                 exit 1
             fi
         fi
@@ -716,37 +751,37 @@ EOF
             backend_porcelain_output "error" "" "Required binary '$missing_bin' for backend '${BACKEND_ID:-unknown}' is missing."
             exit 1
         else
-            ui_error "Snapshot backend binary '$missing_bin' ($b_label) is missing."
+            ui_error "$(tf "Snapshot backend binary '%s' (%s) is missing." "$missing_bin" "$b_label")"
             exit 1
         fi
     fi
 
     if [[ "$DO_RECONCILE" == true ]]; then
-        ui_info "Manifest reconciliation applies to multi-target profiles (-pr/--profile <name>)."
+        ui_info "$(t "Manifest reconciliation applies to multi-target profiles (-pr/--profile <name>).")"
         exit 0
     fi
 
     if [[ "$DO_RESTORE" == true ]]; then
         if [[ -z "$RESTORE_QUERY" ]]; then
-            ui_error "Specify a snapshot ID to restore: checkpoint restore <id>"
+            ui_error "$(t "Specify a snapshot ID to restore: checkpoint restore <id>")"
             exit 1
         fi
         if [[ -z "$BACKEND_RESTORE_CMD" ]]; then
-            ui_error "Backend '$BACKEND_ID' does not define RESTORE_CMD."
+            ui_error "$(tf "Backend '%s' does not define RESTORE_CMD." "$BACKEND_ID")"
             exit 1
         fi
         if [[ "$DRY_RUN" == true ]]; then
-            echo "[dry-run] Would restore $BACKEND_ID snapshot '$RESTORE_QUERY': ${BACKEND_RESTORE_CMD//\$SNAPSHOT/$RESTORE_QUERY}"
+            printf '%s\n' "$(tf "[dry-run] Would restore %s snapshot '%s': %s" "$BACKEND_ID" "$RESTORE_QUERY" "${BACKEND_RESTORE_CMD//\$SNAPSHOT/$RESTORE_QUERY}")"
             exit 0
         fi
         if [[ "$FORCE_DELETE" != true ]]; then
             local confirm=""
-            echo -n -e "${C_BOLD}${C_RED}Restore snapshot '$RESTORE_QUERY' on $BACKEND_NAME? [y/N] ${C_RESET}"
+            echo -n -e "${C_BOLD}${C_RED}$(tf "Restore snapshot '%s' on %s? [y/N] " "$RESTORE_QUERY" "$BACKEND_NAME")${C_RESET}"
             read -r confirm
-            [[ ! "$confirm" =~ ^[Yy]$ ]] && { ui_info "Restore cancelled."; exit 0; }
+            ! i18n_is_yes "$confirm" && { ui_info "$(t "Restore cancelled.")"; exit 0; }
         fi
         ensure_sudo
-        backend_restore_snapshot "$RESTORE_QUERY" && ui_ok "Snapshot '$RESTORE_QUERY' restored."
+        backend_restore_snapshot "$RESTORE_QUERY" && ui_ok "$(tf "Snapshot '%s' restored." "$RESTORE_QUERY")"
         exit $?
     fi
 
@@ -759,7 +794,7 @@ EOF
             local lp=false
             [[ -t 0 ]] && lp=true
             if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$lp"; then
-                ui_warn "Skipping snapshot list in non-interactive dry-run mode (sudo required)."
+                ui_warn "$(t "Skipping snapshot list in non-interactive dry-run mode (sudo required).")"
                 exit 0
             fi
         else
@@ -773,13 +808,13 @@ EOF
             exit 0
         fi
 
-        echo -e "\n$(e 📋)${C_CYAN}${C_BOLD}[Snapshots: $BACKEND_NAME]${C_RESET}"
+        echo -e "\n$(e 📋)${C_CYAN}${C_BOLD}$(tf "[Snapshots: %s]" "$BACKEND_NAME")${C_RESET}"
         if [[ -z "$SNAPS" ]]; then
-            ui_info "No snapshots found for backend $BACKEND_NAME."
+            ui_info "$(tf "No snapshots found for backend %s." "$BACKEND_NAME")"
             exit 0
         fi
-        echo -e "${C_BOLD}  $(printf '%-22s' 'SNAPSHOT ID')  ${C_BLUE}│${C_RESET}${C_BOLD}  DESCRIPTION${C_RESET}"
-        echo -e "  $(printf '─%.0s' {1..22})──${C_BLUE}┼${C_RESET}────────────────────────────────────────"
+        echo -e "${C_BOLD}  $(printf '%-22s' "$(t "SNAPSHOT ID")")  ${C_BLUE}│${C_RESET}${C_BOLD}  $(t "DESCRIPTION")${C_RESET}"
+        echo -e "  $(ui_rule 24)${C_BLUE}┼${C_RESET}$(ui_rule 40)"
         while IFS='|' read -r s_id s_desc; do
             s_id=$(trim "$s_id")
             s_desc=$(trim "$s_desc")
@@ -793,21 +828,21 @@ EOF
     fi
 
     if [[ "$SPEC_DELETE" == true ]]; then
-        echo -e "\n$(e 🗑️)${C_CYAN}${C_BOLD}[Phase: Targeted Deletion ($BACKEND_NAME)]${C_RESET}"
+        echo -e "\n$(e 🗑️)${C_CYAN}${C_BOLD}$(tf "[Phase: Targeted Deletion (%s)]" "$BACKEND_NAME")${C_RESET}"
         local SNAPS=""
         if [[ "$DRY_RUN" == true ]]; then
             local sp=false
             [[ -t 0 ]] && sp=true
             if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$sp"; then
-                ui_warn "Skipping live snapshot lookup in non-interactive dry-run mode (sudo required)."
+                ui_warn "$(t "Skipping live snapshot lookup in non-interactive dry-run mode (sudo required).")"
                 exit 0
             fi
         else
             ensure_sudo
         fi
-        ui_debug "Listing snapshots..."
+        ui_debug "$(t "Listing snapshots...")"
         SNAPS=$(backend_list_snapshots)
-        [[ -z "$SNAPS" ]] && { ui_info "No snapshots found."; exit 0; }
+        [[ -z "$SNAPS" ]] && { ui_info "$(t "No snapshots found.")"; exit 0; }
 
         local FORMATTED_SNAPS=""
         local COLOR_SNAPS=""
@@ -838,19 +873,20 @@ EOF
         local TARGET=""
         if [[ -z "$DELETE_PATTERN" ]]; then
             if ! ensure_fzf; then
-                ui_error "fzf is required for interactive selection. Provide a pattern: checkpoint -d <pattern>"
+                ui_error "$(t "fzf is required for interactive selection. Provide a pattern: checkpoint -d <pattern>")"
                 exit 1
             fi
             if [[ ! -t 0 ]]; then
-                ui_error "Interactive deletion menu requires a terminal. Provide a pattern: checkpoint -d <pattern>"
+                ui_error "$(t "Interactive deletion menu requires a terminal. Provide a pattern: checkpoint -d <pattern>")"
                 exit 1
             fi
-            local del_prompt="Delete > "
-            [[ "$USE_EMOJI" == true ]] && del_prompt="🗑️  Delete > "
+            local del_prompt
+            del_prompt="$(t "Delete > ")"
+            [[ "$USE_EMOJI" == true ]] && del_prompt="🗑️  $(t "Delete > ")"
             if [[ "$USE_COLOR" == true ]]; then
-                TARGET=$(echo -e "$COLOR_SNAPS" | fzf --ansi --height 45% --reverse --header "Select snapshot to delete (ESC to cancel)" --prompt "$del_prompt")
+                TARGET=$(echo -e "$COLOR_SNAPS" | fzf --ansi --height 45% --reverse --header "$(t "Select snapshot to delete (ESC to cancel)")" --prompt "$del_prompt")
             else
-                TARGET=$(echo -e "$FORMATTED_SNAPS" | fzf --height 45% --reverse --header "Select snapshot to delete (ESC to cancel)" --prompt "$del_prompt")
+                TARGET=$(echo -e "$FORMATTED_SNAPS" | fzf --height 45% --reverse --header "$(t "Select snapshot to delete (ESC to cancel)")" --prompt "$del_prompt")
             fi
         else
             TARGET=$(echo -e "$FORMATTED_SNAPS" | grep -i "$DELETE_PATTERN" | head -n 1)
@@ -858,9 +894,9 @@ EOF
 
         if [[ -z "$TARGET" ]]; then
             if [[ -n "$DELETE_PATTERN" ]]; then
-                ui_info "No snapshots matched '$DELETE_PATTERN'."
+                ui_info "$(tf "No snapshots matched '%s'." "$DELETE_PATTERN")"
             else
-                ui_info "Cancelled."
+                ui_info "$(t "Cancelled.")"
             fi
             exit 0
         fi
@@ -873,30 +909,31 @@ EOF
         local T_COMM
         T_COMM=$(echo "$TARGET_CLEAN" | cut -d'|' -f2- | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
         if [[ "$T_COMM" == *"[KEEP]"* && "$FORCE_DELETE" != "true" ]]; then
-            ui_error "Snapshot protected ([KEEP]). Use -f/--force-delete to override."
+            ui_error "$(t "Snapshot protected ([KEEP]). Use -f/--force-delete to override.")"
             exit 1
         fi
         
-        echo -e "\n${C_BOLD}Targeted Deletion${C_RESET}\n──────────────────────────────────────────────────"
-        echo -e "  Backend:     ${C_CYAN}${BACKEND_NAME}${C_RESET}"
-        echo -e "  Snapshot ID: ${C_YELLOW}${T_NAME}${C_RESET}"
-        echo -e "  Description: ${C_CYAN}${T_COMM}${C_RESET}"
+        echo -e "\n${C_BOLD}$(t "Targeted Deletion")${C_RESET}\n$(ui_rule 50)"
+        echo -e "  $(t "Backend:")     ${C_CYAN}${BACKEND_NAME}${C_RESET}"
+        echo -e "  $(t "Snapshot ID:") ${C_YELLOW}${T_NAME}${C_RESET}"
+        echo -e "  $(t "Description:") ${C_CYAN}${T_COMM}${C_RESET}"
         if [[ "$T_COMM" == *"[KEEP]"* ]]; then
-            echo -e "  Protection:  ${C_PURP}Protected [KEEP] (Force Override Active)${C_RESET}"
+            echo -e "  $(t "Protection:")  ${C_PURP}$(t "Protected [KEEP] (Force Override Active)")${C_RESET}"
         fi
-        echo -e "──────────────────────────────────────────────────"
+        ui_rule 50
         if [[ "$DRY_RUN" == true ]]; then
-            ui_info "[dry-run] Would delete snapshot '${T_NAME}' on $BACKEND_NAME."
+            ui_info "$(tf "[dry-run] Would delete snapshot '%s' on %s." "$T_NAME" "$BACKEND_NAME")"
             exit 0
         fi
-        local q_i="$(e ❓)"
+        local q_i
+        q_i="$(e ❓)"
         [[ "$USE_EMOJI" == false ]] && q_i="${C_BOLD}${C_YELLOW}[CONFIRM]${C_RESET} "
-        echo -n -e "${q_i}${C_BOLD}${C_RED}Permanently delete snapshot '${T_NAME}'? [y/N] ${C_RESET}"
+        echo -n -e "${q_i}${C_BOLD}${C_RED}$(tf "Permanently delete snapshot '%s'? [y/N] " "$T_NAME")${C_RESET}"
         read -r confirm
-        if [[ "$confirm" =~ ^[Yy]$ ]]; then 
-            backend_delete_snapshot "$T_NAME" && ui_ok "Snapshot '${T_NAME}' deleted successfully."
+        if i18n_is_yes "$confirm"; then 
+            backend_delete_snapshot "$T_NAME" && ui_ok "$(tf "Snapshot '%s' deleted successfully." "$T_NAME")"
         else
-            ui_info "Deletion aborted."
+            ui_info "$(t "Deletion aborted.")"
         fi
         exit 0
     fi
@@ -908,25 +945,25 @@ EOF
             if [[ "$PORCELAIN" == true ]]; then
                 backend_porcelain_output "ok" "" "dry-run"
             else
-                echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[Dry Run: create — $BACKEND_NAME ($BACKEND_ID)]${C_RESET}"
-                echo "  Command: $rendered_cmd"
+                echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}$(tf "[Dry Run: create — %s (%s)]" "$BACKEND_NAME" "$BACKEND_ID")${C_RESET}"
+                echo "  $(tf "Command: %s" "$rendered_cmd")"
                 if _profile_probe_current_backend "" ""; then
-                    echo "  Status:  ready"
+                    echo "  $(t "Status:  ready")"
                 else
-                    echo "  Status:  NOT READY — $PROF_PROBE_ERR"
-                    [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint:    $PROF_PROBE_HINT"
+                    echo "  $(tf "Status:  NOT READY — %s" "$PROF_PROBE_ERR")"
+                    [[ -n "$PROF_PROBE_HINT" ]] && echo "  $(tf "Hint:    %s" "$PROF_PROBE_HINT")"
                 fi
             fi
         else
             if [[ "$PORCELAIN" != true ]]; then
-                echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Phase: Create Snapshot ($BACKEND_NAME)]${C_RESET}"
-                ui_info "Creating snapshot..."
+                echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}$(tf "[Phase: Create Snapshot (%s)]" "$BACKEND_NAME")${C_RESET}"
+                ui_info "$(t "Creating snapshot...")"
             fi
             if backend_create_snapshot "$SNAP_TYPE" "$COMMENT" "$PRE_ID"; then
                 if [[ "$PORCELAIN" == true ]]; then
                     backend_porcelain_output "ok" "$CREATED_SNAP_ID" ""
                 else
-                    ui_ok "Snapshot created: ${CREATED_SNAP_ID:-done}"
+                    ui_ok "$(tf "Snapshot created: %s" "${CREATED_SNAP_ID:-$(t "done")}")"
                 fi
             else
                 if [[ "$PORCELAIN" == true ]]; then
@@ -940,15 +977,15 @@ EOF
     if [[ "$DO_CLEANUP" == true ]]; then
         if [[ "$DRY_RUN" == true ]]; then
             if [[ "$PORCELAIN" != true ]]; then
-                echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}[Phase: Cleanup ($BACKEND_NAME)]${C_RESET}"
+                echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}$(tf "[Phase: Cleanup (%s)]" "$BACKEND_NAME")${C_RESET}"
             fi
             if [[ "$DO_CREATE" == true ]]; then
-                [[ "$PORCELAIN" != true ]] && ui_info "[dry-run] Would run cleanup (Limit: $TEMP_LIMIT normal snapshot(s))."
+                [[ "$PORCELAIN" != true ]] && ui_info "$(tf "[dry-run] Would run cleanup (Limit: %s normal snapshot(s))." "$TEMP_LIMIT")"
             else
                 local cp=false
                 [[ -t 0 ]] && cp=true
                 if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$cp"; then
-                    [[ "$PORCELAIN" != true ]] && ui_warn "Skipping live cleanup preview in non-interactive dry-run mode (sudo required)."
+                    [[ "$PORCELAIN" != true ]] && ui_warn "$(t "Skipping live cleanup preview in non-interactive dry-run mode (sudo required).")"
                     return 0
                 fi
                 local RAW
@@ -968,16 +1005,16 @@ EOF
                     fi
                     ((COUNT++))
                     if [[ $COUNT -gt $TEMP_LIMIT ]]; then
-                        [[ "$PORCELAIN" != true ]] && echo "  [dry-run] Would delete: $S_NAME"
+                        [[ "$PORCELAIN" != true ]] && echo "  $(tf "[dry-run] Would delete: %s" "$S_NAME")"
                     fi
                 done
-                [[ "$PORCELAIN" != true ]] && ui_info "[dry-run] No snapshots deleted."
+                [[ "$PORCELAIN" != true ]] && ui_info "$(t "[dry-run] No snapshots deleted.")"
             fi
             return 0
         fi
         if [[ "$PORCELAIN" != true ]]; then
-            echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}[Phase: Cleanup ($BACKEND_NAME)]${C_RESET}"
-            ui_info "Cleaning up (Limit: $TEMP_LIMIT normal)..."
+            echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}$(tf "[Phase: Cleanup (%s)]" "$BACKEND_NAME")${C_RESET}"
+            ui_info "$(tf "Cleaning up (Limit: %s normal)..." "$TEMP_LIMIT")"
         fi
         local RAW
         RAW=$(backend_list_snapshots)
@@ -998,15 +1035,15 @@ EOF
             fi
             ((COUNT++))
             if [[ $COUNT -gt $TEMP_LIMIT ]]; then
-                [[ "$PORCELAIN" != true ]] && echo -e "$(e 🗑️)${C_RED}Deleting:${C_RESET} ${C_YELLOW}$S_NAME${C_RESET}"
+                [[ "$PORCELAIN" != true ]] && echo -e "$(e 🗑️)${C_RED}$(t "Deleting:")${C_RESET} ${C_YELLOW}$S_NAME${C_RESET}"
                 backend_delete_snapshot "$S_NAME" && ((DEL++))
             fi
         done
         if [[ "$PORCELAIN" != true ]]; then
-            [[ $SKIPPED -gt 0 ]] && ui_info "Skipped $SKIPPED protected [KEEP] snapshots."
-            ui_ok "Cleanup finished. ${C_GREEN}$DEL${C_RESET} deleted."
+            [[ $SKIPPED -gt 0 ]] && ui_info "$(tf "Skipped %s protected [KEEP] snapshots." "$SKIPPED")"
+            ui_ok "$(tf "Cleanup finished. %s deleted." "${C_GREEN}${DEL}${C_RESET}")"
         fi
     fi
-    [[ "$PORCELAIN" != true ]] && ui_ok "Tasks completed."
+    [[ "$PORCELAIN" != true ]] && ui_ok "$(t "Tasks completed.")"
     return 0
 }

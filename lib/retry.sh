@@ -17,7 +17,7 @@ request_attention() {
         action_end=$'\e[0m'
     fi
     echo -e "\n${banner_start} ######################################################## ${banner_end}"
-    echo -e "${banner_start} # ATTENTION: USER INPUT REQUIRED! # ${banner_end}"
+    echo -e "${banner_start} # $(t "ATTENTION: USER INPUT REQUIRED!") # ${banner_end}"
     echo -e "${banner_start} ######################################################## ${banner_end}\n"
     if [[ "$USE_EMOJI" == true ]]; then
         [[ -n "$art_start" ]] && echo -e "$art_start"
@@ -28,11 +28,11 @@ request_attention() {
         echo " ██   ██    ██       ██    ███████ ██   ████    ██    ██  ██████  ██   ████ "
         [[ -n "$art_end" ]] && echo -e "$art_end"
     else
-        echo -e "${C_BOLD}${C_YELLOW}!!! ATTENTION REQUIRED !!!${C_RESET}"
+        echo -e "${C_BOLD}${C_YELLOW}$(t "!!! ATTENTION REQUIRED !!!")${C_RESET}"
     fi
-    echo -e "${action_start}>>> REQUIRED ACTION: $msg <<<${action_end}\n"
+    echo -e "${action_start}$(tf ">>> REQUIRED ACTION: %s <<<" "$msg")${action_end}\n"
     command -v notify-send >/dev/null 2>&1 && \
-        NOTIFICATION_ID=$(notify-send -p "SNAPSHOT REQUIRED" "$msg" -u critical -i dialog-warning -a "checkpoint" 2>/dev/null || true)
+        NOTIFICATION_ID=$(notify-send -p "$(t "SNAPSHOT REQUIRED")" "$msg" -u critical -i dialog-warning -a "checkpoint" 2>/dev/null || true)
     echo -e "\a"
 }
 
@@ -59,7 +59,7 @@ _terminate_proc_tree() {
 }
 
 run_with_retry() {
-    local phase="$1"; local type="$2"; local cmd="$3"; local stall_timeout="${4:-${STALL_TIMEOUT:-0}}"
+    local phase="$1"; local cmd="$3"; local stall_timeout="${4:-${STALL_TIMEOUT:-0}}"
     local attempts=0; local max_retries=$AUTO_RETRIES
     [[ "$INFINITE_RETRIES" == true ]] && max_retries=9999
 
@@ -84,7 +84,7 @@ run_with_retry() {
     [[ -o pipefail ]] && prev_pipefail=true
 
     while true; do
-        ui_debug "Attempt $((attempts + 1)): $cmd"
+        ui_debug "$(tf "Attempt %d: %s" "$((attempts + 1))" "$cmd")"
         local was_stalled=false
         local exit_code=0
 
@@ -115,9 +115,9 @@ run_with_retry() {
                 else
                     local elapsed=$((now - last_time))
                     if [[ $elapsed -ge $stall_timeout ]]; then
-                        request_attention "$phase appears stalled (no output for ${stall_timeout}s)."
+                        request_attention "$(tf "%s appears stalled (no output for %ds)." "$phase" "$stall_timeout")"
                         if [[ ! -t 0 ]]; then
-                            ui_warn "Stalled snapshot operation in non-interactive environment (${stall_timeout}s without output). Terminating..."
+                            ui_warn "$(tf "Stalled snapshot operation in non-interactive environment (%ds without output). Terminating..." "$stall_timeout")"
                             _terminate_proc_tree "$cmd_pid" TERM
                             local k
                             for ((k=0; k<30; k++)); do
@@ -132,28 +132,28 @@ run_with_retry() {
                             break
                         fi
 
-                        echo -e "\n${C_BOLD}${C_YELLOW}⚠️  Snapshot operation appears stalled${C_RESET}${C_YELLOW} (no output produced for ${stall_timeout}s).${C_RESET}"
-                        echo -e "   ${C_CYAN}Command:${C_RESET} $cmd"
-                        echo -e "\nWhat would you like to do?"
-                        echo -e "  [${C_GREEN}W${C_RESET}] Wait       — Give it more time (extend timeout by ${stall_timeout}s)"
-                        echo -e "  [${C_YELLOW}T${C_RESET}] Terminate  — Stop this stalled command and open the error recovery menu"
-                        echo -e "  [${C_RED}A${C_RESET}] Abort      — Stop snapshot and exit right now\n"
+                        echo -e "\n${C_BOLD}${C_YELLOW}⚠️  $(t "Snapshot operation appears stalled")${C_RESET}${C_YELLOW} $(tf "(no output produced for %ds)." "$stall_timeout")${C_RESET}"
+                        echo -e "   ${C_CYAN}$(t "Command:")${C_RESET} $cmd"
+                        echo -e "\n$(t "What would you like to do?")"
+                        echo -e "  [${C_GREEN}W${C_RESET}] $(tf "Wait       — Give it more time (extend timeout by %ds)" "$stall_timeout")"
+                        echo -e "  [${C_YELLOW}T${C_RESET}] $(t "Terminate  — Stop this stalled command and open the error recovery menu")"
+                        echo -e "  [${C_RED}A${C_RESET}] $(t "Abort      — Stop snapshot and exit right now")\n"
 
                         local s_act=""
                         while true; do
-                            echo -e -n "${C_BOLD}Choice [W/t/a]:${C_RESET} "
+                            echo -e -n "${C_BOLD}$(t "Choice [W/t/a]:")${C_RESET} "
                             read -r -n 1 s_act
                             echo ""
                             case "$s_act" in
                                 [Ww]|"")
                                     close_attention
                                     last_time=$(date +%s)
-                                    ui_info "Extending timeout by ${stall_timeout}s..."
+                                    ui_info "$(tf "Extending timeout by %ds..." "$stall_timeout")"
                                     break
                                     ;;
                                 [Tt])
                                     close_attention
-                                    ui_warn "Terminating stalled command..."
+                                    ui_warn "$(t "Terminating stalled command...")"
                                     _terminate_proc_tree "$cmd_pid" TERM
                                     local k
                                     for ((k=0; k<30; k++)); do
@@ -177,7 +177,7 @@ run_with_retry() {
                                     exit 1
                                     ;;
                                 *)
-                                    ui_warn "Invalid selection. Enter W (Wait), T (Terminate), or A (Abort)."
+                                    ui_warn "$(t "Invalid selection. Enter W (Wait), T (Terminate), or A (Abort).")"
                                     ;;
                             esac
                         done
@@ -203,6 +203,7 @@ run_with_retry() {
 
             rm -f "$tmp_pipe"
             tmp_pipe=""
+            # shellcheck disable=SC2034
             LAST_CMD_OUTPUT=$(<"$tmp_log")
             rm -f "$tmp_log"
             tmp_log=""
@@ -211,6 +212,7 @@ run_with_retry() {
             tmp_log=$(mktemp)
             eval "$cmd" 2>&1 | tee "$tmp_log"
             exit_code=$?
+            # shellcheck disable=SC2034
             LAST_CMD_OUTPUT=$(<"$tmp_log")
             rm -f "$tmp_log"
             tmp_log=""
@@ -227,33 +229,34 @@ run_with_retry() {
         # Auto-Retry Logic
         if [[ $attempts -lt $max_retries ]]; then
             ((attempts++))
-            ui_warn "$phase failed. Retrying in 3s ($attempts/$max_retries)..."
+            ui_warn "$(tf "%s failed. Retrying in 3s (%d/%d)..." "$phase" "$attempts" "$max_retries")"
             sleep 3
             continue
         fi
 
         # Escalation
         if [[ $exit_code -eq 130 ]]; then
-            request_attention "$phase was interrupted (Ctrl+C)."
-            echo -e "${C_YELLOW}${C_BOLD}[WARN]${C_RESET} Command was cancelled: $cmd"
+            request_attention "$(tf "%s was interrupted (Ctrl+C)." "$phase")"
+            echo -e "${C_YELLOW}${C_BOLD}[WARN]${C_RESET} $(tf "Command was cancelled: %s" "$cmd")"
         elif [[ $exit_code -eq 124 ]]; then
-            request_attention "$phase stalled (inactivity timeout)."
-            echo -e "${C_YELLOW}${C_BOLD}[STALL]${C_RESET} Command stalled and was terminated: $cmd"
+            request_attention "$(tf "%s stalled (inactivity timeout)." "$phase")"
+            echo -e "${C_YELLOW}${C_BOLD}[STALL]${C_RESET} $(tf "Command stalled and was terminated: %s" "$cmd")"
         else
-            request_attention "$phase failed after $attempts retries."
-            echo -e "${C_RED}${C_BOLD}[FAIL]${C_RESET} Command: $cmd"
+            request_attention "$(tnf "%s failed after %d retry." "%s failed after %d retries." "$attempts" "$phase" "$attempts")"
+            echo -e "${C_RED}${C_BOLD}[FAIL]${C_RESET} $(tf "Command: %s" "$cmd")"
         fi
 
         if [[ ! -t 0 ]]; then
             close_attention
             if command -v notify-send >/dev/null 2>&1; then
-                notify-send -u critical -a "checkpoint" -i dialog-error "Checkpoint Failed" "Snapshot operation '$phase' failed in unattended mode." 2>/dev/null || true
+                notify-send -u critical -a "checkpoint" -i dialog-error "$(t "Checkpoint Failed")" "$(tf "Snapshot operation '%s' failed in unattended mode." "$phase")" 2>/dev/null || true
             fi
-            ui_error "Non-interactive environment: $phase failed. Aborting."
+            ui_error "$(tf "Non-interactive environment: %s failed. Aborting." "$phase")"
             return 1
         fi
 
-        local p="${C_BOLD}Action:${C_RESET} [${C_GREEN}R${C_RESET}]etry | [${C_CYAN}E${C_RESET}]dit | [${C_YELLOW}S${C_RESET}]kip | [${C_RED}A${C_RESET}]bort: "
+        local p
+        p="${C_BOLD}$(t "Action:")${C_RESET} [${C_GREEN}R${C_RESET}]etry | [${C_CYAN}E${C_RESET}]dit | [${C_YELLOW}S${C_RESET}]kip | [${C_RED}A${C_RESET}]bort: "
         local action
         while true; do
             echo -e -n "$p"
@@ -266,7 +269,7 @@ run_with_retry() {
             case "$action" in
                 [Rr]) close_attention; attempts=0; break ;;
                 [Ee])
-                    echo -e "${C_BOLD}Edit command below (Enter to run, Ctrl+C to cancel):${C_RESET}"
+                    echo -e "${C_BOLD}$(t "Edit command below (Enter to run, Ctrl+C to cancel):")${C_RESET}"
                     local custom_cmd=""
                     if read -e -r -i "$cmd" -p "> " custom_cmd; then
                         custom_cmd=$(trim "$custom_cmd")
@@ -276,15 +279,15 @@ run_with_retry() {
                             attempts=0
                             break
                         else
-                            ui_warn "Command cannot be empty. Please enter a valid command or select another option."
+                            ui_warn "$(t "Command cannot be empty. Please enter a valid command or select another option.")"
                         fi
                     else
                         echo ""
-                        ui_info "Edit cancelled."
+                        ui_info "$(t "Edit cancelled.")"
                     fi ;;
                 [Ss]) close_attention; return 1 ;;
                 [Aa]) close_attention; exit 1 ;;
-                *) ui_warn "Invalid selection. Please enter R, E, S, or A." ;;
+                *) ui_warn "$(t "Invalid selection. Please enter R, E, S, or A.")" ;;
             esac
         done
     done

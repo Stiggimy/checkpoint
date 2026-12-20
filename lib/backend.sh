@@ -75,6 +75,7 @@ probe_backend_conf() {
         elif [[ "$val" == \'*\' && "$val" =~ ^\'.*\'$ ]]; then
             val="${val#\'}"; val="${val%\'}"
         fi
+        # shellcheck disable=SC2034
         case "$key" in
             REQUIRES_CMD) req="$val" ;;
             PROBE_ACTIVE_CMD) probe_cmd="$val" ;;
@@ -200,6 +201,7 @@ resolve_backend_conf_by_id() {
 load_backend_conf() {
     local bconf="$1"
     _reset_backend_state
+    # shellcheck disable=SC2034
     BACKEND_FILE="$bconf"
 
     if [[ -z "$bconf" || ! -f "$bconf" ]]; then
@@ -218,6 +220,7 @@ load_backend_conf() {
             val="${val#\'}"; val="${val%\'}"
         fi
 
+        # shellcheck disable=SC2034
         case "$key" in
             BACKEND_ID) BACKEND_ID="$val" ;;
             NAME) BACKEND_NAME="$val" ;;
@@ -290,12 +293,15 @@ CREATED_SNAP_ID=""
 
 backend_create_snapshot() {
     local snap_type="${1:-single}"   # single | pre | post
-    local comment="${2:-Manual snapshot}"
+    local comment="${2:-$(t "Manual snapshot")}"
     local pre_id="$3"
     CREATED_SNAP_ID=""
 
+    # shellcheck disable=SC2034
     local COMMENT="$comment"
+    # shellcheck disable=SC2034
     local SNAP_TYPE="$snap_type"
+    # shellcheck disable=SC2034
     local PRE_ID="$pre_id"
 
     # Evaluate declarative pre-create command if defined
@@ -304,7 +310,7 @@ backend_create_snapshot() {
     fi
 
     local exec_cmd="$BACKEND_CREATE_CMD"
-    if run_with_retry "Create Snapshot" "${BACKEND_ID:-backend}" "$exec_cmd"; then
+    if run_with_retry "$(t "Create Snapshot")" "${BACKEND_ID:-backend}" "$exec_cmd"; then
         if [[ -n "$BACKEND_EXTRACT_ID_REGEX" ]]; then
             CREATED_SNAP_ID=$(echo "$LAST_CMD_OUTPUT" | grep -oE "$BACKEND_EXTRACT_ID_REGEX" | tail -n 1)
         fi
@@ -332,22 +338,24 @@ backend_delete_snapshot() {
     local snap_id="$1"
     [[ -z "$snap_id" ]] && return 1
 
+    # shellcheck disable=SC2034
     local SNAPSHOT="$snap_id"
     local exec_cmd="$BACKEND_DELETE_CMD"
     exec_cmd="${exec_cmd//\$SNAPSHOT/$snap_id}"
 
-    run_with_retry "Delete Snapshot" "${BACKEND_ID:-backend}" "$exec_cmd"
+    run_with_retry "$(t "Delete Snapshot")" "${BACKEND_ID:-backend}" "$exec_cmd"
 }
 
 backend_restore_snapshot() {
     local snap_id="$1"
     [[ -z "$snap_id" || -z "$BACKEND_RESTORE_CMD" ]] && return 1
 
+    # shellcheck disable=SC2034
     local SNAPSHOT="$snap_id"
     local exec_cmd="$BACKEND_RESTORE_CMD"
     exec_cmd="${exec_cmd//\$SNAPSHOT/$snap_id}"
 
-    run_with_retry "Restore Snapshot" "${BACKEND_ID:-backend}" "$exec_cmd"
+    run_with_retry "$(t "Restore Snapshot")" "${BACKEND_ID:-backend}" "$exec_cmd"
 }
 
 backend_porcelain_output() {
@@ -367,6 +375,7 @@ backend_porcelain_output() {
         local ROOT_SUBVOL
         ROOT_SUBVOL=$(findmnt -no FSROOT / 2>/dev/null || echo "")
         [[ "$ROOT_SUBVOL" == "/" ]] && ROOT_SUBVOL=""
+        # shellcheck disable=SC2034
         local SNAPSHOT_ID="$snap_id"
         subvol_rel=$(eval echo "\"$BACKEND_SUBVOL_PATH_TEMPLATE\"")
     fi

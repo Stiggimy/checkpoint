@@ -8,4 +8,5 @@ Thumbs.db
 *.temp
 __pycache__/
 *.pyc
+.pytest_cache/
 .agents/teamwork/

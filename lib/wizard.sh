@@ -132,7 +132,7 @@ _chk_wizard_list_backend_drafts() {
         done < "$df"
         mtime=$(stat -c '%Y' "$df" 2>/dev/null || echo 0)
         [[ "$mtime" =~ ^[0-9]+$ ]] || mtime=0
-        entries+="${mtime}|${df}|${d_name:-${d_id:-(unnamed)}}|${d_cmd:-(no command)}|${d_saved:-unknown}"$'\n'
+        entries+="${mtime}|${df}|${d_name:-${d_id:-$(t "(unnamed)")}}|${d_cmd:-$(t "(no command)")}|${d_saved:-$(t "unknown")}"$'\n'
     done
     [[ -z "$entries" ]] && return 0
     printf '%s' "$entries" | sort -t'|' -k1,1nr | cut -d'|' -f2-
@@ -246,7 +246,7 @@ _chk_wizard_list_profile_drafts() {
         done < "$df"
         mtime=$(stat -c '%Y' "$df" 2>/dev/null || echo 0)
         [[ "$mtime" =~ ^[0-9]+$ ]] || mtime=0
-        entries+="${mtime}|${df}|${d_name:-${d_id:-(unnamed)}}|${d_targets:-(no targets)}|${d_saved:-unknown}"$'\n'
+        entries+="${mtime}|${df}|${d_name:-${d_id:-$(t "(unnamed)")}}|${d_targets:-$(t "(no targets)")}|${d_saved:-$(t "unknown")}"$'\n'
     done
     [[ -z "$entries" ]] && return 0
     printf '%s' "$entries" | sort -t'|' -k1,1nr | cut -d'|' -f2-
@@ -296,11 +296,11 @@ _chk_wizard_confirm_exit() {
     fi
 
     echo ""
-    ui_warn "You have unsaved setup progress."
-    echo -e "  [${C_GREEN}C${C_RESET}] Continue editing (default)"
-    echo -e "  [${C_CYAN}S${C_RESET}] Save partial draft and exit (resume later)"
-    echo -e "  [${C_RED}D${C_RESET}] Discard changes and exit"
-    echo -n -e "${C_BOLD}Choice [C/s/d]: ${C_RESET}"
+    ui_warn "$(t "You have unsaved setup progress.")"
+    echo -e "  [${C_GREEN}C${C_RESET}] $(t "Continue editing (default)")"
+    echo -e "  [${C_CYAN}S${C_RESET}] $(t "Save partial draft and exit (resume later)")"
+    echo -e "  [${C_RED}D${C_RESET}] $(t "Discard changes and exit")"
+    echo -n -e "${C_BOLD}$(t "Choice [C/s/d]:") ${C_RESET}"
 
     local choice=""
     if ! read -r -n 1 choice; then
@@ -320,12 +320,12 @@ _chk_wizard_confirm_exit() {
                 saved_path=$(_chk_wizard_save_backend_draft "$current_draft")
                 WIZ_B_DRAFT_FILE="$saved_path"
             fi
-            ui_ok "Partial draft saved to $(tilde_path "$saved_path")."
-            ui_info "Re-open this wizard anytime to resume from your draft."
+            ui_ok "$(tf "Partial draft saved to %s." "$(tilde_path "$saved_path")")"
+            ui_info "$(t "Re-open this wizard anytime to resume from your draft.")"
             WIZ_EXIT_ACTION="saved"
             ;;
         [Dd])
-            ui_info "Wizard changes discarded."
+            ui_info "$(t "Wizard changes discarded.")"
             WIZ_EXIT_ACTION="discard"
             ;;
         *)
@@ -400,9 +400,9 @@ _chk_wizard_infer_backend_from_cmd() {
     local notes=""
     if [[ -n "$auto_bin" ]]; then
         if command -v "$auto_bin" >/dev/null 2>&1; then
-            notes="Detected binary '$auto_bin' (found in PATH)"
+            notes="$(tf "Detected binary '%s' (found in PATH)" "$auto_bin")"
         else
-            notes="Detected binary '$auto_bin' (not currently in PATH)"
+            notes="$(tf "Detected binary '%s' (not currently in PATH)" "$auto_bin")"
         fi
         WIZ_B_PROBE="command -v $auto_bin >/dev/null 2>&1"
     fi
@@ -433,7 +433,7 @@ _chk_wizard_infer_backend_from_cmd() {
                 INSTANCE_VARS) WIZ_B_INSTANCE_VARS="$val" ;;
             esac
         done < "$cat_match"
-        notes+="${notes:+$'\n'}Loaded list/delete/restore defaults from catalog recipe ($(basename "$cat_match"))"
+        notes+="${notes:+$'\n'}$(tf "Loaded list/delete/restore defaults from catalog recipe (%s)" "$(basename "$cat_match")")"
     fi
 
     local raw_label="$auto_bin"
@@ -444,7 +444,7 @@ _chk_wizard_infer_backend_from_cmd() {
         raw_label="${raw_label##*/}"
     fi
     WIZ_B_ID=$(_chk_wizard_unique_backend_id "$raw_label")
-    WIZ_B_NAME="${raw_label^} (Custom)"
+    WIZ_B_NAME="$(tf "%s (Custom)" "${raw_label^}")"
     WIZ_B_INFER_NOTES="$notes"
     return 0
 }

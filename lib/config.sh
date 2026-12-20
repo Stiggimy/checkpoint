@@ -16,12 +16,14 @@ CONFIG_FILE="${CONFIG_FILE:-$CHECKPOINT_CONFIG_DIR/config}"
 # --- INTERNAL DEFAULTS ---
 USE_COLOR=true; USE_EMOJI=true; DEFAULT_KEEP_LIMIT=6
 ALWAYS_KEEP=false; ALWAYS_CLEANUP=true; ALWAYS_CREATE=true
+# shellcheck disable=SC2034
 VERBOSE=false; AUTO_RETRIES=1; INFINITE_RETRIES=false
 SNAPSHOT_DEVICE=""
 SNAPSHOT_BACKEND="auto"
 SNAPSHOT_PROFILE=""
 SELF_UPDATE_CHECK="prompt"
 STALL_TIMEOUT=0
+UI_LANG="auto"
 
 # --- BOOTSTRAP ---
 load_config() {
@@ -45,9 +47,11 @@ load_config() {
             SNAPSHOT_PROFILE) SNAPSHOT_PROFILE="$value" ;;
             SELF_UPDATE_CHECK) SELF_UPDATE_CHECK="$value" ;;
             STALL_TIMEOUT) STALL_TIMEOUT="$value" ;;
+            UI_LANG) UI_LANG="$value" ;;
         esac
     done < "$CONFIG_FILE"
     : "${SELF_UPDATE_CHECK:=prompt}"
+    : "${UI_LANG:=auto}"
 }
 
 save_config() {
@@ -67,6 +71,7 @@ SNAPSHOT_BACKEND=$SNAPSHOT_BACKEND
 SNAPSHOT_PROFILE=$SNAPSHOT_PROFILE
 SELF_UPDATE_CHECK=$SELF_UPDATE_CHECK
 STALL_TIMEOUT=$STALL_TIMEOUT
+UI_LANG=$UI_LANG
 EOF
     mv -f "$tmp_file" "$CONFIG_FILE"
 }

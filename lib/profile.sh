@@ -157,7 +157,8 @@ load_profile() {
     local pfile
     pfile=$(resolve_profile_file "$profile_id") || return 1
     PROF_FILE="$pfile"
-    PROF_ID=$(basename "$pfile" .conf)
+    PROF_ID="${pfile##*/}"
+    PROF_ID="${PROF_ID%.conf}"
     PROF_NAME="$PROF_ID"
 
     local targets_raw=""
@@ -167,7 +168,12 @@ load_profile() {
         key="${key#"${key%%[![:space:]]*}"}"; key="${key%"${key##*[![:space:]]}"}"
         val="${val#"${val%%[![:space:]]*}"}"; val="${val%"${val##*[![:space:]]}"}"
         key="${key%$'\r'}"; val="${val%$'\r'}"
-        val=$(_strip_conf_quotes "$val")
+        # Strip outer quotes inline (avoids subshell per line)
+        if [[ "$val" == \"*\" && "$val" =~ ^\".*\"$ ]]; then
+            val="${val#\"}"; val="${val%\"}"
+        elif [[ "$val" == \'*\' && "$val" =~ ^\'.*\'$ ]]; then
+            val="${val#\'}"; val="${val%\'}"
+        fi
 
         case "$key" in
             PROFILE_ID) [[ -n "$val" ]] && PROF_ID="$val" ;;
@@ -205,7 +211,7 @@ load_profile() {
     done < "$pfile"
 
     if [[ -z "$targets_raw" ]]; then
-        ui_error "Profile '$PROF_ID' defines no TARGETS."
+        ui_error "$(tf "Profile '%s' defines no TARGETS." "$PROF_ID")"
         return 1
     fi
 
@@ -214,14 +220,14 @@ load_profile() {
     local t
     IFS=',' read -r -a raw_arr <<< "$targets_raw"
     for t in "${raw_arr[@]}"; do
-        t=$(trim "$t")
+        t="${t#"${t%%[![:space:]]*}"}"; t="${t%"${t##*[![:space:]]}"}"
         [[ -z "$t" ]] && continue
         if [[ ! "$t" =~ ^[A-Za-z0-9_-]+$ ]]; then
-            ui_error "Invalid target ID '$t' in profile '$PROF_ID' (allowed: letters, digits, _, -)."
+            ui_error "$(tf "Invalid target ID '%s' in profile '%s' (allowed: letters, digits, _, -)." "$t" "$PROF_ID")"
             return 1
         fi
         if [[ -n "${seen_t[$t]:-}" ]]; then
-            ui_error "Duplicate target ID '$t' in profile '$PROF_ID'."
+            ui_error "$(tf "Duplicate target ID '%s' in profile '%s'." "$t" "$PROF_ID")"
             return 1
         fi
         seen_t["$t"]=1
@@ -232,7 +238,7 @@ load_profile() {
     done
 
     if [[ ${#PROF_TARGETS[@]} -eq 0 ]]; then
-        ui_error "Profile '$PROF_ID' contains no valid targets."
+        ui_error "$(tf "Profile '%s' contains no valid targets." "$PROF_ID")"
         return 1
     fi
 
@@ -281,7 +287,7 @@ _profile_validate_filter_targets() {
             fi
         done
         if [[ "$found" != true ]]; then
-            ui_error "Unknown target '$req' in profile '$PROF_ID' (available: ${PROF_TARGETS[*]})."
+            ui_error "$(tf "Unknown target '%s' in profile '%s' (available: %s)." "$req" "$PROF_ID" "${PROF_TARGETS[*]}")"
             return 1
         fi
     done
@@ -382,12 +388,12 @@ _profile_probe_current_backend() {
     PROF_PROBE_HINT=""
 
     if [[ -n "${BACKEND_REQUIRES_CMD:-}" ]] && ! command -v "$BACKEND_REQUIRES_CMD" >/dev/null 2>&1; then
-        PROF_PROBE_ERR="required command '$BACKEND_REQUIRES_CMD' missing"
+        PROF_PROBE_ERR="$(tf "required command '%s' missing" "$BACKEND_REQUIRES_CMD")"
         PROF_PROBE_HINT=$(_profile_render_template "${BACKEND_PROBE_FAIL_HINT:-}" "$vars_str" "$mount_point")
         return 1
     fi
     if [[ -n "${BACKEND_PROBE_ACTIVE_CMD:-}" ]] && ! eval "$BACKEND_PROBE_ACTIVE_CMD" >/dev/null 2>&1; then
-        PROF_PROBE_ERR="backend probe failed"
+        PROF_PROBE_ERR="$(t "backend probe failed")"
         PROF_PROBE_HINT=$(_profile_render_template "${BACKEND_PROBE_FAIL_HINT:-}" "$vars_str" "$mount_point")
         return 1
     fi
@@ -644,7 +650,7 @@ profile_load_manifest() {
         local t
         IFS=',' read -r -a raw_arr <<< "$targets_raw"
         for t in "${raw_arr[@]}"; do
-            t=$(trim "$t")
+            t="${t#"${t%%[![:space:]]*}"}"; t="${t%"${t##*[![:space:]]}"}"
             [[ -n "$t" ]] && MAN_TARGETS+=("$t")
         done
     fi
@@ -771,7 +777,7 @@ profile_validate_targets() {
     local t
 
     if [[ "$is_porcelain" != true ]]; then
-        ui_info "Validating profile: $PROF_NAME ($PROF_ID)"
+        ui_info "$(tf "Validating profile: %s (%s)" "$PROF_NAME" "$PROF_ID")"
     fi
 
     for t in "${PROF_TARGETS[@]}"; do
@@ -784,9 +790,9 @@ profile_validate_targets() {
         local bconf="" t_status="ok" t_msg="ready" t_hint=""
 
         if [[ -z "$bid" ]]; then
-            t_status="error"; t_msg="missing BACKEND"
+            t_status="error"; t_msg="$(t "missing BACKEND")"
         elif ! bconf=$(resolve_backend_conf_by_id "$bid"); then
-            t_status="error"; t_msg="backend '$bid' not found"
+            t_status="error"; t_msg="$(tf "backend '%s' not found" "$bid")"
         else
             load_backend_conf "$bconf" || true
             _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
@@ -801,7 +807,7 @@ profile_validate_targets() {
         if [[ "$t_status" == "ok" ]]; then
             ((ready_count++))
             if [[ "$is_porcelain" != true ]]; then
-                ui_ok "  [$t] backend=$bid role=${PROF_T_ROLE[$t]} policy=$policy — ready"
+                ui_ok "  $(tf "[%s] backend=%s role=%s policy=%s — ready" "$t" "$bid" "${PROF_T_ROLE[$t]}" "$policy")"
             fi
         else
             ((failed_count++))
@@ -809,11 +815,11 @@ profile_validate_targets() {
             [[ "$t" == "$PROF_PRIMARY_TARGET" ]] && { primary_status="error"; primary_err="$t: $t_msg"; }
             if [[ "$is_porcelain" != true ]]; then
                 if [[ "$policy" == "stop" ]]; then
-                    ui_error "  [$t] backend=${bid:-unset} role=${PROF_T_ROLE[$t]} policy=$policy — $t_msg"
+                    ui_error "  $(tf "[%s] backend=%s role=%s policy=%s — %s" "$t" "${bid:-unset}" "${PROF_T_ROLE[$t]}" "$policy" "$t_msg")"
                 else
-                    ui_warn "  [$t] backend=${bid:-unset} role=${PROF_T_ROLE[$t]} policy=$policy — $t_msg"
+                    ui_warn "  $(tf "[%s] backend=%s role=%s policy=%s — %s" "$t" "${bid:-unset}" "${PROF_T_ROLE[$t]}" "$policy" "$t_msg")"
                 fi
-                [[ -n "$t_hint" ]] && echo "     Hint: $t_hint"
+                [[ -n "$t_hint" ]] && echo "     $(tf "Hint: %s" "$t_hint")"
             fi
         fi
 
@@ -856,11 +862,11 @@ profile_print_dry_run() {
     load_profile "$profile_id" || return 1
     _profile_validate_filter_targets "$filter_csv" || return 1
 
-    echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[Dry Run: $action — Profile '$PROF_NAME' ($PROF_ID)]${C_RESET}"
-    echo "  Default failure policy: $PROF_ON_FAILURE"
-    [[ -n "$PROF_PRE_HOOK" ]] && echo "  Profile PRE_HOOK:  $PROF_PRE_HOOK"
-    [[ -n "$PROF_POST_HOOK" ]] && echo "  Profile POST_HOOK: $PROF_POST_HOOK"
-    echo "  Note: Cross-target operations run sequentially; partial success does not imply cross-target atomicity."
+    echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[$(tf "Dry Run: %s — Profile '%s' (%s)" "$action" "$PROF_NAME" "$PROF_ID")]${C_RESET}"
+    echo "  $(tf "Default failure policy: %s" "$PROF_ON_FAILURE")"
+    [[ -n "$PROF_PRE_HOOK" ]] && echo "  $(tf "Profile PRE_HOOK:  %s" "$PROF_PRE_HOOK")"
+    [[ -n "$PROF_POST_HOOK" ]] && echo "  $(tf "Profile POST_HOOK: %s" "$PROF_POST_HOOK")"
+    echo "  $(t "Note: Cross-target operations run sequentially; partial success does not imply cross-target atomicity.")"
     echo ""
 
     local -A pre_ids=()
@@ -884,11 +890,11 @@ profile_print_dry_run() {
         local policy
         policy=$(_profile_effective_on_failure "$t")
         local prim_tag=""
-        [[ "$t" == "$PROF_PRIMARY_TARGET" ]] && prim_tag=" [PRIMARY]"
-        echo "  $step. Target '$t'$prim_tag (backend=$bid, role=${PROF_T_ROLE[$t]}, mount=${PROF_T_MOUNT[$t]:--}, on_failure=$policy)"
-        [[ -n "${PROF_T_VARS[$t]:-}" ]] && echo "     Vars: ${PROF_T_VARS[$t]}"
+        [[ "$t" == "$PROF_PRIMARY_TARGET" ]] && prim_tag=" [$(t "PRIMARY")]"
+        echo "  $(tf "%d. Target '%s'%s (backend=%s, role=%s, mount=%s, on_failure=%s)" "$step" "$t" "$prim_tag" "$bid" "${PROF_T_ROLE[$t]}" "${PROF_T_MOUNT[$t]:--}" "$policy")"
+        [[ -n "${PROF_T_VARS[$t]:-}" ]] && echo "     $(tf "Vars: %s" "${PROF_T_VARS[$t]}")"
         if [[ "$action" == "create" && "$snap_type" == "post" ]]; then
-            echo "     Linked pre-ID: ${pre_ids[$t]:-(none; will fall back to single)}"
+            echo "     $(tf "Linked pre-ID: %s" "${pre_ids[$t]:-$(t "(none; will fall back to single)")}")"
         fi
         if load_backend_by_id "$bid"; then
             _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
@@ -900,29 +906,29 @@ profile_print_dry_run() {
             esac
             if [[ -n "$preview_cmd" ]]; then
                 preview_cmd=$(_profile_render_template "$preview_cmd" "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}")
-                echo "     Command: $preview_cmd"
+                echo "     $(tf "Command: %s" "$preview_cmd")"
             fi
             if _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
-                echo "     Status: ready"
+                echo "     $(t "Status: ready")"
             else
                 ((unready_count++))
                 [[ "$policy" == "stop" ]] && stop_unready=true
-                echo "     Status: NOT READY — $PROF_PROBE_ERR"
-                [[ -n "$PROF_PROBE_HINT" ]] && echo "     Hint: $PROF_PROBE_HINT"
+                echo "     $(tf "Status: NOT READY — %s" "$PROF_PROBE_ERR")"
+                [[ -n "$PROF_PROBE_HINT" ]] && echo "     $(tf "Hint: %s" "$PROF_PROBE_HINT")"
             fi
             _profile_pop_target_vars
         else
             ((unready_count++))
             [[ "$policy" == "stop" ]] && stop_unready=true
-            echo "     Status: NOT READY — backend '$bid' not found"
+            echo "     $(tf "Status: NOT READY — backend '%s' not found" "$bid")"
         fi
     done
     if [[ $unready_count -gt 0 ]]; then
         echo ""
         if [[ "$stop_unready" == true ]]; then
-            ui_warn "Dry-run note: $unready_count target(s) not ready (with on_failure=stop); real run would abort."
+            ui_warn "$(tnf "Dry-run note: %d target not ready (with on_failure=stop); real run would abort." "Dry-run note: %d targets not ready (with on_failure=stop); real run would abort." "$unready_count" "$unready_count")"
         else
-            ui_warn "Dry-run note: $unready_count target(s) not ready (with on_failure=continue); real run would skip them and create a partial group."
+            ui_warn "$(tnf "Dry-run note: %d target not ready (with on_failure=continue); real run would skip them and create a partial group." "Dry-run note: %d targets not ready (with on_failure=continue); real run would skip them and create a partial group." "$unready_count" "$unready_count")"
         fi
     fi
     echo ""
@@ -976,16 +982,16 @@ profile_create_snapshots() {
                 pre_ids["$pt"]="${MAN_T_SNAPSHOT_ID[$pt]:-}"
             done
         elif [[ "$is_porcelain" != true ]]; then
-            ui_warn "No matching pre-snapshot manifest found for reference '$pre_ref'."
+            ui_warn "$(tf "No matching pre-snapshot manifest found for reference '%s'." "$pre_ref")"
         fi
     fi
 
     if [[ -n "$PROF_PRE_HOOK" ]]; then
         if [[ "$is_porcelain" != true ]]; then
-            ui_info "Running profile pre-hook..."
+            ui_info "$(t "Running profile pre-hook...")"
         fi
         if ! _profile_run_hook "$PROF_PRE_HOOK" "profile-pre" "" "" "$group_id" "$snap_type" "$comment" "$pre_ref"; then
-            ui_error "Profile PRE_HOOK failed; aborting snapshot workflow."
+            ui_error "$(t "Profile PRE_HOOK failed; aborting snapshot workflow.")"
             if [[ "$is_porcelain" == true ]]; then
                 _reset_backend_state
                 backend_porcelain_output "error" "" "Profile PRE_HOOK failed" "$PROF_ID" "$group_id" "failed"
@@ -1027,8 +1033,8 @@ profile_create_snapshots() {
             ((failed++))
             [[ -z "$first_err" ]] && first_err="Target '$t': backend '$bid' not found."
             if [[ "$is_porcelain" != true ]]; then
-                echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Target: $t ($bid) — ${PROF_T_MOUNT[$t]:-no mount}]${C_RESET}"
-                ui_error "Target '$t': backend '$bid' not found."
+                echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[$(tf "Target: %s (%s) — %s" "$t" "$bid" "${PROF_T_MOUNT[$t]:-$(t "no mount")}")]${C_RESET}"
+                ui_error "$(tf "Target '%s': backend '%s' not found." "$t" "$bid")"
             fi
             [[ "$policy" == "stop" ]] && stop_triggered=true
             continue
@@ -1037,7 +1043,7 @@ profile_create_snapshots() {
         _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
 
         if [[ "$is_porcelain" != true ]]; then
-            echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[Target: $t ($bid) — ${PROF_T_MOUNT[$t]:-no mount}]${C_RESET}"
+            echo -e "\n$(e 📸)${C_CYAN}${C_BOLD}[$(tf "Target: %s (%s) — %s" "$t" "$bid" "${PROF_T_MOUNT[$t]:-$(t "no mount")}")]${C_RESET}"
         fi
 
         local t_ok=true
@@ -1046,12 +1052,12 @@ profile_create_snapshots() {
             [[ -z "$first_err" ]] && first_err="Target '$t': $PROF_PROBE_ERR."
             if [[ "$is_porcelain" != true ]]; then
                 if [[ "$policy" == "stop" ]]; then
-                    ui_error "Target '$t' ($bid): $PROF_PROBE_ERR."
+                    ui_error "$(tf "Target '%s' (%s): %s." "$t" "$bid" "$PROF_PROBE_ERR")"
                 else
-                    ui_warn "Target '$t' ($bid): $PROF_PROBE_ERR."
+                    ui_warn "$(tf "Target '%s' (%s): %s." "$t" "$bid" "$PROF_PROBE_ERR")"
                 fi
-                [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint: $PROF_PROBE_HINT"
-                [[ "$policy" != "stop" ]] && ui_info "Target '$t' skipped (on_failure=continue); continuing remaining targets."
+                [[ -n "$PROF_PROBE_HINT" ]] && echo "  $(tf "Hint: %s" "$PROF_PROBE_HINT")"
+                [[ "$policy" != "stop" ]] && ui_info "$(tf "Target '%s' skipped (on_failure=continue); continuing remaining targets." "$t")"
             fi
         fi
 
@@ -1062,7 +1068,7 @@ profile_create_snapshots() {
                 t_pre_id="$pre_ref"
             else
                 if [[ "$is_porcelain" != true ]]; then
-                    ui_warn "Target '$t' has no paired pre-snapshot ID; creating standalone snapshot instead of post."
+                    ui_warn "$(tf "Target '%s' has no paired pre-snapshot ID; creating standalone snapshot instead of post." "$t")"
                 fi
                 t_snap_type="single"
             fi
@@ -1073,7 +1079,7 @@ profile_create_snapshots() {
             if ! _profile_run_hook "${PROF_T_PRE_HOOK[$t]}" "target-pre" "$t" "" "$group_id" "$t_snap_type" "$comment" "$t_pre_id"; then
                 t_ok=false
                 [[ -z "$first_err" ]] && first_err="Target '$t': pre-hook failed."
-                ui_error "Target '$t' PRE_HOOK failed."
+                ui_error "$(tf "Target '%s' PRE_HOOK failed." "$t")"
             fi
         fi
 
@@ -1091,7 +1097,7 @@ profile_create_snapshots() {
                     res_status["$t"]="ok"
                     res_snap_id["$t"]="$CREATED_SNAP_ID"
                     ((succeeded++))
-                    ui_ok "Target '$t' snapshot created: ${CREATED_SNAP_ID:-done}"
+                    ui_ok "$(tf "Target '%s' snapshot created: %s" "$t" "${CREATED_SNAP_ID:-$(t "done")}")"
                 else
                     t_ok=false
                 fi
@@ -1100,7 +1106,7 @@ profile_create_snapshots() {
 
         if [[ "$t_ok" == true && -n "${PROF_T_POST_HOOK[$t]:-}" ]]; then
             if ! _profile_run_hook "${PROF_T_POST_HOOK[$t]}" "target-post" "$t" "${res_snap_id[$t]}" "$group_id" "$t_snap_type" "$comment" "$t_pre_id"; then
-                ui_warn "Target '$t' POST_HOOK exited non-zero."
+                ui_warn "$(tf "Target '%s' POST_HOOK exited non-zero." "$t")"
             fi
         fi
 
@@ -1164,10 +1170,10 @@ profile_create_snapshots() {
 
     if [[ $succeeded -gt 0 && -n "$PROF_POST_HOOK" ]]; then
         if [[ "$is_porcelain" != true ]]; then
-            ui_info "Running profile post-hook..."
+            ui_info "$(t "Running profile post-hook...")"
         fi
         _profile_run_hook "$PROF_POST_HOOK" "profile-post" "" "$primary_snap_id" "$group_id" "$snap_type" "$comment" "$pre_ref" || \
-            ui_warn "Profile POST_HOOK exited non-zero."
+            ui_warn "$(t "Profile POST_HOOK exited non-zero.")"
     fi
 
     local targets_summary=""
@@ -1203,16 +1209,16 @@ profile_create_snapshots() {
         _profile_pop_target_vars
     else
         echo ""
-        echo -e "${C_BOLD}[Profile Group Summary: $group_id ($PROF_ID)]${C_RESET}"
+        echo -e "${C_BOLD}[$(tf "Profile Group Summary: %s (%s)" "$group_id" "$PROF_ID")]${C_RESET}"
         for t in "${executed_targets[@]}"; do
             printf "  - %-12s status=%-8s id=%s\n" "$t" "${res_status[$t]}" "${res_snap_id[$t]:--}"
         done
         if [[ "$group_status" == "partial" ]]; then
-            ui_warn "Partial success ($succeeded succeeded, $failed failed, $skipped skipped). Cross-target operations are not atomic — some targets succeeded while others did not; inspect with 'checkpoint -pr $PROF_ID -l' or 'checkpoint -pr $PROF_ID -rc'."
+            ui_warn "$(tf "Partial success (%d succeeded, %d failed, %d skipped). Cross-target operations are not atomic — some targets succeeded while others did not; inspect with 'checkpoint -pr %s -l' or 'checkpoint -pr %s -rc'." "$succeeded" "$failed" "$skipped" "$PROF_ID" "$PROF_ID")"
         elif [[ "$group_status" == "ok" ]]; then
-            ui_ok "All $succeeded target snapshot(s) completed (Group ID: $group_id)."
+            ui_ok "$(tnf "All %d target snapshot completed (Group ID: %s)." "All %d target snapshots completed (Group ID: %s)." "$succeeded" "$succeeded" "$group_id")"
         else
-            ui_error "All targets failed ($failed failed, $skipped skipped)."
+            ui_error "$(tf "All targets failed (%d failed, %d skipped)." "$failed" "$skipped")"
         fi
     fi
 
@@ -1234,7 +1240,7 @@ _profile_target_live_ids_map() {
         return 2
     fi
     if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$allow_sudo_prompt"; then
-        PROF_PROBE_ERR="sudo authentication required in non-interactive mode"
+        PROF_PROBE_ERR="$(t "sudo authentication required in non-interactive mode")"
         PROF_PROBE_HINT=""
         _profile_pop_target_vars
         return 3
@@ -1279,7 +1285,7 @@ profile_list_snapshots() {
         return 0
     fi
 
-    echo -e "\n$(e 📋)${C_CYAN}${C_BOLD}[Profile Snapshot Groups: $PROF_NAME ($PROF_ID)]${C_RESET}"
+    echo -e "\n$(e 📋)${C_CYAN}${C_BOLD}[$(tf "Profile Snapshot Groups: %s (%s)" "$PROF_NAME" "$PROF_ID")]${C_RESET}"
     local -a mfiles=()
     local mf
     while IFS= read -r mf; do
@@ -1287,7 +1293,7 @@ profile_list_snapshots() {
     done < <(profile_list_manifest_files "$PROF_ID")
 
     if [[ ${#mfiles[@]} -eq 0 ]]; then
-        ui_info "No group manifests recorded yet for profile '$PROF_ID'."
+        ui_info "$(tf "No group manifests recorded yet for profile '%s'." "$PROF_ID")"
     else
         for mf in "${mfiles[@]}"; do
             profile_load_manifest "$mf" || continue
@@ -1305,33 +1311,33 @@ profile_list_snapshots() {
                 fi
             done
             printf "  ${C_YELLOW}%-28s${C_RESET} [${MAN_SNAP_TYPE:-single}/${MAN_STATUS:-?}]%b  %s\n" \
-                "$MAN_GROUP_ID" "$lock_badge" "${MAN_COMMENT:-(no comment)}"
-            printf "    Targets: %s\n" "${target_bits:-(none)}"
+                "$MAN_GROUP_ID" "$lock_badge" "${MAN_COMMENT:-$(t "(no comment)")}"
+            printf "    %s\n" "$(tf "Targets: %s" "${target_bits:-$(t "(none)")}")"
         done
     fi
 
-    echo -e "\n$(e 🗂️)${C_CYAN}${C_BOLD}[Per-Target Native Snapshots]${C_RESET}"
+    echo -e "\n$(e 🗂️)${C_CYAN}${C_BOLD}[$(t "Per-Target Native Snapshots")]${C_RESET}"
     local t
     for t in "${PROF_TARGETS[@]}"; do
         [[ "${PROF_T_ENABLED[$t]}" != true ]] && continue
         _profile_target_selected "$t" "$filter_csv" || continue
         local bid="${PROF_T_BACKEND[$t]:-}"
-        echo -e "  ${C_BOLD}Target: $t${C_RESET} (backend: $bid, role: ${PROF_T_ROLE[$t]}, mount: ${PROF_T_MOUNT[$t]:--})"
+        echo -e "  ${C_BOLD}$(tf "Target: %s" "$t")${C_RESET} $(tf "(backend: %s, role: %s, mount: %s)" "$bid" "${PROF_T_ROLE[$t]}" "${PROF_T_MOUNT[$t]:--}")"
         if ! load_backend_by_id "$bid"; then
-            ui_warn "    Backend '$bid' not found."
+            ui_warn "    $(tf "Backend '%s' not found." "$bid")"
             continue
         fi
         _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
         if ! _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
-            ui_warn "    Skipped: $PROF_PROBE_ERR"
-            [[ -n "$PROF_PROBE_HINT" ]] && echo "    Hint: $PROF_PROBE_HINT"
+            ui_warn "    $(tf "Skipped: %s" "$PROF_PROBE_ERR")"
+            [[ -n "$PROF_PROBE_HINT" ]] && echo "    $(tf "Hint: %s" "$PROF_PROBE_HINT")"
             _profile_pop_target_vars
             continue
         fi
         local list_prompt=true
         [[ "$dry_run" == true && ! -t 0 ]] && list_prompt=false
         if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$list_prompt"; then
-            ui_warn "    Skipped: sudo authentication required to list snapshots in non-interactive mode."
+            ui_warn "    $(t "Skipped: sudo authentication required to list snapshots in non-interactive mode.")"
             _profile_pop_target_vars
             continue
         fi
@@ -1339,7 +1345,7 @@ profile_list_snapshots() {
         snaps=$(backend_list_snapshots)
         _profile_pop_target_vars
         if [[ -z "$snaps" ]]; then
-            echo "    (no snapshots)"
+            echo "    $(t "(no snapshots)")"
         else
             local s_id s_desc
             while IFS='|' read -r s_id s_desc; do
@@ -1366,8 +1372,8 @@ profile_cleanup_snapshots() {
     _profile_validate_filter_targets "$filter_csv" || return 1
 
     if [[ "$is_porcelain" != true ]]; then
-        echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}[Phase: Profile Cleanup ($PROF_NAME)]${C_RESET}"
-        ui_info "Cleaning up groups & historical snapshots (Limit: $temp_limit normal)..."
+        echo -e "\n$(e 🧹)${C_CYAN}${C_BOLD}[$(tf "Phase: Profile Cleanup (%s)" "$PROF_NAME")]${C_RESET}"
+        ui_info "$(tf "Cleaning up groups & historical snapshots (Limit: %d normal)..." "$temp_limit")"
     fi
 
     local -a mfiles=()
@@ -1413,7 +1419,7 @@ profile_cleanup_snapshots() {
                 continue
             fi
             if [[ "$dry_run" == true ]]; then
-                [[ "$is_porcelain" != true ]] && echo "  [dry-run] Would delete $t snapshot '$sid' from group '$MAN_GROUP_ID'"
+                [[ "$is_porcelain" != true ]] && echo "  $(tf "[dry-run] Would delete %s snapshot '%s' from group '%s'" "$t" "$sid" "$MAN_GROUP_ID")"
                 continue
             fi
             local bid="${MAN_T_BACKEND[$t]:-${PROF_T_BACKEND[$t]:-}}"
@@ -1442,7 +1448,7 @@ profile_cleanup_snapshots() {
         else
             MAN_STATUS="partial"
             profile_write_manifest "$mf"
-            ui_warn "Group '$MAN_GROUP_ID' partially cleaned; manifest retained for $remaining_ok remaining target(s)."
+            ui_warn "$(tnf "Group '%s' partially cleaned; manifest retained for %d remaining target." "Group '%s' partially cleaned; manifest retained for %d remaining targets." "$remaining_ok" "$MAN_GROUP_ID" "$remaining_ok")"
         fi
     done
 
@@ -1456,8 +1462,8 @@ profile_cleanup_snapshots() {
         _profile_push_target_vars "${PROF_T_VARS[$t]:-}"
         if ! _profile_probe_current_backend "${PROF_T_VARS[$t]:-}" "${PROF_T_MOUNT[$t]:-}"; then
             if [[ "$is_porcelain" != true ]]; then
-                ui_warn "Skipping historical cleanup for target '$t' ($bid): $PROF_PROBE_ERR."
-                [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint: $PROF_PROBE_HINT"
+                ui_warn "$(tf "Skipping historical cleanup for target '%s' (%s): %s." "$t" "$bid" "$PROF_PROBE_ERR")"
+                [[ -n "$PROF_PROBE_HINT" ]] && echo "  $(tf "Hint: %s" "$PROF_PROBE_HINT")"
             fi
             _profile_pop_target_vars
             continue
@@ -1466,7 +1472,7 @@ profile_cleanup_snapshots() {
         [[ "$dry_run" == true && ! -t 0 ]] && allow_prompt=false
         if ! _profile_can_run_sudo_cmd "${BACKEND_LIST_CMD:-}" "$allow_prompt"; then
             if [[ "$is_porcelain" != true ]]; then
-                ui_warn "Skipping live snapshot cleanup inspection for target '$t' (sudo required in non-interactive mode)."
+                ui_warn "$(tf "Skipping live snapshot cleanup inspection for target '%s' (sudo required in non-interactive mode)." "$t")"
             fi
             _profile_pop_target_vars
             continue
@@ -1492,9 +1498,9 @@ profile_cleanup_snapshots() {
             ((n_count++))
             if [[ $n_count -gt $t_limit ]]; then
                 if [[ "$dry_run" == true ]]; then
-                    [[ "$is_porcelain" != true ]] && echo "  [dry-run] Would delete historical/unmanaged $t snapshot '$s_id'"
+                    [[ "$is_porcelain" != true ]] && echo "  $(tf "[dry-run] Would delete historical/unmanaged %s snapshot '%s'" "$t" "$s_id")"
                 else
-                    [[ "$is_porcelain" != true ]] && echo -e "$(e 🗑️)${C_RED}Deleting ($t):${C_RESET} ${C_YELLOW}$s_id${C_RESET}"
+                    [[ "$is_porcelain" != true ]] && echo -e "$(e 🗑️)${C_RED}$(tf "Deleting (%s):" "$t")${C_RESET} ${C_YELLOW}$s_id${C_RESET}"
                     backend_delete_snapshot "$s_id" && ((del_native++))
                 fi
             fi
@@ -1503,8 +1509,8 @@ profile_cleanup_snapshots() {
     done
 
     if [[ "$is_porcelain" != true && "$dry_run" != true ]]; then
-        [[ $skipped_groups -gt 0 ]] && ui_info "Skipped $skipped_groups protected [KEEP] group(s)."
-        ui_ok "Profile cleanup finished: $del_groups group(s) removed, $del_native historical snapshot(s) pruned."
+        [[ $skipped_groups -gt 0 ]] && ui_info "$(tnf "Skipped %d protected [KEEP] group." "Skipped %d protected [KEEP] groups." "$skipped_groups" "$skipped_groups")"
+        ui_ok "$(tf "Profile cleanup finished: %d group(s) removed, %d historical snapshot(s) pruned." "$del_groups" "$del_native")"
     fi
     return 0
 }
@@ -1522,7 +1528,7 @@ profile_delete_snapshot() {
     local mf=""
     if [[ -n "$query" ]]; then
         mf=$(profile_find_manifest_by_query "$query" "$PROF_ID") || {
-            ui_info "No group manifest matched '$query' for profile '$PROF_ID'."
+            ui_info "$(tf "No group manifest matched '%s' for profile '%s'." "$query" "$PROF_ID")"
             return 0
         }
     else
@@ -1532,27 +1538,27 @@ profile_delete_snapshot() {
             [[ -n "$cand" ]] && mfiles+=("$cand")
         done < <(profile_list_manifest_files "$PROF_ID")
         if [[ ${#mfiles[@]} -eq 0 ]]; then
-            ui_info "No snapshot groups found for profile '$PROF_ID'."
+            ui_info "$(tf "No snapshot groups found for profile '%s'." "$PROF_ID")"
             return 0
         fi
         if ! ensure_fzf || [[ ! -t 0 ]]; then
-            ui_error "Interactive group deletion requires fzf and a terminal. Provide a query: checkpoint -pr $PROF_ID -d <query>"
+            ui_error "$(tf "Interactive group deletion requires fzf and a terminal. Provide a query: checkpoint -pr %s -d <query>" "$PROF_ID")"
             return 1
         fi
         local menu_lines=""
         for cand in "${mfiles[@]}"; do
             profile_load_manifest "$cand" || continue
-            menu_lines+="${MAN_GROUP_ID} | ${MAN_SNAP_TYPE} | ${MAN_COMMENT:-(no comment)}"$'\t'"${cand}"$'\n'
+            menu_lines+="${MAN_GROUP_ID} | ${MAN_SNAP_TYPE} | ${MAN_COMMENT:-$(t "(no comment)")}"$'\t'"${cand}"$'\n'
         done
         local picked
-        picked=$(printf '%s' "$menu_lines" | fzf --delimiter=$'\t' --with-nth=1 --height 45% --reverse --header "Select snapshot group to delete (ESC to cancel)")
-        [[ -z "$picked" ]] && { ui_info "Cancelled."; return 0; }
+        picked=$(printf '%s' "$menu_lines" | fzf --delimiter=$'\t' --with-nth=1 --height 45% --reverse --header "$(t "Select snapshot group to delete (ESC to cancel)")")
+        [[ -z "$picked" ]] && { ui_info "$(t "Cancelled.")"; return 0; }
         mf="${picked#*$'\t'}"
     fi
 
     profile_load_manifest "$mf" || return 1
     if _profile_is_protected_manifest && [[ "$force_delete" != true ]]; then
-        ui_error "Snapshot group '$MAN_GROUP_ID' is protected ([KEEP]). Use -f/--force-delete to override."
+        ui_error "$(tf "Snapshot group '%s' is protected ([KEEP]). Use -f/--force-delete to override." "$MAN_GROUP_ID")"
         return 1
     fi
 
@@ -1565,28 +1571,28 @@ profile_delete_snapshot() {
     done
 
     if [[ ${#targets_to_del[@]} -eq 0 ]]; then
-        ui_info "No matching active target snapshots to delete in group '$MAN_GROUP_ID'."
+        ui_info "$(tf "No matching active target snapshots to delete in group '%s'." "$MAN_GROUP_ID")"
         return 0
     fi
 
-    echo -e "\n${C_BOLD}Targeted Group Deletion ($PROF_ID)${C_RESET}\n──────────────────────────────────────────────────"
-    echo "  Group ID: $MAN_GROUP_ID"
-    echo "  Comment:  ${MAN_COMMENT:-(none)}"
+    echo -e "\n${C_BOLD}$(tf "Targeted Group Deletion (%s)" "$PROF_ID")${C_RESET}\n$(ui_rule 50)"
+    echo "  $(tf "Group ID: %s" "$MAN_GROUP_ID")"
+    echo "  $(tf "Comment:  %s" "${MAN_COMMENT:-$(t "(none)")}")"
     for t in "${targets_to_del[@]}"; do
-        echo "  - $t (${MAN_T_BACKEND[$t]:-}): ${MAN_T_SNAPSHOT_ID[$t]}"
+        echo "  • $t (${MAN_T_BACKEND[$t]:-}): ${MAN_T_SNAPSHOT_ID[$t]}"
     done
-    echo "──────────────────────────────────────────────────"
+    ui_rule 50
 
     if [[ "$dry_run" == true ]]; then
-        ui_info "[dry-run] No snapshots deleted."
+        ui_info "$(t "[dry-run] No snapshots deleted.")"
         return 0
     fi
 
     local confirm=""
-    echo -n -e "${C_BOLD}${C_RED}Permanently delete these snapshot(s)? [y/N] ${C_RESET}"
+    echo -n -e "${C_BOLD}${C_RED}$(t "Permanently delete these snapshot(s)? [y/N]") ${C_RESET}"
     read -r confirm
-    if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-        ui_info "Deletion aborted."
+    if ! i18n_is_yes "$confirm"; then
+        ui_info "$(t "Deletion aborted.")"
         return 0
     fi
 
@@ -1599,10 +1605,10 @@ profile_delete_snapshot() {
             if backend_delete_snapshot "$sid"; then
                 MAN_T_STATUS["$t"]="deleted"
                 MAN_T_SNAPSHOT_ID["$t"]=""
-                ui_ok "Deleted $t snapshot '$sid'."
+                ui_ok "$(tf "Deleted %s snapshot '%s'." "$t" "$sid")"
             else
                 del_fail=true
-                ui_error "Failed to delete $t snapshot '$sid'."
+                ui_error "$(tf "Failed to delete %s snapshot '%s'." "$t" "$sid")"
             fi
             _profile_pop_target_vars
         else
@@ -1617,11 +1623,11 @@ profile_delete_snapshot() {
 
     if [[ $remaining -eq 0 ]]; then
         rm -f "$mf"
-        ui_ok "Group manifest '$MAN_GROUP_ID' removed."
+        ui_ok "$(tf "Group manifest '%s' removed." "$MAN_GROUP_ID")"
     else
         MAN_STATUS="partial"
         profile_write_manifest "$mf"
-        ui_info "Updated group manifest '$MAN_GROUP_ID' ($remaining target(s) still present)."
+        ui_info "$(tnf "Updated group manifest '%s' (%d target still present)." "Updated group manifest '%s' (%d targets still present)." "$remaining" "$MAN_GROUP_ID" "$remaining")"
     fi
 
     [[ "$del_fail" == true ]] && return 1
@@ -1635,7 +1641,7 @@ profile_reconcile() {
 
     load_profile "$profile_id" || return 1
 
-    echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[Profile Reconcile: $PROF_NAME ($PROF_ID)]${C_RESET}"
+    echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[$(tf "Profile Reconcile: %s (%s)" "$PROF_NAME" "$PROF_ID")]${C_RESET}"
 
     # Cache live native snapshot IDs per target
     declare -A live_ids=()
@@ -1654,10 +1660,10 @@ profile_reconcile() {
                 live_ids["$t:$sid"]=1
             done
         elif [[ $live_rc -eq 2 ]]; then
-            ui_warn "Target '$t' skipped during live check: $PROF_PROBE_ERR."
-            [[ -n "$PROF_PROBE_HINT" ]] && echo "  Hint: $PROF_PROBE_HINT"
+            ui_warn "$(tf "Target '%s' skipped during live check: %s." "$t" "$PROF_PROBE_ERR")"
+            [[ -n "$PROF_PROBE_HINT" ]] && echo "  $(tf "Hint: %s" "$PROF_PROBE_HINT")"
         elif [[ $live_rc -eq 3 ]]; then
-            ui_warn "Target '$t' live listing skipped: $PROF_PROBE_ERR."
+            ui_warn "$(tf "Target '%s' live listing skipped: %s." "$t" "$PROF_PROBE_ERR")"
         fi
     done
 
@@ -1687,18 +1693,18 @@ profile_reconcile() {
             if [[ "$prune_manifests" == true && "$dry_run" != true ]]; then
                 rm -f "$mf"
                 ((pruned++))
-                ui_ok "  Pruned stale manifest: $MAN_GROUP_ID (all native snapshots missing)"
+                ui_ok "  $(tf "Pruned stale manifest: %s (all native snapshots missing)" "$MAN_GROUP_ID")"
             elif [[ "$prune_manifests" == true ]]; then
-                ui_info "  [dry-run] Stale manifest would be pruned: $MAN_GROUP_ID"
+                ui_info "  $(tf "[dry-run] Stale manifest would be pruned: %s" "$MAN_GROUP_ID")"
             else
-                ui_warn "  Stale manifest: $MAN_GROUP_ID (all native snapshots missing; pass -pm/--prune-manifests to remove)"
+                ui_warn "  $(tf "Stale manifest: %s (all native snapshots missing; pass -pm/--prune-manifests to remove)" "$MAN_GROUP_ID")"
             fi
         elif [[ $missing -gt 0 || "$MAN_STATUS" == "partial" ]]; then
             ((partial_count++))
-            ui_warn "  Partial manifest: $MAN_GROUP_ID ($present present, $missing missing)"
+            ui_warn "  $(tf "Partial manifest: %s (%d present, %d missing)" "$MAN_GROUP_ID" "$present" "$missing")"
         else
             ((ok_count++))
-            ui_ok "  Healthy manifest: $MAN_GROUP_ID ($present target snapshot(s) present)"
+            ui_ok "  $(tnf "Healthy manifest: %s (%d target snapshot present)" "Healthy manifest: %s (%d target snapshots present)" "$present" "$MAN_GROUP_ID" "$present")"
         fi
     done
 
@@ -1708,11 +1714,11 @@ profile_reconcile() {
         if [[ -z "${managed_ids[$key]:-}" ]]; then
             ((orphan_count++))
             local ot="${key%%:*}" osid="${key#*:}"
-            echo "  Unmanaged/historical native snapshot: target=$ot id=$osid"
+            echo "  $(tf "Unmanaged/historical native snapshot: target=%s id=%s" "$ot" "$osid")"
         fi
     done
 
-    ui_info "Summary: $ok_count healthy, $partial_count partial, $stale_count stale ($pruned pruned), $orphan_count unmanaged native snapshot(s)."
+    ui_info "$(tf "Summary: %d healthy, %d partial, %d stale (%d pruned), %d unmanaged native snapshot(s)." "$ok_count" "$partial_count" "$stale_count" "$pruned" "$orphan_count")"
     return 0
 }
 
@@ -1729,7 +1735,7 @@ profile_restore_snapshot() {
     local mf=""
     if [[ -n "$query" ]]; then
         mf=$(profile_find_manifest_by_query "$query" "$PROF_ID") || {
-            ui_error "No snapshot group matched '$query' for profile '$PROF_ID'."
+            ui_error "$(tf "No snapshot group matched '%s' for profile '%s'." "$query" "$PROF_ID")"
             return 1
         }
     else
@@ -1739,21 +1745,21 @@ profile_restore_snapshot() {
             [[ -n "$cand" ]] && mfiles+=("$cand")
         done < <(profile_list_manifest_files "$PROF_ID")
         if [[ ${#mfiles[@]} -eq 0 ]]; then
-            ui_error "No snapshot groups recorded for profile '$PROF_ID'."
+            ui_error "$(tf "No snapshot groups recorded for profile '%s'." "$PROF_ID")"
             return 1
         fi
         if ! ensure_fzf || [[ ! -t 0 ]]; then
-            ui_error "Restore requires a snapshot group query/ID in non-interactive mode (e.g. checkpoint -pr $PROF_ID restore <id> -tg <target>)."
+            ui_error "$(tf "Restore requires a snapshot group query/ID in non-interactive mode (e.g. checkpoint -pr %s restore <id> -tg <target>)." "$PROF_ID")"
             return 1
         fi
         local menu_lines=""
         for cand in "${mfiles[@]}"; do
             profile_load_manifest "$cand" || continue
-            menu_lines+="${MAN_GROUP_ID} | ${MAN_SNAP_TYPE} | ${MAN_COMMENT:-(no comment)}"$'\t'"${cand}"$'\n'
+            menu_lines+="${MAN_GROUP_ID} | ${MAN_SNAP_TYPE} | ${MAN_COMMENT:-$(t "(no comment)")}"$'\t'"${cand}"$'\n'
         done
         local picked
-        picked=$(printf '%s' "$menu_lines" | fzf --delimiter=$'\t' --with-nth=1 --height 45% --reverse --header "Select snapshot group to inspect for restore (ESC to cancel)")
-        [[ -z "$picked" ]] && { ui_info "Cancelled."; return 0; }
+        picked=$(printf '%s' "$menu_lines" | fzf --delimiter=$'\t' --with-nth=1 --height 45% --reverse --header "$(t "Select snapshot group to inspect for restore (ESC to cancel)")")
+        [[ -z "$picked" ]] && { ui_info "$(t "Cancelled.")"; return 0; }
         mf="${picked#*$'\t'}"
     fi
 
@@ -1770,18 +1776,18 @@ profile_restore_snapshot() {
             req=$(trim "$req")
             [[ -z "$req" ]] && continue
             if [[ "${MAN_T_STATUS[$req]:-}" != "ok" || -z "${MAN_T_SNAPSHOT_ID[$req]:-}" ]]; then
-                ui_error "Target '$req' has no restorable snapshot in group '$MAN_GROUP_ID'."
+                ui_error "$(tf "Target '%s' has no restorable snapshot in group '%s'." "$req" "$MAN_GROUP_ID")"
                 return 1
             fi
             selected_targets+=("$req")
         done
     else
         if [[ ! -t 0 ]]; then
-            ui_error "Safe restore guard: in non-interactive mode, select restore target(s) explicitly with -tg/--target <id> so personal/data targets are never silently rolled back."
+            ui_error "$(t "Safe restore guard: in non-interactive mode, select restore target(s) explicitly with -tg/--target <id> so personal/data targets are never silently rolled back.")"
             return 1
         fi
-        echo -e "\n${C_BOLD}Interactive Per-Target Restore Selection ($MAN_GROUP_ID)${C_RESET}"
-        echo "Each target must be confirmed independently."
+        echo -e "\n${C_BOLD}$(tf "Interactive Per-Target Restore Selection (%s)" "$MAN_GROUP_ID")${C_RESET}"
+        printf '%s\n' "$(t "Each target must be confirmed independently.")"
         for t in "${MAN_TARGETS[@]}"; do
             [[ "${MAN_T_STATUS[$t]:-}" != "ok" || -z "${MAN_T_SNAPSHOT_ID[$t]:-}" ]] && continue
             local role="${MAN_T_ROLE[$t]:-system}"
@@ -1789,31 +1795,31 @@ profile_restore_snapshot() {
             local bid="${MAN_T_BACKEND[$t]:-}"
             local sid="${MAN_T_SNAPSHOT_ID[$t]}"
             echo ""
-            echo "  Target: $t (backend=$bid, role=$role, mount=$mount, snapshot=$sid)"
+            echo "  $(tf "Target: %s (backend=%s, role=%s, mount=%s, snapshot=%s)" "$t" "$bid" "$role" "$mount" "$sid")"
             if [[ "$role" == "data" ]]; then
-                ui_warn "  Personal data target ($mount) — skipped unless explicitly confirmed!"
+                ui_warn "  $(tf "Personal data target (%s) — skipped unless explicitly confirmed!" "$mount")"
             fi
             local ans=""
-            echo -n "  Restore target '$t'? [y/N]: "
+            echo -n "  $(tf "Restore target '%s'? [y/N]: " "$t")"
             read -r ans
-            [[ "$ans" =~ ^[Yy]$ ]] && selected_targets+=("$t")
+            i18n_is_yes "$ans" && selected_targets+=("$t")
         done
         if [[ ${#selected_targets[@]} -eq 0 ]]; then
-            ui_info "No targets selected for restoration."
+            ui_info "$(t "No targets selected for restoration.")"
             return 0
         fi
     fi
 
     if [[ "$dry_run" == true ]]; then
-        echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[Dry Run: Restore — Group '$MAN_GROUP_ID' ($PROF_ID)]${C_RESET}"
+        echo -e "\n$(e 🔍)${C_CYAN}${C_BOLD}[$(tf "Dry Run: Restore — Group '%s' (%s)" "$MAN_GROUP_ID" "$PROF_ID")]${C_RESET}"
         for t in "${selected_targets[@]}"; do
             local bid="${MAN_T_BACKEND[$t]:-${PROF_T_BACKEND[$t]:-}}"
             local sid="${MAN_T_SNAPSHOT_ID[$t]}"
-            echo "  - Target '$t' (role=${MAN_T_ROLE[$t]:-}, mount=${MAN_T_MOUNT[$t]:--}, snapshot=$sid)"
+            echo "  - $(tf "Target '%s' (role=%s, mount=%s, snapshot=%s)" "$t" "${MAN_T_ROLE[$t]:-}" "${MAN_T_MOUNT[$t]:--}" "$sid")"
             if load_backend_by_id "$bid"; then
                 _profile_push_target_vars "${MAN_T_VARS[$t]:-${PROF_T_VARS[$t]:-}}"
                 local cmd="${BACKEND_RESTORE_CMD//\$SNAPSHOT/$sid}"
-                echo "    Command: ${cmd:-(RESTORE_CMD not defined for backend $bid)}"
+                echo "    $(tf "Command: %s" "${cmd:-$(tf "(RESTORE_CMD not defined for backend %s)" "$bid")}")"
                 _profile_pop_target_vars
             fi
         done
@@ -1821,15 +1827,15 @@ profile_restore_snapshot() {
     fi
 
     if [[ -n "$filter_csv" && "$force_confirm" != true ]]; then
-        echo -e "\n${C_BOLD}Targeted Restore Confirmation ($MAN_GROUP_ID)${C_RESET}"
+        echo -e "\n${C_BOLD}$(tf "Targeted Restore Confirmation (%s)" "$MAN_GROUP_ID")${C_RESET}"
         for t in "${selected_targets[@]}"; do
             echo "  - $t (role=${MAN_T_ROLE[$t]:-}, mount=${MAN_T_MOUNT[$t]:--}, snapshot=${MAN_T_SNAPSHOT_ID[$t]})"
         done
         local confirm=""
-        echo -n -e "${C_BOLD}${C_RED}Proceed with restoring ONLY the target(s) listed above? [y/N] ${C_RESET}"
+        echo -n -e "${C_BOLD}${C_RED}$(t "Proceed with restoring ONLY the target(s) listed above? [y/N]") ${C_RESET}"
         read -r confirm
-        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-            ui_info "Restore cancelled."
+        if ! i18n_is_yes "$confirm"; then
+            ui_info "$(t "Restore cancelled.")"
             return 0
         fi
     fi
@@ -1839,20 +1845,20 @@ profile_restore_snapshot() {
         local bid="${MAN_T_BACKEND[$t]:-${PROF_T_BACKEND[$t]:-}}"
         local sid="${MAN_T_SNAPSHOT_ID[$t]}"
         if ! load_backend_by_id "$bid"; then
-            ui_error "Target '$t': backend '$bid' not found."
+            ui_error "$(tf "Target '%s': backend '%s' not found." "$t" "$bid")"
             restore_fail=true
             continue
         fi
         if [[ -z "$BACKEND_RESTORE_CMD" ]]; then
-            ui_error "Target '$t' ($bid): RESTORE_CMD is not defined in backend recipe; restore manually."
+            ui_error "$(tf "Target '%s' (%s): RESTORE_CMD is not defined in backend recipe; restore manually." "$t" "$bid")"
             restore_fail=true
             continue
         fi
         _profile_push_target_vars "${MAN_T_VARS[$t]:-${PROF_T_VARS[$t]:-}}"
         if backend_restore_snapshot "$sid"; then
-            ui_ok "Restored target '$t' to snapshot '$sid'."
+            ui_ok "$(tf "Restored target '%s' to snapshot '%s'." "$t" "$sid")"
         else
-            ui_error "Restore failed for target '$t' (snapshot '$sid')."
+            ui_error "$(tf "Restore failed for target '%s' (snapshot '%s')." "$t" "$sid")"
             restore_fail=true
         fi
         _profile_pop_target_vars
@@ -1870,24 +1876,24 @@ profile_copy() {
     local new_name="${3:-}"
 
     if [[ -z "$src_id" || -z "$new_id" ]]; then
-        ui_error "Usage: checkpoint profile copy <source_id> <new_id> [display_name]"
+        ui_error "$(t "Usage: checkpoint profile copy <source_id> <new_id> [display_name]")"
         return 1
     fi
     if [[ ! "$new_id" =~ ^[A-Za-z0-9_-]+$ ]]; then
-        ui_error "Invalid profile ID '$new_id' (allowed: letters, digits, _, -)."
+        ui_error "$(tf "Invalid profile ID '%s' (allowed: letters, digits, _, -)." "$new_id")"
         return 1
     fi
 
     local src_file
     src_file=$(resolve_profile_file "$src_id") || {
-        ui_error "Source profile '$src_id' not found."
+        ui_error "$(tf "Source profile '%s' not found." "$src_id")"
         return 1
     }
 
     local user_dir="${PROFILES_USER_DIR:-$CHECKPOINT_CONFIG_DIR/profiles.d}"
     local dest_file="$user_dir/${new_id}.conf"
     if [[ -e "$dest_file" ]]; then
-        ui_error "Profile '$new_id' already exists at $(tilde_path "$dest_file")."
+        ui_error "$(tf "Profile '%s' already exists at %s." "$new_id" "$(tilde_path "$dest_file")")"
         return 1
     fi
 
@@ -1913,7 +1919,7 @@ profile_copy() {
         fi
     } > "$tmp_file" && mv -f "$tmp_file" "$dest_file"
 
-    ui_ok "Copied profile '$src_id' to '$new_id' ($(tilde_path "$dest_file"))."
+    ui_ok "$(tf "Copied profile '%s' to '%s' (%s)." "$src_id" "$new_id" "$(tilde_path "$dest_file")")"
     return 0
 }
 
@@ -1922,7 +1928,7 @@ profile_delete() {
     local force="${2:-false}"
 
     if [[ -z "$profile_id" ]]; then
-        ui_error "Usage: checkpoint profile delete <name> [-f|--force-delete]"
+        ui_error "$(t "Usage: checkpoint profile delete <name> [-f|--force-delete]")"
         return 1
     fi
 
@@ -1932,19 +1938,19 @@ profile_delete() {
         local cat_dir
         cat_dir=$(get_profiles_catalog_dir)
         if [[ -n "$cat_dir" && -f "$cat_dir/${profile_id}.conf" ]]; then
-            ui_error "Cannot delete built-in catalog profile '$profile_id'. Only custom profiles in $(tilde_path "$user_dir") can be deleted."
+            ui_error "$(tf "Cannot delete built-in catalog profile '%s'. Only custom profiles in %s can be deleted." "$profile_id" "$(tilde_path "$user_dir")")"
         else
-            ui_error "Custom profile '$profile_id' not found in $(tilde_path "$user_dir")."
+            ui_error "$(tf "Custom profile '%s' not found in %s." "$profile_id" "$(tilde_path "$user_dir")")"
         fi
         return 1
     fi
 
     if [[ "$force" != true ]]; then
         local confirm=""
-        echo -n -e "${C_BOLD}${C_RED}Delete custom profile '$profile_id' ($(tilde_path "$target_file"))? [y/N] ${C_RESET}"
+        echo -n -e "${C_BOLD}${C_RED}$(tf "Delete custom profile '%s' (%s)? [y/N]" "$profile_id" "$(tilde_path "$target_file")") ${C_RESET}"
         read -r confirm
-        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-            ui_info "Profile deletion cancelled."
+        if ! i18n_is_yes "$confirm"; then
+            ui_info "$(t "Profile deletion cancelled.")"
             return 0
         fi
     fi
@@ -1953,30 +1959,30 @@ profile_delete() {
     if [[ "${SNAPSHOT_PROFILE:-}" == "$profile_id" ]]; then
         SNAPSHOT_PROFILE=""
         save_config
-        ui_info "Reverted active profile to single-backend default."
+        ui_info "$(t "Reverted active profile to single-backend default.")"
     fi
-    ui_ok "Deleted custom profile '$profile_id'."
+    ui_ok "$(tf "Deleted custom profile '%s'." "$profile_id")"
     return 0
 }
 
 _profile_cli_help() {
-    echo -e "${C_YELLOW}${C_BOLD}checkpoint profile — Multi-Target Snapshot Profiles${C_RESET}"
-    echo "Coordinate snapshots across multiple locations or tools (for example, / and /home)"
-    echo "from one profile instead of manually running separate snapshot commands."
+    echo -e "${C_YELLOW}${C_BOLD}$(t "checkpoint profile — Multi-Target Snapshot Profiles")${C_RESET}"
+    printf '%s\n' "$(t "Coordinate snapshots across multiple locations or tools (for example, / and /home)")"
+    printf '%s\n' "$(t "from one profile instead of manually running separate snapshot commands.")"
     echo ""
-    echo -e "${C_BOLD}Usage:${C_RESET}"
-    echo "  checkpoint profile                  Open the interactive profile manager (requires fzf)"
-    echo "  checkpoint profile <subcommand>     Run a profile management command directly"
+    echo -e "${C_BOLD}$(t "Usage:")${C_RESET}"
+    echo "  $(t "checkpoint profile                  Open the interactive profile manager (requires fzf)")"
+    echo "  $(t "checkpoint profile <subcommand>     Run a profile management command directly")"
     echo ""
-    echo -e "${C_BOLD}Subcommands:${C_RESET}"
-    print_help_entry "📋" "$C_CYAN" "list" "List all available profiles (user and built-in catalog)."
-    print_help_entry "🔎" "$C_CYAN" "show [name]" "Inspect a profile's targets, backends, mounts, and policies."
-    print_help_entry "🔍" "$C_CYAN" "check [name] [-tg <id>] [-p]" "Verify all targets in a profile are installed and ready."
-    print_help_entry "⚡" "$C_CYAN" "use <name|none>" "Set the active profile persistently (or 'none' for single-backend)."
-    print_help_entry "📄" "$C_CYAN" "copy <src> <new> [title]" "Copy a profile into ~/.config/checkpoint/profiles.d/ to customize it."
-    print_help_entry "🗑️" "$C_CYAN" "delete <name> [-f]" "Remove a custom profile from ~/.config/checkpoint/profiles.d/."
-    print_help_entry "🧹" "$C_CYAN" "reconcile [name] [-pm] [-n]" "Check manifests against live snapshots (-pm prunes stale records)."
-    print_help_entry "❓" "$C_CYAN" "-h, --help" "Show this profile help screen."
+    echo -e "${C_BOLD}$(t "Subcommands:")${C_RESET}"
+    print_help_entry "📋" "$C_CYAN" "list" "$(t "List all available profiles (user and built-in catalog).")"
+    print_help_entry "🔎" "$C_CYAN" "show [name]" "$(t "Inspect a profile's targets, backends, mounts, and policies.")"
+    print_help_entry "🔍" "$C_CYAN" "check [name] [-tg <id>] [-p]" "$(t "Verify all targets in a profile are installed and ready.")"
+    print_help_entry "⚡" "$C_CYAN" "use <name|none>" "$(t "Set the active profile persistently (or 'none' for single-backend).")"
+    print_help_entry "📄" "$C_CYAN" "copy <src> <new> [title]" "$(t "Copy a profile into ~/.config/checkpoint/profiles.d/ to customize it.")"
+    print_help_entry "🗑️" "$C_CYAN" "delete <name> [-f]" "$(t "Remove a custom profile from ~/.config/checkpoint/profiles.d/.")"
+    print_help_entry "🧹" "$C_CYAN" "reconcile [name] [-pm] [-n]" "$(t "Check manifests against live snapshots (-pm prunes stale records).")"
+    print_help_entry "❓" "$C_CYAN" "-h, --help" "$(t "Show this profile help screen.")"
 }
 
 # --- Profile Subcommand Router ---
@@ -1998,27 +2004,27 @@ profile_cli() {
             _profile_cli_help
             return 0 ;;
         list)
-            echo -e "${C_BOLD}Available Snapshot Profiles:${C_RESET}"
+            echo -e "${C_BOLD}$(t "Available Snapshot Profiles:")${C_RESET}"
             local pid psource pname ptargets
             local any=false
             while IFS='|' read -r pid psource pname ptargets _; do
                 [[ -z "$pid" ]] && continue
                 any=true
                 local active_tag=""
-                [[ "${SNAPSHOT_PROFILE:-}" == "$pid" ]] && active_tag=" ${C_GREEN}[ACTIVE]${C_RESET}"
+                [[ "${SNAPSHOT_PROFILE:-}" == "$pid" ]] && active_tag=" ${C_GREEN}[$(t "ACTIVE")]${C_RESET}"
                 printf "  %-18s (%s) — %s [targets: %s]%b\n" "$pid" "$psource" "$pname" "$ptargets" "$active_tag"
             done < <(list_available_profiles)
-            [[ "$any" != true ]] && ui_info "No snapshot profiles found."
+            [[ "$any" != true ]] && ui_info "$(t "No snapshot profiles found.")"
             return 0 ;;
         show)
             local pid="${1:-$SNAPSHOT_PROFILE}"
-            [[ -z "$pid" ]] && { ui_error "Usage: checkpoint profile show <name>"; return 1; }
+            [[ -z "$pid" ]] && { ui_error "$(t "Usage: checkpoint profile show <name>")"; return 1; }
             load_profile "$pid" || return 1
-            echo -e "${C_BOLD}Profile: $PROF_NAME ($PROF_ID)${C_RESET}"
-            [[ -n "$PROF_DESCRIPTION" ]] && echo "  Desc:       $PROF_DESCRIPTION"
-            echo "  File:       $PROF_FILE"
-            echo "  On Failure: $PROF_ON_FAILURE"
-            echo "  Primary:    $PROF_PRIMARY_TARGET"
+            echo -e "${C_BOLD}$(tf "Profile: %s (%s)" "$PROF_NAME" "$PROF_ID")${C_RESET}"
+            [[ -n "$PROF_DESCRIPTION" ]] && echo "  $(tf "Desc:       %s" "$PROF_DESCRIPTION")"
+            echo "  $(tf "File:       %s" "$PROF_FILE")"
+            echo "  $(tf "On Failure: %s" "$PROF_ON_FAILURE")"
+            echo "  $(tf "Primary:    %s" "$PROF_PRIMARY_TARGET")"
             local t
             for t in "${PROF_TARGETS[@]}"; do
                 echo "  - $t: backend=${PROF_T_BACKEND[$t]:-}, role=${PROF_T_ROLE[$t]}, mount=${PROF_T_MOUNT[$t]:--}, enabled=${PROF_T_ENABLED[$t]}, vars=${PROF_T_VARS[$t]:--}"
@@ -2033,22 +2039,22 @@ profile_cli() {
                     *) pid="$1"; shift ;;
                 esac
             done
-            [[ -z "$pid" ]] && { ui_error "Usage: checkpoint profile check <name>"; return 1; }
+            [[ -z "$pid" ]] && { ui_error "$(t "Usage: checkpoint profile check <name>")"; return 1; }
             profile_validate_targets "$pid" "$is_p" "$filter"
             return $? ;;
         use)
             local pid="${1:-}"
-            [[ -z "$pid" ]] && { ui_error "Usage: checkpoint profile use <name|none>"; return 1; }
+            [[ -z "$pid" ]] && { ui_error "$(t "Usage: checkpoint profile use <name|none>")"; return 1; }
             if [[ "$pid" == "none" || "$pid" == "single" || "$pid" == "off" ]]; then
                 SNAPSHOT_PROFILE=""
                 save_config
-                ui_ok "Reverted to single-backend default mode."
+                ui_ok "$(t "Reverted to single-backend default mode.")"
                 return 0
             fi
-            resolve_profile_file "$pid" >/dev/null || { ui_error "Profile '$pid' not found."; return 1; }
+            resolve_profile_file "$pid" >/dev/null || { ui_error "$(tf "Profile '%s' not found." "$pid")"; return 1; }
             SNAPSHOT_PROFILE="$pid"
             save_config
-            ui_ok "Active snapshot profile set to '$pid'."
+            ui_ok "$(tf "Active snapshot profile set to '%s'." "$pid")"
             profile_validate_targets "$pid" false || true
             return 0 ;;
         copy)
@@ -2074,12 +2080,12 @@ profile_cli() {
                     *) pid="$1"; shift ;;
                 esac
             done
-            [[ -z "$pid" ]] && { ui_error "Usage: checkpoint profile reconcile [name] [-pm|--prune-manifests] [-n|--dry-run]"; return 1; }
+            [[ -z "$pid" ]] && { ui_error "$(t "Usage: checkpoint profile reconcile [name] [-pm|--prune-manifests] [-n|--dry-run]")"; return 1; }
             profile_reconcile "$pid" "$prune" "$dry"
             return $? ;;
         *)
-            ui_error "Unknown profile subcommand: $sub"
-            ui_info "Run 'checkpoint profile --help' for available subcommands."
+            ui_error "$(tf "Unknown profile subcommand: %s" "$sub")"
+            ui_info "$(t "Run 'checkpoint profile --help' for available subcommands.")"
             return 1 ;;
     esac
 }

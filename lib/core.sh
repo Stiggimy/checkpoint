@@ -3,6 +3,15 @@
 # Checkpoint Module: Core & UI Helpers
 # ==============================================================================
 
+# Ensure i18n helpers are available when lib/core.sh is sourced standalone (e.g. unit tests)
+if ! declare -F t >/dev/null 2>&1; then
+    _CORE_I18N_PATH="${SCRIPT_DIR:+${SCRIPT_DIR}/lib/i18n.sh}"
+    [[ -n "$_CORE_I18N_PATH" && -f "$_CORE_I18N_PATH" ]] || _CORE_I18N_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/i18n.sh"
+    # shellcheck disable=SC1090
+    [[ -f "$_CORE_I18N_PATH" ]] && source "$_CORE_I18N_PATH"
+    unset _CORE_I18N_PATH
+fi
+
 # Pure-bash trim: strips leading and trailing whitespace without subprocesses
 trim() {
     local var="$*"
@@ -86,7 +95,11 @@ setup_colors() {
         C_BLUE='\033[0;34m'; C_PURP='\033[0;35m'; C_CYAN='\033[0;36m'
         C_BOLD='\033[1m'; C_DIM='\033[2m'; C_RESET='\033[0m'
     else
-        C_RED=''; C_GREEN=''; C_YELLOW=''; C_BLUE=''; C_PURP=''; C_CYAN=''; C_BOLD=''; C_DIM=''; C_RESET=''
+        C_RED=''; C_GREEN=''; C_YELLOW=''
+        # shellcheck disable=SC2034
+        C_BLUE=''; C_PURP=''; C_CYAN=''; C_BOLD=''
+        # shellcheck disable=SC2034
+        C_DIM=''; C_RESET=''
     fi
 }
 setup_colors
@@ -99,7 +112,52 @@ ui_error(){ local i="${C_RED}[ERROR]${C_RESET} "; [[ "$USE_EMOJI" == true ]] && 
 ui_debug(){ [[ "$VERBOSE" == true ]] && echo -e "${C_PURP}[DEBUG]${C_RESET} $1"; }
 e() { [[ "$USE_EMOJI" == true ]] && echo -n "$1 "; }
 
+ui_rule() {
+    local len="${1:-30}" ch="${2:-─}" line
+    (( len < 1 )) && len=1
+    printf -v line '%*s' "$len" ""
+    printf '%s\n' "${line// /$ch}"
+}
+
+ui_heading() {
+    local emoji="$1" title="$2" prefix="" pfx_w=0
+    if [[ "$USE_EMOJI" == true && -n "$emoji" ]]; then
+        prefix="$emoji "
+        pfx_w=3
+    fi
+    local width=$(( pfx_w + ${#title} ))
+    (( width < 16 )) && width=16
+    local rule
+    printf -v rule '%*s' "$width" ""
+    printf '%s%s\n%s\n' "$prefix" "$title" "${rule// /─}"
+}
+
 # --- Dynamic CLI Help Layout Formatter ---
+_HELP_TERM_COLS=""
+_HELP_WRAPPED_LINES=()
+
+# Pure-Bash word-wrapper matching `fold -s -w` without trailing spaces (populates _HELP_WRAPPED_LINES)
+_wrap_help_text() {
+    local text="$1"
+    local width="$2"
+    _HELP_WRAPPED_LINES=()
+    while (( ${#text} > width )); do
+        local chunk="${text:0:width}"
+        local line break_at="$width"
+        if [[ "$chunk" == *" "* ]]; then
+            local before_last_space="${chunk% *}"
+            line="${before_last_space%"${before_last_space##*[![:space:]]}"}"
+            break_at=$(( ${#before_last_space} + 1 ))
+        else
+            line="$chunk"
+        fi
+        _HELP_WRAPPED_LINES+=("$line")
+        text="${text:break_at}"
+        text="${text#"${text%%[![:space:]]*}"}"
+    done
+    [[ -n "$text" || ${#_HELP_WRAPPED_LINES[@]} -eq 0 ]] && _HELP_WRAPPED_LINES+=("$text")
+}
+
 # Dynamically formats and wraps CLI help entries into uniform columns
 print_help_entry() {
     local emoji="$1"
@@ -113,9 +171,14 @@ print_help_entry() {
         prefix="  $emoji "
     fi
 
-    # Strip ANSI escape codes to calculate visible option string length
-    local clean_opt
-    clean_opt=$(printf '%b' "$opt_str" | sed 's/\x1b\[[0-9;]*m//g')
+    # Strip ANSI escape codes in pure Bash to calculate visible option string length
+    local rendered_opt clean_opt
+    printf -v rendered_opt '%b' "$opt_str"
+    clean_opt="$rendered_opt"
+    local _ansi_re=$'\033\\[[0-9;]*m'
+    while [[ "$clean_opt" =~ $_ansi_re ]]; do
+        clean_opt="${clean_opt//"${BASH_REMATCH[0]}"/}"
+    done
     local opt_len=${#clean_opt}
 
     local pad=2
@@ -123,11 +186,16 @@ print_help_entry() {
         pad=$((col_width - opt_len))
     fi
     local padding
-    padding=$(printf '%*s' "$pad" "")
+    printf -v padding '%*s' "$pad" ""
 
-    # Calculate terminal wrap width for description
+    # Calculate terminal wrap width for description (cache tput cols per process)
     local term_cols="${COLUMNS:-}"
-    [[ -z "$term_cols" ]] && term_cols=$(tput cols 2>/dev/null || echo 80)
+    if [[ -z "$term_cols" ]]; then
+        if [[ -z "$_HELP_TERM_COLS" ]]; then
+            _HELP_TERM_COLS=$(tput cols 2>/dev/null || echo 80)
+        fi
+        term_cols="$_HELP_TERM_COLS"
+    fi
     [[ ! "$term_cols" =~ ^[0-9]+$ || $term_cols -lt 40 ]] && term_cols=80
 
     local pfx_len=2
@@ -138,33 +206,33 @@ print_help_entry() {
         echo -e "${prefix}${color}${opt_str}${C_RESET}"
         local wrap_indent=$((pfx_len + col_width))
         local ind_spaces
-        ind_spaces=$(printf '%*s' "$wrap_indent" "")
+        printf -v ind_spaces '%*s' "$wrap_indent" ""
         local avail_w=$((term_cols - wrap_indent))
-        if command -v fold >/dev/null 2>&1 && [[ $avail_w -gt 20 && ${#desc} -gt $avail_w ]]; then
-            local wrapped
-            wrapped=$(echo "$desc" | fold -s -w "$avail_w")
-            while IFS= read -r line; do
+        if [[ $avail_w -gt 20 && ${#desc} -gt $avail_w ]]; then
+            _wrap_help_text "$desc" "$avail_w"
+            local line
+            for line in "${_HELP_WRAPPED_LINES[@]}"; do
                 echo -e "${ind_spaces}${line}"
-            done <<< "$wrapped"
+            done
         else
             echo -e "${ind_spaces}${desc}"
         fi
     else
         local avail_w=$((term_cols - desc_start))
-        if command -v fold >/dev/null 2>&1 && [[ $avail_w -gt 20 && ${#desc} -gt $avail_w ]]; then
-            local wrapped
-            wrapped=$(echo "$desc" | fold -s -w "$avail_w")
+        if [[ $avail_w -gt 20 && ${#desc} -gt $avail_w ]]; then
+            _wrap_help_text "$desc" "$avail_w"
             local first=true
             local ind_spaces
-            ind_spaces=$(printf '%*s' "$desc_start" "")
-            while IFS= read -r line; do
+            printf -v ind_spaces '%*s' "$desc_start" ""
+            local line
+            for line in "${_HELP_WRAPPED_LINES[@]}"; do
                 if [[ "$first" == true ]]; then
                     echo -e "${prefix}${color}${opt_str}${C_RESET}${padding}${line}"
                     first=false
                 else
                     echo -e "${ind_spaces}${line}"
                 fi
-            done <<< "$wrapped"
+            done
         else
             echo -e "${prefix}${color}${opt_str}${C_RESET}${padding}${desc}"
         fi
@@ -304,7 +372,7 @@ display_changelog() {
     local changelog
     changelog=$(get_changelog_path)
     if [[ -z "$changelog" || ! -f "$changelog" ]]; then
-        ui_error "Changelog not found."
+        ui_error "$(t "Changelog not found.")"
         return 1
     fi
 
@@ -316,7 +384,7 @@ display_changelog() {
     local content
     content=$(extract_changelog_section "$target_ver" "$changelog")
     if [[ -z "$content" ]]; then
-        ui_error "Version '$target_ver' not found in changelog."
+        ui_error "$(tf "Version '%s' not found in changelog." "$target_ver")"
         return 1
     fi
     echo "$content" | format_changelog_markdown
@@ -326,7 +394,7 @@ browse_changelog_interactive() {
     local changelog
     changelog=$(get_changelog_path)
     if [[ -z "$changelog" || ! -f "$changelog" ]]; then
-        ui_error "Changelog not found."
+        ui_error "$(t "Changelog not found.")"
         return 1
     fi
 
@@ -338,10 +406,10 @@ browse_changelog_interactive() {
             local dt="${BASH_REMATCH[3]:-}"
             local tag=""
             if [[ "${ver,,}" == "unreleased" ]]; then
-                dt="(upcoming)"
-                tag=" 🚧 in development"
+                dt="$(t "(upcoming)")"
+                tag=" 🚧 $(t "in development")"
             elif [[ "$is_first" == true ]]; then
-                tag=" ★ latest"
+                tag=" ★ $(t "latest")"
                 is_first=false
             fi
             lines+=("$(printf "%-10s  %-12s %s" "$ver" "$dt" "$tag")")
@@ -349,7 +417,7 @@ browse_changelog_interactive() {
     done < "$changelog"
 
     if [[ ${#lines[@]} -eq 0 ]]; then
-        ui_warn "No version sections found in changelog."
+        ui_warn "$(t "No version sections found in changelog.")"
         return 0
     fi
 
@@ -357,7 +425,7 @@ browse_changelog_interactive() {
     choice=$(
         export CL_FILE="$changelog"
         printf "%s\n" "${lines[@]}" | fzf --ansi --reverse --height=85% \
-            --header "--- Checkpoint Release Notes Browser (Enter to view, ESC to exit) ---" \
+            --header "--- $(t "Checkpoint Release Notes Browser (Enter to view, ESC to exit)") ---" \
             --preview 'awk -v target={1} '\''
                 BEGIN {
                     in_ver = 0
@@ -412,22 +480,22 @@ browse_changelog_interactive() {
 show_changelog() {
     local req_ver="$1"
     if [[ "$req_ver" == "-h" || "$req_ver" == "--help" ]]; then
-        echo -e "${C_BOLD}Usage:${C_RESET} checkpoint changelog [VERSION|-L|--latest|-C|--current|-u|--unreleased|-a|--all]"
+        echo -e "${C_BOLD}$(t "Usage:")${C_RESET} checkpoint changelog [VERSION|-L|--latest|-C|--current|-u|--unreleased|-a|--all]"
         echo -e "       checkpoint -c, --changelog [VERSION|-L|--latest|-C|--current|-u|--unreleased|-a|--all]"
         echo ""
-        echo "Display release notes and version history."
+        printf '%s\n' "$(t "Display release notes and version history.")"
         echo ""
-        echo "Arguments:"
-        echo "  [VERSION]         Display release notes for a specific version (e.g., 0.13.0)."
-        echo "  -L, --latest      Display release notes for the latest release."
-        echo "  -C, --current     Display release notes for the currently running version."
-        echo "  -u, --unreleased  Display upcoming features currently in development."
-        echo "  -a, --all         Display complete formatted changelog history."
-        echo "  -h, --help        Display this help message."
-        echo "  -V, --version     Display version information."
+        printf '%s\n' "$(t "Arguments:")"
+        echo "  [VERSION]         $(t "Display release notes for a specific version (e.g., 0.13.0).")"
+        echo "  -L, --latest      $(t "Display release notes for the latest release.")"
+        echo "  -C, --current     $(t "Display release notes for the currently running version.")"
+        echo "  -u, --unreleased  $(t "Display upcoming features currently in development.")"
+        echo "  -a, --all         $(t "Display complete formatted changelog history.")"
+        echo "  -h, --help        $(t "Display this help message.")"
+        echo "  -V, --version     $(t "Display version information.")"
         echo ""
-        echo "When run in an interactive terminal with 'fzf' available and no version specified,"
-        echo "an interactive version browser will open with real-time preview."
+        printf '%s\n' "$(t "When run in an interactive terminal with 'fzf' available and no version specified,")"
+        printf '%s\n' "$(t "an interactive version browser will open with real-time preview.")"
         return 0
     fi
     if [[ "$req_ver" == "-V" || "$req_ver" == "--version" ]]; then
@@ -464,9 +532,8 @@ ensure_fzf() {
         return 0
     fi
 
-    ui_info "fzf is required for interactive menus. Installing automatically..."
+    ui_info "$(t "fzf is required for interactive menus. Installing automatically...")"
 
-    local installed=false
     local cat_dir=""
     for cand in "$HOME/.local/share/advance/catalog" "$HOME/.local/share/checkpoint/catalog" "/usr/share/advance/catalog" "${SOURCE_DIR:-}/catalog" "${SOURCE_DIR:-}/../advance/catalog"; do
         if [[ -d "$cand" ]]; then cat_dir="$cand"; break; fi
@@ -489,9 +556,8 @@ ensure_fzf() {
                     if [[ "$inst_cmd" == *sudo* ]] && ! sudo -n true 2>/dev/null && [ ! -t 0 ]; then
                         continue
                     fi
-                    ui_info "Installing fzf via $req ($inst_cmd fzf)..."
+                    ui_info "$(tf "Installing fzf via %s (%s fzf)..." "$req" "$inst_cmd")"
                     if eval "$inst_cmd fzf"; then
-                        installed=true
                         break 2
                     fi
                 fi
@@ -503,7 +569,7 @@ ensure_fzf() {
     if ! command -v fzf >/dev/null 2>&1; then
         local fzf_dir="$HOME/.fzf"
         if command -v git >/dev/null 2>&1; then
-            ui_info "Attempting user-level fzf installation via official repository..."
+            ui_info "$(t "Attempting user-level fzf installation via official repository...")"
             if [[ ! -d "$fzf_dir" ]]; then
                 git clone --depth 1 https://github.com/junegunn/fzf.git "$fzf_dir" >/dev/null 2>&1 || true
             fi
@@ -519,10 +585,10 @@ ensure_fzf() {
     fi
 
     if command -v fzf >/dev/null 2>&1; then
-        ui_ok "fzf installed successfully!"
+        ui_ok "$(t "fzf installed successfully!")"
         return 0
     else
-        ui_error "Failed to install fzf automatically. Please install fzf manually."
+        ui_error "$(t "Failed to install fzf automatically. Please install fzf manually.")"
         return 1
     fi
 }
@@ -579,25 +645,25 @@ _http_download_file() (
     elif command -v wget >/dev/null 2>&1; then
         if [[ "$url" == file://* ]]; then
             local src_path="${url#file://}"
-            [[ -f "$src_path" ]] || { ui_error "Download failed: file not found ($src_path)."; return 1; }
+            [[ -f "$src_path" ]] || { ui_error "$(tf "Download failed: file not found (%s)." "$src_path")"; return 1; }
             cp -f -- "$src_path" "$dest"
             return $?
         fi
         wget -q --timeout="$secs" -O "$dest" "$url" &
         dl_pid=$!
     else
-        ui_error "Self-update requires either curl or wget."
+        ui_error "$(t "Self-update requires either curl or wget.")"
         return 1
     fi
 
-    trap 'kill -TERM "$dl_pid" 2>/dev/null || true; wait "$dl_pid" 2>/dev/null || true; ui_error "Self-update cancelled."; exit 130' INT
+    trap 'kill -TERM "$dl_pid" 2>/dev/null || true; wait "$dl_pid" 2>/dev/null || true; ui_error "$(t "Self-update cancelled.")"; exit 130' INT
     trap 'kill -TERM "$dl_pid" 2>/dev/null || true; wait "$dl_pid" 2>/dev/null || true; exit 143' TERM
     wait "$dl_pid" || status=$?
     if [[ "$status" -ne 0 ]]; then
         if [[ "$status" -eq 28 || "$status" -eq 124 ]]; then
-            ui_error "Download timed out after ${secs}s ($url). Retry with SELF_UPDATE_TIMEOUT=120s."
+            ui_error "$(tf "Download timed out after %ss (%s). Retry with SELF_UPDATE_TIMEOUT=120s." "$secs" "$url")"
         else
-            ui_error "Download failed (exit $status) for $url."
+            ui_error "$(tf "Download failed (exit %s) for %s." "$status" "$url")"
         fi
     fi
     return "$status"
@@ -745,11 +811,12 @@ check_for_tool_updates() {
     fi
 
     if [[ ${COMMITS_BEHIND:-0} -gt 0 && -n "$REMOTE_HEAD" && "${SKIPPED_HEAD:-}" != "$REMOTE_HEAD" ]]; then
-        local ver_info="v${REMOTE_VER:-$VERSION}${REMOTE_BUILD:+ (build $REMOTE_BUILD)}, ${COMMITS_BEHIND} commit(s) ahead"
+        local ver_info
+        ver_info=$(tnf "v%s%s, %d commit ahead" "v%s%s, %d commits ahead" "${COMMITS_BEHIND}" "${REMOTE_VER:-$VERSION}" "${REMOTE_BUILD:+ (build $REMOTE_BUILD)}" "${COMMITS_BEHIND}")
         if [[ "${SELF_UPDATE_CHECK:-prompt}" == "notify" || ! -t 0 || ! -t 1 ]]; then
-            ui_info "${C_BOLD}${C_YELLOW}New version of Checkpoint available ($ver_info)!${C_RESET} Run '${C_GREEN}checkpoint -U${C_RESET}' to update."
+            ui_info "${C_BOLD}${C_YELLOW}$(tf "New version of Checkpoint available (%s)!" "$ver_info")${C_RESET} $(tf "Run '%s' to update." "${C_GREEN}checkpoint -U${C_RESET}")"
         elif [[ "${SELF_UPDATE_CHECK:-prompt}" == "auto" ]]; then
-            ui_info "New version of Checkpoint available ($ver_info). Auto-updating..."
+            ui_info "$(tf "New version of Checkpoint available (%s). Auto-updating..." "$ver_info")"
             if declare -f ensure_menu_loaded >/dev/null 2>&1; then ensure_menu_loaded; fi
             if self_update; then
                 rm -f "$cache_file"
@@ -758,9 +825,9 @@ check_for_tool_updates() {
             fi
         else
             echo ""
-            ui_info "${C_BOLD}${C_YELLOW}A new version of Checkpoint is available!${C_RESET} ${C_CYAN}($ver_info)${C_RESET}"
-            echo -e "  [${C_GREEN}Y${C_RESET}] Update now   [${C_CYAN}N${C_RESET}] Skip this version   [${C_PURP}A${C_RESET}] Always auto-update   [${C_RED}D${C_RESET}] Disable checks"
-            echo -n -e "${C_BOLD}Choice [Y/n/a/d]: ${C_RESET}"
+            ui_info "${C_BOLD}${C_YELLOW}$(t "A new version of Checkpoint is available!")${C_RESET} ${C_CYAN}($ver_info)${C_RESET}"
+            echo -e "  [${C_GREEN}Y${C_RESET}] $(t "Update now")   [${C_CYAN}N${C_RESET}] $(t "Skip this version")   [${C_PURP}A${C_RESET}] $(t "Always auto-update")   [${C_RED}D${C_RESET}] $(t "Disable checks")"
+            echo -n -e "${C_BOLD}$(t "Choice [Y/n/a/d]:") ${C_RESET}"
             local u_choice=""
             read -r -n 1 u_choice
             echo ""
@@ -776,7 +843,7 @@ check_for_tool_updates() {
                 [Aa])
                     SELF_UPDATE_CHECK="auto"
                     save_config
-                    ui_ok "Self-update mode set to: Auto-Update."
+                    ui_ok "$(t "Self-update mode set to: Auto-Update.")"
                     if declare -f ensure_menu_loaded >/dev/null 2>&1; then ensure_menu_loaded; fi
                     if self_update; then
                         rm -f "$cache_file"
@@ -787,7 +854,7 @@ check_for_tool_updates() {
                 [Dd])
                     SELF_UPDATE_CHECK="off"
                     save_config
-                    ui_info "Automatic update checks disabled. Re-enable anytime in 'checkpoint config'."
+                    ui_info "$(t "Automatic update checks disabled. Re-enable anytime in 'checkpoint config'.")"
                     ;;
                 [Nn]|*)
                     mkdir -p "$(dirname "$cache_file")" 2>/dev/null
@@ -801,7 +868,7 @@ check_for_tool_updates() {
                         echo "REMOTE_BUILD=$REMOTE_BUILD"
                         echo "SKIPPED_HEAD=$REMOTE_HEAD"
                     } > "$tmp_f" && mv -f "$tmp_f" "$cache_file" 2>/dev/null
-                    ui_info "Skipping update for now."
+                    ui_info "$(t "Skipping update for now.")"
                     ;;
             esac
         fi
@@ -814,11 +881,11 @@ _self_update_git() (
     local limit="${SELF_UPDATE_TIMEOUT:-30s}"
     local status=0
     if ! command -v git >/dev/null 2>&1; then
-        ui_error "Self-update requires git."
+        ui_error "$(t "Self-update requires git.")"
         return 1
     fi
     if ! command -v timeout >/dev/null 2>&1; then
-        ui_error "Self-update requires the coreutils timeout command."
+        ui_error "$(t "Self-update requires the coreutils timeout command.")"
         return 1
     fi
     local origin_url=""
@@ -839,22 +906,22 @@ _self_update_git() (
     git_pid=$!
     # timeout uses a separate process group. Forward terminal cancellation to
     # its supervisor so Git and any credential-helper children are stopped.
-    trap 'kill -TERM "$git_pid" 2>/dev/null || true; wait "$git_pid" 2>/dev/null || true; ui_error "Self-update cancelled."; exit 130' INT
+    trap 'kill -TERM "$git_pid" 2>/dev/null || true; wait "$git_pid" 2>/dev/null || true; ui_error "$(t "Self-update cancelled.")"; exit 130' INT
     trap 'kill -TERM "$git_pid" 2>/dev/null || true; wait "$git_pid" 2>/dev/null || true; exit 143' TERM
     wait "$git_pid" || status=$?
     if [[ "$status" -eq 124 || "$status" -eq 137 ]]; then
-        ui_error "Self-update Git operation timed out after $limit. The remote connection or a credential helper may be stalled. Check Git access to this repository, then retry."
-        ui_info "For slower connections, retry with: SELF_UPDATE_TIMEOUT=120s checkpoint self-update"
+        ui_error "$(tf "Self-update Git operation timed out after %s. The remote connection or a credential helper may be stalled. Check Git access to this repository, then retry." "$limit")"
+        ui_info "$(t "For slower connections, retry with: SELF_UPDATE_TIMEOUT=120s checkpoint self-update")"
         if [[ "$is_public" != true ]]; then
             local helpers
             helpers=$({ git config --get-all credential.helper 2>/dev/null; git config --get-all "credential.https://github.com.helper" 2>/dev/null; } || true)
             if [[ "$helpers" == *gh* ]]; then
-                ui_info "Hint: GitHub CLI ('gh') is configured as a credential helper and may be stalled. Check 'gh auth status' or switch to SSH / a public checkout."
+                ui_info "$(t "Hint: GitHub CLI ('gh') is configured as a credential helper and may be stalled. Check 'gh auth status' or switch to SSH / a public checkout.")"
             fi
         fi
     elif [[ "$status" -ne 0 ]]; then
-        ui_error "Self-update Git operation failed (exit $status). See Git output above."
-        ui_info "For authentication errors, check the configured HTTPS credentials or SSH access. Public repositories do not require GitHub CLI or login."
+        ui_error "$(tf "Self-update Git operation failed (exit %s). See Git output above." "$status")"
+        ui_info "$(t "For authentication errors, check the configured HTTPS credentials or SSH access. Public repositories do not require GitHub CLI or login.")"
     fi
     return "$status"
 )
